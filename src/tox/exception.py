@@ -93,7 +93,9 @@ class MissingRequirement(Error):
     """A requirement defined in :config:`require` is not met."""
 
     def __init__(self, config):
+        """TODO: Implement this function"""
         self.config = config
+        super(Error, self).__init__(config.requires)
 
     def __str__(self):
         return " ".join(pipes.quote(i) for i in self.config.requires)
