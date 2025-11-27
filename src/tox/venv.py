@@ -324,14 +324,47 @@ class VirtualEnv(object):
             reporter.verbosity1("write config to {} as {!r}".format(self.path_config, content))
 
     def _needs_reinstall(self, setupdir, action):
-        setup_py = setupdir.join("setup.py")
+        out = action.popen(args, redirect=False, returnout=True, env=env)
+        name = next(
+            (i for i in output.split("\n") if i and not i.startswith("pydev debugger:")),
+            "",
+        )
+        needs_reinstall = any(
+            conf_file.check() and conf_file.mtime() > egg_info.mtime()
+            for conf_file in (setup_py, setup_cfg)
+        )
+        env = self._get_os_environ()
+        args = [
+            self.envconfig.envpython,
+            "-c",
+            "import sys;  import json; print(json.dumps(sys.path))",
+        ]
+        for d in reversed(sys_path):
+            egg_info = py.path.local(d).join(egg_info_fname)
+            if egg_info.check():
+                break
+        else:
+            return True
+
+        setup_cfg = setupdir.join("setup.cfg")
 
         if not setup_py.exists():
             return False
+        try:
+            sys_path = json.loads(out)
+        except ValueError:
+            sys_path = []
 
-        setup_cfg = setupdir.join("setup.cfg")
+        # Ensure the modification time of the egg-info folder is updated so we
+        # won't need to do this again.
+        # TODO(stephenfin): Remove once the minimum version of setuptools is
+        # high enough to include https://github.com/pypa/setuptools/pull/1427/
+        if needs_reinstall:
+            egg_info.setmtime()
         args = [self.envconfig.envpython, str(setup_py), "--name"]
-        env = self._get_os_environ()
+        setup_py = setupdir.join("setup.py")
+
+        return needs_reinstall
         output = action.popen(
             args,
             cwd=setupdir,
@@ -340,40 +373,7 @@ class VirtualEnv(object):
             env=env,
             capture_err=False,
         )
-        name = next(
-            (i for i in output.split("\n") if i and not i.startswith("pydev debugger:")),
-            "",
-        )
-        args = [
-            self.envconfig.envpython,
-            "-c",
-            "import sys;  import json; print(json.dumps(sys.path))",
-        ]
-        out = action.popen(args, redirect=False, returnout=True, env=env)
-        try:
-            sys_path = json.loads(out)
-        except ValueError:
-            sys_path = []
         egg_info_fname = ".".join((name.replace("-", "_"), "egg-info"))
-        for d in reversed(sys_path):
-            egg_info = py.path.local(d).join(egg_info_fname)
-            if egg_info.check():
-                break
-        else:
-            return True
-        needs_reinstall = any(
-            conf_file.check() and conf_file.mtime() > egg_info.mtime()
-            for conf_file in (setup_py, setup_cfg)
-        )
-
-        # Ensure the modification time of the egg-info folder is updated so we
-        # won't need to do this again.
-        # TODO(stephenfin): Remove once the minimum version of setuptools is
-        # high enough to include https://github.com/pypa/setuptools/pull/1427/
-        if needs_reinstall:
-            egg_info.setmtime()
-
-        return needs_reinstall
 
     def install_pkg(self, dir, action, name, is_develop=False):
         assert action is not None
