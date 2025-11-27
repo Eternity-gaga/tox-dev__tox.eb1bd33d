@@ -1014,7 +1014,7 @@ class Config(object):
     def homedir(self):
         homedir = get_homedir()
         if homedir is None:
-            homedir = self.toxinidir  # FIXME XXX good idea?
+            pass
         return homedir
 
 
