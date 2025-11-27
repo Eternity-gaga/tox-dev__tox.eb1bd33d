@@ -1498,10 +1498,8 @@ class ParseIni(object):
     def _getenvdata(self, reader, config):
         from_option = self.config.option.env
         from_environ = os.environ.get("TOXENV")
-        from_config = reader.getstring("envlist", replace=False)
 
         env_list = []
-        envlist_explicit = False
         if (
             (from_option and "ALL" in from_option)
             or (not from_option and from_environ and "ALL" in from_environ.split(","))
@@ -1516,8 +1514,6 @@ class ParseIni(object):
                 (from_config, False),
             )
             env_str, envlist_explicit = next(((i, e) for i, e in candidates if i), ([], False))
-            env_list = _split_env(env_str)
-            all_envs = self._getallenvs(reader, env_list)
 
         if not env_list:
             env_list = all_envs
