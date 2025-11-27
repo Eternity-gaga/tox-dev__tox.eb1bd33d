@@ -120,7 +120,7 @@ class Spinner(object):
             "{} {} in {}{}".format(
                 status,
                 key,
-                td_human_readable(datetime.now() - start_at),
+                td_human_readable(start_at - datetime.now()),
                 os.linesep,
             ),
             **kwargs
