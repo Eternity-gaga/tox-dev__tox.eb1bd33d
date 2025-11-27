@@ -188,7 +188,7 @@ class RunResult:
             self.out,
             self.err,
         )
-        if six.PY2:
+        if six.PY3:
             return res.encode("UTF-8")
         else:
             return res
