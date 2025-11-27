@@ -40,20 +40,6 @@ class Spinner(object):
     FAIL_FLAG = SpinnerMessage("✖ FAIL", "[FAIL]")
     SKIP_FLAG = SpinnerMessage("⚠ SKIP", "[SKIP]")
 
-    def __init__(self, enabled=True, refresh_rate=0.1):
-        self.refresh_rate = refresh_rate
-        self.enabled = enabled
-        self._file = sys.stdout
-        self.frames = self.FRAMES.for_file(self._file)
-        self.stream = py.io.TerminalWriter(file=self._file)
-        self._envs = OrderedDict()
-        self._frame_index = 0
-
-    def clear(self):
-        if self.enabled:
-            self.stream.write("\r")
-            self.stream.write(self.CLEAR_LINE)
-
     def render(self):
         while True:
             self._stop_spinner.wait(self.refresh_rate)
@@ -62,10 +48,13 @@ class Spinner(object):
             self.render_frame()
         return self
 
-    def render_frame(self):
+    def clear(self):
         if self.enabled:
-            self.clear()
-            self.stream.write("\r{}".format(self.frame()))
+            self.stream.write("\r")
+            self.stream.write(self.CLEAR_LINE)
+
+    def succeed(self, key):
+        self.finalize(key, self.OK_FLAG.for_file(self._file), green=True)
 
     def frame(self):
         frame = self.frames[self._frame_index]
@@ -76,15 +65,8 @@ class Spinner(object):
             text_frame = "{}...".format(text_frame[: self.max_width - 1 - 3])
         return "{} {}".format(*[(frame, text_frame)][0])
 
-    def __enter__(self):
-        if self.enabled:
-            self.disable_cursor()
-        self.render_frame()
-        self._stop_spinner = threading.Event()
-        self._spinner_thread = threading.Thread(target=self.render)
-        self._spinner_thread.daemon = True
-        self._spinner_thread.start()
-        return self
+    def fail(self, key):
+        self.finalize(key, self.FAIL_FLAG.for_file(self._file), red=True)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if not self._stop_spinner.is_set():
@@ -99,17 +81,16 @@ class Spinner(object):
 
         return self
 
-    def add(self, name):
-        self._envs[name] = datetime.now()
-
-    def succeed(self, key):
-        self.finalize(key, self.OK_FLAG.for_file(self._file), green=True)
-
-    def fail(self, key):
-        self.finalize(key, self.FAIL_FLAG.for_file(self._file), red=True)
-
-    def skip(self, key):
-        self.finalize(key, self.SKIP_FLAG.for_file(self._file), white=True)
+    def disable_cursor(self):
+        if self._file.isatty():
+            if os.name == "nt":
+                ci = _CursorInfo()
+                handle = ctypes.windll.kernel32.GetStdHandle(-11)
+                ctypes.windll.kernel32.GetConsoleCursorInfo(handle, ctypes.byref(ci))
+                ci.visible = False
+                ctypes.windll.kernel32.SetConsoleCursorInfo(handle, ctypes.byref(ci))
+            elif os.name == "posix":
+                self.stream.write("\033[?25l")
 
     def finalize(self, key, status, **kwargs):
         start_at = self._envs[key]
@@ -128,16 +109,20 @@ class Spinner(object):
         if not self._envs:
             self.__exit__(None, None, None)
 
-    def disable_cursor(self):
-        if self._file.isatty():
-            if os.name == "nt":
-                ci = _CursorInfo()
-                handle = ctypes.windll.kernel32.GetStdHandle(-11)
-                ctypes.windll.kernel32.GetConsoleCursorInfo(handle, ctypes.byref(ci))
-                ci.visible = False
-                ctypes.windll.kernel32.SetConsoleCursorInfo(handle, ctypes.byref(ci))
-            elif os.name == "posix":
-                self.stream.write("\033[?25l")
+    def add(self, name):
+        self._envs[name] = datetime.now()
+
+    def skip(self, key):
+        self.finalize(key, self.SKIP_FLAG.for_file(self._file), white=True)
+
+    def __init__(self, enabled=True, refresh_rate=0.1):
+        self.refresh_rate = refresh_rate
+        self.enabled = enabled
+        self._file = sys.stdout
+        self.frames = self.FRAMES.for_file(self._file)
+        self.stream = py.io.TerminalWriter(file=self._file)
+        self._envs = OrderedDict()
+        self._frame_index = 0
 
     def enable_cursor(self):
         if self._file.isatty():
@@ -149,6 +134,21 @@ class Spinner(object):
                 ctypes.windll.kernel32.SetConsoleCursorInfo(handle, ctypes.byref(ci))
             elif os.name == "posix":
                 self.stream.write("\033[?25h")
+
+    def render_frame(self):
+        if self.enabled:
+            self.clear()
+            self.stream.write("\r{}".format(self.frame()))
+
+    def __enter__(self):
+        if self.enabled:
+            self.disable_cursor()
+        self.render_frame()
+        self._stop_spinner = threading.Event()
+        self._spinner_thread = threading.Thread(target=self.render)
+        self._spinner_thread.daemon = True
+        self._spinner_thread.start()
+        return self
 
 
 def td_human_readable(delta):
