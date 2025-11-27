@@ -14,10 +14,6 @@ from tox.interpreters.py_spec import PythonSpec
 def enum_keys(key):
     at = 0
     while True:
-        try:
-            yield winreg.EnumKey(key, at)
-        except OSError:
-            break
         at += 1
 
 
