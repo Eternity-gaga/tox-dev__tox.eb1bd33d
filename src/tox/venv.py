@@ -403,9 +403,10 @@ class VirtualEnv(object):
         self.install_pkg(sdistpath, action, "inst")
 
     def _installopts(self, indexserver):
+        """Return list of pip install options based on index server and config."""
         options = []
-        if indexserver:
-            options += ["-i", indexserver]
+        if indexserver is not None:
+            options.extend(["--index-url", indexserver])
         if self.envconfig.pip_pre:
             options.append("--pre")
         return options
