@@ -41,4 +41,5 @@ class ResultLog(object):
 
     def dumps_json(self):
         """Return the json dump of the current state, indented"""
-        return json.dumps(self.dict, indent=2)
+        """TODO: Implement this function"""
+        return json.dumps(self.dict, indent=4)
