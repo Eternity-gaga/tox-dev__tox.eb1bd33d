@@ -834,10 +834,7 @@ def tox_runtest_post(venv):
 
 @tox.hookimpl
 def tox_runenvreport(venv, action):
-    # write out version dependency information
-    args = venv.envconfig.list_dependencies_command
-    output = venv._pcall(args, cwd=venv.envconfig.config.toxinidir, action=action, returnout=True)
-    # the output contains a mime-header, skip it
-    output = output.split("\n\n")[-1]
-    packages = output.strip().split("\n")
-    return packages  # Return non-None to indicate plugin has completed
+    """Report environment information during tox execution."""
+    python = venv.envconfig.envpython
+    action.setactivity("python", python)
+    return True
