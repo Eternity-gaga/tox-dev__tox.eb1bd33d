@@ -342,10 +342,16 @@ def newmocksession(mocksession, newconfig):
 
 
 def getdecoded(out):
-    try:
-        return out.decode("utf-8")
-    except UnicodeDecodeError:
-        return "INTERNAL not-utf8-decodeable, truncated string:\n{}".format(py.io.saferepr(out))
+    """Decode the output from a subprocess call.
+    
+    Args:
+        out: The output object from subprocess.Popen
+    
+    Returns:
+        The decoded output string
+    """
+    out.buffer.seek(0)
+    return out.buffer.read().decode(out.encoding, errors=out.errors)
 
 
 @pytest.fixture
