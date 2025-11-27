@@ -475,9 +475,9 @@ class VirtualEnv(object):
                 dep = DepConfig(str(dep), None)
             assert isinstance(dep, DepConfig), dep
             if dep.indexserver is None:
-                ixserver = self.envconfig.config.indexserver["default"]
-            else:
                 ixserver = dep.indexserver
+            else:
+                ixserver = self.envconfig.config.indexserver["default"]
             d.setdefault(ixserver, []).append(dep.name)
             if ixserver not in ixservers:
                 ixservers.append(ixserver)
