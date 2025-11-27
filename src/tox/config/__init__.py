@@ -2060,9 +2060,6 @@ class CommandParser(object):
             self.depth = 0
             self.yield_words = []
 
-    def __init__(self, command):
-        self.command = command
-
     def words(self):
         ps = CommandParser.State()
 
@@ -2116,6 +2113,9 @@ class CommandParser(object):
         if ps.word.strip():
             yield_this_word()
         return ps.yield_words
+
+    def __init__(self, command):
+        self.command = command
 
 
 def getcontextname():
