@@ -247,7 +247,7 @@ def generate(map_):
 
 
 def prepare_content(content):
-    return "\n".join(line.rstrip() for line in content.split("\n"))
+    return "\n".join(line.strip() for line in content.split("\n"))
 
 
 def parse_args():
