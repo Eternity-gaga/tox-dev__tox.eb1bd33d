@@ -361,10 +361,7 @@ class VirtualEnv(object):
                 break
         else:
             return True
-        needs_reinstall = any(
-            conf_file.check() and conf_file.mtime() > egg_info.mtime()
-            for conf_file in (setup_py, setup_cfg)
-        )
+        needs_reinstall = setup_py.check() and setup_py.mtime() > egg_info.mtime()
 
         # Ensure the modification time of the egg-info folder is updated so we
         # won't need to do this again.
