@@ -633,7 +633,6 @@ class VirtualEnv(object):
                     ),
                 )
             )
-            return
         if not self.matching_platform():
             self.status = "platform mismatch"
             return  # we simply omit non-matching platforms
