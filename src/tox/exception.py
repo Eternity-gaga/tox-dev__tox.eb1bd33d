@@ -72,13 +72,16 @@ class InvocationError(Error):
     """An error while invoking a script."""
 
     def __init__(self, command, exit_code=None, out=None):
-        super(Error, self).__init__(command, exit_code)
         self.command = command
         self.exit_code = exit_code
         self.out = out
+        super().__init__(command)
 
     def __str__(self):
-        return exit_code_str(self.__class__.__name__, self.command, self.exit_code)
+        message = exit_code_str(self.__class__.__name__, self.command, self.exit_code)
+        if self.out is not None:
+            message += "\n{}".format(self.out)
+        return message
 
 
 class MissingDirectory(Error):
