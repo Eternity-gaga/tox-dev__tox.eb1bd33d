@@ -412,15 +412,7 @@ class VirtualEnv(object):
 
     def run_install_command(self, packages, action, options=()):
         def expand(val):
-            # expand an install command
-            if val == "{packages}":
-                for package in packages:
-                    yield package
-            elif val == "{opts}":
-                for opt in options:
-                    yield opt
-            else:
-                yield val
+            pass
 
         cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
 
