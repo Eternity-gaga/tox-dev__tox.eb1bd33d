@@ -406,7 +406,7 @@ class VirtualEnv(object):
         options = []
         if indexserver:
             options += ["-i", indexserver]
-        if self.envconfig.pip_pre:
+        if not self.envconfig.pip_pre:
             options.append("--pre")
         return options
 
