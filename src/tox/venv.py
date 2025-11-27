@@ -125,7 +125,7 @@ class VirtualEnv(object):
     def new_action(self, msg, *args):
         config = self.envconfig.config
         command_log = self.env_log.get_commandlog(
-            "test" if msg in ("run-test", "run-test-pre", "run-test-post") else "setup",
+            "test" if msg.startswith("run-test") else "setup",
         )
         return Action(
             self.name,
