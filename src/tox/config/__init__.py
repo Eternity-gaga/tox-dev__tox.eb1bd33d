@@ -1870,10 +1870,6 @@ class Replacer:
 
         expanded = substitute_once(value)
 
-        while expanded != value:  # substitution found
-            value = expanded
-            expanded = substitute_once(value)
-
         return expanded
 
     @staticmethod
