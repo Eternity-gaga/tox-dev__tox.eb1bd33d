@@ -168,8 +168,12 @@ class RunResult:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
+        """TODO: Implement this function"""
         self.duration = time.time() - self._start
-        self.out, self.err = self.capfd.readouterr()
+        out, err = self.capfd.readouterr()
+        self.out = out
+        self.err = err
+        return False  # don't suppress any exceptions
 
     def _read(self, out, pos):
         out.buffer.seek(pos)
