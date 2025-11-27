@@ -247,7 +247,17 @@ def generate(map_):
 
 
 def prepare_content(content):
-    return "\n".join(line.rstrip() for line in content.split("\n"))
+    """Prepare the tox configuration content for writing to file.
+    
+    Args:
+        content: The formatted tox configuration content
+        
+    Returns:
+        The processed content with normalized line endings and trailing newline
+    """
+    lines = content.splitlines()
+    # Normalize line endings and ensure trailing newline
+    return os.linesep.join(lines) + os.linesep
 
 
 def parse_args():
