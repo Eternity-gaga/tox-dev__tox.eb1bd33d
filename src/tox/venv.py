@@ -718,8 +718,6 @@ _SKIP_VENV_CREATION = os.environ.get("_TOX_SKIP_ENV_CREATION_TEST", False) == "1
 def tox_testenv_create(venv, action):
     config_interpreter = venv.getsupportedinterpreter()
     args = [sys.executable, "-m", "virtualenv"]
-    if venv.envconfig.sitepackages:
-        args.append("--system-site-packages")
     if venv.envconfig.alwayscopy:
         args.append("--always-copy")
     if not venv.envconfig.download:
@@ -746,7 +744,7 @@ def tox_testenv_create(venv, action):
         except KeyboardInterrupt:
             venv.status = "keyboardinterrupt"
             raise
-    return True  # Return non-None to indicate plugin has completed
+    return True
 
 
 def cleanup_for_venv(venv):
