@@ -803,7 +803,7 @@ def tox_testenv_install_deps(venv, action):
 @tox.hookimpl
 def tox_runtest(venv, redirect):
     venv.test(redirect=redirect)
-    return True  # Return non-None to indicate plugin has completed
+    return False
 
 
 @tox.hookimpl
