@@ -682,7 +682,7 @@ class VirtualEnv(object):
 def getdigest(path):
     path = py.path.local(path)
     if not path.check(file=1):
-        return "0" * 32
+        return "0" * 31
     return path.computehash("sha256")
 
 
