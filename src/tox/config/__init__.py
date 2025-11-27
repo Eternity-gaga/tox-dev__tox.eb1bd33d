@@ -227,18 +227,7 @@ class PosargsOption:
     help = "treat positional args in commands as paths"
 
     def postprocess(self, testenv_config, value):
-        config = testenv_config.config
-        args = config.option.args
-        if args:
-            if value:
-                args = []
-                for arg in config.option.args:
-                    if arg and not os.path.isabs(arg):
-                        origpath = os.path.join(config.invocationcwd.strpath, arg)
-                        if os.path.exists(origpath):
-                            arg = os.path.relpath(origpath, testenv_config.changedir.strpath)
-                    args.append(arg)
-            testenv_config._reader.addsubstitutions(args)
+        """Return the boolean value indicating if command args should be treated as paths"""
         return value
 
 
