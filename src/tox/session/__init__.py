@@ -60,20 +60,19 @@ def setup_reporter(args):
 
 
 def main(args):
+    """Main entry point for the tox command line interface."""
     setup_reporter(args)
     try:
         config = load_config(args)
-        config.logdir.ensure(dir=1)
-        with set_os_env_var(str("TOX_WORK_DIR"), config.toxworkdir):
-            session = build_session(config)
-            exit_code = session.runcommand()
-        if exit_code is None:
-            exit_code = 0
-        raise SystemExit(exit_code)
-    except tox.exception.BadRequirement:
-        raise SystemExit(1)
+        session = build_session(config)
+        return session.runcommand()
+    except SystemExit as exception:
+        return exception.code
     except KeyboardInterrupt:
-        raise SystemExit(2)
+        return 2
+    except Exception:
+        reporter.error("invocation failed", exc_info=True)
+        return 1
 
 
 def load_config(args):
