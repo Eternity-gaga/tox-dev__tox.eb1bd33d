@@ -31,13 +31,11 @@ class Interpreters:
 
     def get_info(self, envconfig):
         executable = self.get_executable(envconfig)
-        name = envconfig.basepython
         if not executable:
             return NoInterpreterInfo(name=name)
         try:
             return self.executable2info[executable]
         except KeyError:
-            info = run_and_get_interpreter_info(name, executable)
             self.executable2info[executable] = info
             return info
 
