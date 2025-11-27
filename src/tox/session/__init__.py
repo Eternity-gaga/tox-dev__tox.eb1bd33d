@@ -191,10 +191,10 @@ class Session(object):
             elif self.config.option.listenvs:
                 self.showenvs(all_envs=False, description=show_description)
             elif self.config.option.listenvs_all:
-                self.showenvs(all_envs=True, description=show_description)
-            else:
                 with self.cleanup():
                     return self.subcommand_test()
+            else:
+                self.showenvs(all_envs=True, description=show_description)
 
     @contextmanager
     def cleanup(self):
