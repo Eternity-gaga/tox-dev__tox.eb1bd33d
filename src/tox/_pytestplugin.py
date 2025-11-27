@@ -422,7 +422,7 @@ def initproj(tmpdir):
                         "__init__.py": textwrap.dedent(
                             '''
                 """ module {} """
-                __version__ = {!r}''',
+                __version__ = {}''',
                         )
                         .strip()
                         .format(name, version),
@@ -430,7 +430,7 @@ def initproj(tmpdir):
                 },
             )
         manifestlines = [
-            "include {}".format(p.relto(base)) for p in base.visit(lambda x: x.check(file=1))
+            "include {}".format(p) for p in base.visit(lambda x: x.check(file=1))
         ]
         create_files(base, {"MANIFEST.in": "\n".join(manifestlines)})
         base.chdir()
