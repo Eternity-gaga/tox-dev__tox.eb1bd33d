@@ -115,103 +115,77 @@ class CreationConfig:
 
 
 class VirtualEnv(object):
-    def __init__(self, envconfig=None, popen=None, env_log=None):
-        self.envconfig = envconfig
-        self.popen = popen
-        self._actions = []
-        self.env_log = env_log
-        self._result_json_path = None
 
-    def new_action(self, msg, *args):
-        config = self.envconfig.config
-        command_log = self.env_log.get_commandlog(
-            "test" if msg in ("run-test", "run-test-pre", "run-test-post") else "setup",
-        )
-        return Action(
-            self.name,
-            msg,
-            args,
-            self.envconfig.envlogdir,
-            config.option.resultjson,
-            command_log,
-            self.popen,
-            self.envconfig.envpython,
-            self.envconfig.suicide_timeout,
-            self.envconfig.interrupt_timeout,
-            self.envconfig.terminate_timeout,
-        )
-
-    def get_result_json_path(self):
-        if self._result_json_path is None:
-            if self.envconfig.config.option.resultjson:
-                self._result_json_path = get_unique_file(
-                    self.path,
-                    PARALLEL_RESULT_JSON_PREFIX,
-                    PARALLEL_RESULT_JSON_SUFFIX,
-                )
-        return self._result_json_path
-
-    @property
-    def hook(self):
-        return self.envconfig.config.pluginmanager.hook
+    def finishvenv(self):
+        with self.new_action("finishvenv"):
+            self.finish()
+            return True
 
     @property
     def path(self):
         """Path to environment base dir."""
         return self.envconfig.envdir
 
-    @property
-    def path_config(self):
-        return self.path.join(".tox-config1")
+    def get_resolved_dependencies(self):
+        dependencies = []
+        for dependency in self.envconfig.deps:
+            if dependency.indexserver is None:
+                package = resolve_package(package_spec=dependency.name)
+                if package != dependency.name:
+                    dependency = dependency.__class__(package)
+            dependencies.append(dependency)
+        return dependencies
 
     @property
     def name(self):
         """test environment name."""
         return self.envconfig.envname
 
-    def __repr__(self):
-        return "<VirtualEnv at {!r}>".format(self.path)
-
-    def getcommandpath(self, name, venv=True, cwd=None):
-        """Return absolute path (str or localpath) for specified command name.
-
-        - If it's a local path we will rewrite it as as a relative path.
-        - If venv is True we will check if the command is coming from the venv
-          or is allowed to come from external.
-        """
-        name = str(name)
-        if os.path.isabs(name):
-            return name
-        if os.path.split(name)[0] == ".":
-            path = cwd.join(name)
-            if path.check():
-                return str(path)
-
-        if venv:
-            path = self._venv_lookup_and_check_external_allowlist(name)
+    def _get_os_environ(self, is_test_command=False):
+        if is_test_command:
+            # for executing tests we construct a clean environment
+            env = {}
+            for env_key in self.envconfig.passenv:
+                if env_key in os.environ:
+                    env[env_key] = os.environ[env_key]
         else:
-            path = self._normal_lookup(name)
+            # for executing non-test commands we use the full
+            # invocation environment
+            env = os.environ.copy()
 
-        if path is None:
-            raise tox.exception.InvocationError(
-                "could not find executable {}".format(pipes.quote(name)),
-            )
+        # in any case we honor per-testenv setenv configuration
+        env.update(self.envconfig.setenv.export())
 
-        return str(path)  # will not be rewritten for reporting
-
-    def _venv_lookup_and_check_external_allowlist(self, name):
-        path = self._venv_lookup(name)
-        if path is None:
-            path = self._normal_lookup(name)
-            if path is not None:
-                self._check_external_allowed_and_warn(path)
-        return path
-
-    def _venv_lookup(self, name):
-        return py.path.local.sysfind(name, paths=[self.envconfig.envbindir])
+        env["VIRTUAL_ENV"] = str(self.path)
+        return env
 
     def _normal_lookup(self, name):
         return py.path.local.sysfind(name)
+
+    def __repr__(self):
+        return "<VirtualEnv at {!r}>".format(self.path)
+
+    def ensure_pip_os_environ_ok(self, env):
+        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
+            env.pop(key, None)
+        if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
+            # If PYTHONPATH not explicitly asked for, remove it.
+            if "PYTHONPATH" in env:
+                if sys.version_info < (3, 4) or bool(env["PYTHONPATH"]):
+                    # https://docs.python.org/3/whatsnew/3.4.html#changes-in-python-command-behavior
+                    # In a posix shell, setting the PATH environment variable to an empty value is
+                    # equivalent to not setting it at all.
+                    reporter.warning(
+                        "Discarding $PYTHONPATH from environment, to override "
+                        "specify PYTHONPATH in 'passenv' in your configuration.",
+                    )
+                env.pop("PYTHONPATH")
+
+        # installing packages at user level may mean we're not installing inside the venv
+        env["PIP_USER"] = "0"
+
+        # installing without dependencies may lead to broken packages
+        env["PIP_NO_DEPS"] = "0"
 
     def _check_external_allowed_and_warn(self, path):
         if not self.is_allowed_external(path):
@@ -226,6 +200,16 @@ class VirtualEnv(object):
                     self.envconfig.envdir,
                 ),
             )
+
+    @property
+    def hook(self):
+        return self.envconfig.config.pluginmanager.hook
+    def __init__(self, envconfig=None, popen=None, env_log=None):
+        self.envconfig = envconfig
+        self.popen = popen
+        self._actions = []
+        self.env_log = env_log
+        self._result_json_path = None
 
     def is_allowed_external(self, p):
         tryadd = [""]
@@ -247,81 +231,11 @@ class VirtualEnv(object):
                     return True
         return False
 
-    def update(self, action):
-        """return status string for updating actual venv to match configuration.
-        if status string is empty, all is ok.
-        """
-        rconfig = CreationConfig.readconfig(self.path_config)
-        if self.envconfig.recreate:
-            reason = "-r flag"
-        else:
-            if rconfig is None:
-                reason = "no previous config {}".format(self.path_config)
-            else:
-                live_config = self._getliveconfig()
-                deps_subset_match = getattr(self.envconfig, "deps_matches_subset", False)
-                outcome, reason = rconfig.matches_with_reason(live_config, deps_subset_match)
-        if reason is None:
-            action.info("reusing", self.envconfig.envdir)
-            return
-        action.info("cannot reuse", reason)
-        if rconfig is None:
-            action.setactivity("create", self.envconfig.envdir)
-        else:
-            action.setactivity("recreate", self.envconfig.envdir)
-        try:
-            self.hook.tox_testenv_create(action=action, venv=self)
-            self.just_created = True
-        except tox.exception.UnsupportedInterpreter as exception:
-            return exception
-        try:
-            self.hook.tox_testenv_install_deps(action=action, venv=self)
-        except tox.exception.InvocationError as exception:
-            return "could not install deps {}; v = {!r}".format(self.envconfig.deps, exception)
-
-    def _getliveconfig(self):
-        base_resolved_python_path = self.envconfig.python_info.executable
-        version = tox.__version__
-        sitepackages = self.envconfig.sitepackages
-        develop = self.envconfig.usedevelop
-        alwayscopy = self.envconfig.alwayscopy
-        deps = []
-        for dep in self.get_resolved_dependencies():
-            dep_name_sha256 = getdigest(dep.name)
-            deps.append((dep_name_sha256, dep.name))
-        base_resolved_python_sha256 = getdigest(base_resolved_python_path)
-        return CreationConfig(
-            base_resolved_python_sha256,
-            base_resolved_python_path,
-            version,
-            sitepackages,
-            develop,
-            deps,
-            alwayscopy,
-        )
-
-    def get_resolved_dependencies(self):
-        dependencies = []
-        for dependency in self.envconfig.deps:
-            if dependency.indexserver is None:
-                package = resolve_package(package_spec=dependency.name)
-                if package != dependency.name:
-                    dependency = dependency.__class__(package)
-            dependencies.append(dependency)
-        return dependencies
-
-    def getsupportedinterpreter(self):
-        return self.envconfig.getsupportedinterpreter()
-
     def matching_platform(self):
         return re.match(self.envconfig.platform, sys.platform)
 
-    def finish(self):
-        previous_config = CreationConfig.readconfig(self.path_config)
-        live_config = self._getliveconfig()
-        if previous_config is None or not previous_config.matches(live_config):
-            content = live_config.writeconfig(self.path_config)
-            reporter.verbosity1("write config to {} as {!r}".format(self.path_config, content))
+    def getsupportedinterpreter(self):
+        return self.envconfig.getsupportedinterpreter()
 
     def _needs_reinstall(self, setupdir, action):
         setup_py = setupdir.join("setup.py")
@@ -375,32 +289,8 @@ class VirtualEnv(object):
 
         return needs_reinstall
 
-    def install_pkg(self, dir, action, name, is_develop=False):
-        assert action is not None
-
-        if getattr(self, "just_created", False):
-            action.setactivity(name, dir)
-            self.finish()
-            pip_flags = ["--exists-action", "w"]
-        else:
-            if is_develop and not self._needs_reinstall(dir, action):
-                action.setactivity("{}-noop".format(name), dir)
-                return
-            action.setactivity("{}-nodeps".format(name), dir)
-            pip_flags = ["--no-deps"] + ([] if is_develop else ["-U"])
-        pip_flags.extend(["-v"] * min(3, reporter.verbosity() - 2))
-        if self.envconfig.extras:
-            dir += "[{}]".format(",".join(self.envconfig.extras))
-        target = [dir]
-        if is_develop:
-            target.insert(0, "-e")
-        self._install(target, extraopts=pip_flags, action=action)
-
     def developpkg(self, setupdir, action):
         self.install_pkg(setupdir, action, "develop-inst", is_develop=True)
-
-    def installpkg(self, sdistpath, action):
-        self.install_pkg(sdistpath, action, "inst")
 
     def _installopts(self, indexserver):
         options = []
@@ -409,6 +299,95 @@ class VirtualEnv(object):
         if self.envconfig.pip_pre:
             options.append("--pre")
         return options
+
+    def setupenv(self):
+        if self.envconfig._missing_subs:
+            self.status = (
+                "unresolvable substitution(s):\n    {}\n"
+                "Environment variables are missing or defined recursively.".format(
+                    "\n    ".join(
+                        "{}: '{}'".format(section_key, exc.name)
+                        for section_key, exc in sorted(self.envconfig._missing_subs.items())
+                    ),
+                )
+            )
+            return
+        if not self.matching_platform():
+            self.status = "platform mismatch"
+            return  # we simply omit non-matching platforms
+        with self.new_action("getenv", self.envconfig.envdir) as action:
+            self.status = 0
+            default_ret_code = 1
+            envlog = self.env_log
+            try:
+                status = self.update(action=action)
+            except IOError as e:
+                if e.args[0] != 2:
+                    raise
+                status = (
+                    "Error creating virtualenv. Note that spaces in paths are "
+                    "not supported by virtualenv. Error details: {!r}".format(e)
+                )
+            except tox.exception.InvocationError as e:
+                status = e
+            except tox.exception.InterpreterNotFound as e:
+                status = e
+                if self.envconfig.config.option.skip_missing_interpreters == "true":
+                    default_ret_code = 0
+            except KeyboardInterrupt:
+                self.status = "keyboardinterrupt"
+                raise
+            if status:
+                str_status = str(status)
+                command_log = envlog.get_commandlog("setup")
+                command_log.add_command(["setup virtualenv"], str_status, default_ret_code)
+                self.status = status
+                if default_ret_code == 0:
+                    reporter.skip(str_status)
+                else:
+                    reporter.error(str_status)
+                return False
+            command_path = self.getcommandpath("python")
+            envlog.set_python_info(command_path)
+            return True
+
+    @property
+    def path_config(self):
+        return self.path.join(".tox-config1")
+
+    def finish(self):
+        previous_config = CreationConfig.readconfig(self.path_config)
+        live_config = self._getliveconfig()
+        if previous_config is None or not previous_config.matches(live_config):
+            content = live_config.writeconfig(self.path_config)
+            reporter.verbosity1("write config to {} as {!r}".format(self.path_config, content))
+
+    def getcommandpath(self, name, venv=True, cwd=None):
+        """Return absolute path (str or localpath) for specified command name.
+
+        - If it's a local path we will rewrite it as as a relative path.
+        - If venv is True we will check if the command is coming from the venv
+          or is allowed to come from external.
+        """
+        name = str(name)
+        if os.path.isabs(name):
+            return name
+        if os.path.split(name)[0] == ".":
+            path = cwd.join(name)
+            if path.check():
+                return str(path)
+
+        if venv:
+            path = self._venv_lookup_and_check_external_allowlist(name)
+        else:
+            path = self._normal_lookup(name)
+
+        if path is None:
+            raise tox.exception.InvocationError(
+                "could not find executable {}".format(pipes.quote(name)),
+            )
+
+        return str(path)  # will not be rewritten for reporting
 
     def run_install_command(self, packages, action, options=()):
         def expand(val):
@@ -443,70 +422,15 @@ class VirtualEnv(object):
         finally:
             sys.stdout = old_stdout
 
-    def ensure_pip_os_environ_ok(self, env):
-        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
-            env.pop(key, None)
-        if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
-            # If PYTHONPATH not explicitly asked for, remove it.
-            if "PYTHONPATH" in env:
-                if sys.version_info < (3, 4) or bool(env["PYTHONPATH"]):
-                    # https://docs.python.org/3/whatsnew/3.4.html#changes-in-python-command-behavior
-                    # In a posix shell, setting the PATH environment variable to an empty value is
-                    # equivalent to not setting it at all.
-                    reporter.warning(
-                        "Discarding $PYTHONPATH from environment, to override "
-                        "specify PYTHONPATH in 'passenv' in your configuration.",
-                    )
-                env.pop("PYTHONPATH")
-
-        # installing packages at user level may mean we're not installing inside the venv
-        env["PIP_USER"] = "0"
-
-        # installing without dependencies may lead to broken packages
-        env["PIP_NO_DEPS"] = "0"
-
-    def _install(self, deps, extraopts=None, action=None):
-        if not deps:
-            return
-        d = {}
-        ixservers = []
-        for dep in deps:
-            if isinstance(dep, (str, py.path.local)):
-                dep = DepConfig(str(dep), None)
-            assert isinstance(dep, DepConfig), dep
-            if dep.indexserver is None:
-                ixserver = self.envconfig.config.indexserver["default"]
-            else:
-                ixserver = dep.indexserver
-            d.setdefault(ixserver, []).append(dep.name)
-            if ixserver not in ixservers:
-                ixservers.append(ixserver)
-            assert ixserver.url is None or isinstance(ixserver.url, str)
-
-        for ixserver in ixservers:
-            packages = d[ixserver]
-            options = self._installopts(ixserver.url)
-            if extraopts:
-                options.extend(extraopts)
-            self.run_install_command(packages=packages, options=options, action=action)
-
-    def _get_os_environ(self, is_test_command=False):
-        if is_test_command:
-            # for executing tests we construct a clean environment
-            env = {}
-            for env_key in self.envconfig.passenv:
-                if env_key in os.environ:
-                    env[env_key] = os.environ[env_key]
-        else:
-            # for executing non-test commands we use the full
-            # invocation environment
-            env = os.environ.copy()
-
-        # in any case we honor per-testenv setenv configuration
-        env.update(self.envconfig.setenv.export())
-
-        env["VIRTUAL_ENV"] = str(self.path)
-        return env
+    def get_result_json_path(self):
+        if self._result_json_path is None:
+            if self.envconfig.config.option.resultjson:
+                self._result_json_path = get_unique_file(
+                    self.path,
+                    PARALLEL_RESULT_JSON_PREFIX,
+                    PARALLEL_RESULT_JSON_SUFFIX,
+                )
+        return self._result_json_path
 
     def test(
         self,
@@ -572,6 +496,116 @@ class VirtualEnv(object):
                     self.status = "keyboardinterrupt"
                     raise
 
+    def _venv_lookup_and_check_external_allowlist(self, name):
+        path = self._venv_lookup(name)
+        if path is None:
+            path = self._normal_lookup(name)
+            if path is not None:
+                self._check_external_allowed_and_warn(path)
+        return path
+
+    def install_pkg(self, dir, action, name, is_develop=False):
+        assert action is not None
+
+        if getattr(self, "just_created", False):
+            action.setactivity(name, dir)
+            self.finish()
+            pip_flags = ["--exists-action", "w"]
+        else:
+            if is_develop and not self._needs_reinstall(dir, action):
+                action.setactivity("{}-noop".format(name), dir)
+                return
+            action.setactivity("{}-nodeps".format(name), dir)
+            pip_flags = ["--no-deps"] + ([] if is_develop else ["-U"])
+        pip_flags.extend(["-v"] * min(3, reporter.verbosity() - 2))
+        if self.envconfig.extras:
+            dir += "[{}]".format(",".join(self.envconfig.extras))
+        target = [dir]
+        if is_develop:
+            target.insert(0, "-e")
+        self._install(target, extraopts=pip_flags, action=action)
+
+    def update(self, action):
+        """return status string for updating actual venv to match configuration.
+        if status string is empty, all is ok.
+        """
+        rconfig = CreationConfig.readconfig(self.path_config)
+        if self.envconfig.recreate:
+            reason = "-r flag"
+        else:
+            if rconfig is None:
+                reason = "no previous config {}".format(self.path_config)
+            else:
+                live_config = self._getliveconfig()
+                deps_subset_match = getattr(self.envconfig, "deps_matches_subset", False)
+                outcome, reason = rconfig.matches_with_reason(live_config, deps_subset_match)
+        if reason is None:
+            action.info("reusing", self.envconfig.envdir)
+            return
+        action.info("cannot reuse", reason)
+        if rconfig is None:
+            action.setactivity("create", self.envconfig.envdir)
+        else:
+            action.setactivity("recreate", self.envconfig.envdir)
+        try:
+            self.hook.tox_testenv_create(action=action, venv=self)
+            self.just_created = True
+        except tox.exception.UnsupportedInterpreter as exception:
+            return exception
+        try:
+            self.hook.tox_testenv_install_deps(action=action, venv=self)
+        except tox.exception.InvocationError as exception:
+            return "could not install deps {}; v = {!r}".format(self.envconfig.deps, exception)
+
+    def _install(self, deps, extraopts=None, action=None):
+        if not deps:
+            return
+        d = {}
+        ixservers = []
+        for dep in deps:
+            if isinstance(dep, (str, py.path.local)):
+                dep = DepConfig(str(dep), None)
+            assert isinstance(dep, DepConfig), dep
+            if dep.indexserver is None:
+                ixserver = self.envconfig.config.indexserver["default"]
+            else:
+                ixserver = dep.indexserver
+            d.setdefault(ixserver, []).append(dep.name)
+            if ixserver not in ixservers:
+                ixservers.append(ixserver)
+            assert ixserver.url is None or isinstance(ixserver.url, str)
+
+        for ixserver in ixservers:
+            packages = d[ixserver]
+            options = self._installopts(ixserver.url)
+            if extraopts:
+                options.extend(extraopts)
+            self.run_install_command(packages=packages, options=options, action=action)
+
+    def installpkg(self, sdistpath, action):
+        self.install_pkg(sdistpath, action, "inst")
+
+    def _getliveconfig(self):
+        base_resolved_python_path = self.envconfig.python_info.executable
+        version = tox.__version__
+        sitepackages = self.envconfig.sitepackages
+        develop = self.envconfig.usedevelop
+        alwayscopy = self.envconfig.alwayscopy
+        deps = []
+        for dep in self.get_resolved_dependencies():
+            dep_name_sha256 = getdigest(dep.name)
+            deps.append((dep_name_sha256, dep.name))
+        base_resolved_python_sha256 = getdigest(base_resolved_python_path)
+        return CreationConfig(
+            base_resolved_python_sha256,
+            base_resolved_python_path,
+            version,
+            sitepackages,
+            develop,
+            deps,
+            alwayscopy,
+        )
+
     def _pcall(
         self,
         args,
@@ -622,61 +656,27 @@ class VirtualEnv(object):
             capture_err=capture_err,
         )
 
-    def setupenv(self):
-        if self.envconfig._missing_subs:
-            self.status = (
-                "unresolvable substitution(s):\n    {}\n"
-                "Environment variables are missing or defined recursively.".format(
-                    "\n    ".join(
-                        "{}: '{}'".format(section_key, exc.name)
-                        for section_key, exc in sorted(self.envconfig._missing_subs.items())
-                    ),
-                )
-            )
-            return
-        if not self.matching_platform():
-            self.status = "platform mismatch"
-            return  # we simply omit non-matching platforms
-        with self.new_action("getenv", self.envconfig.envdir) as action:
-            self.status = 0
-            default_ret_code = 1
-            envlog = self.env_log
-            try:
-                status = self.update(action=action)
-            except IOError as e:
-                if e.args[0] != 2:
-                    raise
-                status = (
-                    "Error creating virtualenv. Note that spaces in paths are "
-                    "not supported by virtualenv. Error details: {!r}".format(e)
-                )
-            except tox.exception.InvocationError as e:
-                status = e
-            except tox.exception.InterpreterNotFound as e:
-                status = e
-                if self.envconfig.config.option.skip_missing_interpreters == "true":
-                    default_ret_code = 0
-            except KeyboardInterrupt:
-                self.status = "keyboardinterrupt"
-                raise
-            if status:
-                str_status = str(status)
-                command_log = envlog.get_commandlog("setup")
-                command_log.add_command(["setup virtualenv"], str_status, default_ret_code)
-                self.status = status
-                if default_ret_code == 0:
-                    reporter.skip(str_status)
-                else:
-                    reporter.error(str_status)
-                return False
-            command_path = self.getcommandpath("python")
-            envlog.set_python_info(command_path)
-            return True
+    def _venv_lookup(self, name):
+        return py.path.local.sysfind(name, paths=[self.envconfig.envbindir])
 
-    def finishvenv(self):
-        with self.new_action("finishvenv"):
-            self.finish()
-            return True
+    def new_action(self, msg, *args):
+        config = self.envconfig.config
+        command_log = self.env_log.get_commandlog(
+            "test" if msg in ("run-test", "run-test-pre", "run-test-post") else "setup",
+        )
+        return Action(
+            self.name,
+            msg,
+            args,
+            self.envconfig.envlogdir,
+            config.option.resultjson,
+            command_log,
+            self.popen,
+            self.envconfig.envpython,
+            self.envconfig.suicide_timeout,
+            self.envconfig.interrupt_timeout,
+            self.envconfig.terminate_timeout,
+        )
 
 
 def getdigest(path):
