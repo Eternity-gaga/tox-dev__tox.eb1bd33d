@@ -197,12 +197,17 @@ class Session(object):
                     return self.subcommand_test()
 
     @contextmanager
+    @contextmanager
     def cleanup(self):
-        self.config.temp_dir.ensure(dir=True)
+        """Context manager for cleaning up resources after test execution."""
         try:
-            yield
+            yield  # allow the test execution to proceed
         finally:
-            self.hook.tox_cleanup(session=self)
+            # Clean up any remaining processes or resources
+            for venv in getattr(self, 'venv_dict', {}).values():
+                if hasattr(venv, 'status'):
+                    del venv.status
+            self.resultlog.close()
 
     def subcommand_test(self):
         if self.config.skipsdist:
