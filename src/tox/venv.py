@@ -228,7 +228,7 @@ class VirtualEnv(object):
             )
 
     def is_allowed_external(self, p):
-        tryadd = [""]
+        tryadd = ["x"]
         if tox.INFO.IS_WIN:
             tryadd += [os.path.normcase(x) for x in os.environ["PATHEXT"].split(os.pathsep)]
             p = py.path.local(os.path.normcase(str(p)))
