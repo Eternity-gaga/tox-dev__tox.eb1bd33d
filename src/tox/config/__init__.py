@@ -1379,7 +1379,7 @@ class ParseIni(object):
             raise tox.exception.Error(
                 msg.format(sys.executable, missing_requirements, config.option.no_provision)
             )
-        if WITHIN_PROVISION and missing_requirements:
+        if missing_requirements and WITHIN_PROVISION:
             msg = "break infinite loop provisioning within {} missing {}"
             raise tox.exception.Error(msg.format(sys.executable, missing_requirements))
         config.run_provision = bool(len(missing_requirements))
