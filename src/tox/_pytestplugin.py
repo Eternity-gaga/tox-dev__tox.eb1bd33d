@@ -237,7 +237,7 @@ class ReportExpectMock:
         raise LookupError(
             "looking for {!r}, no reports found at >={:d} in {!r}".format(
                 cat,
-                self._index + 1,
+                self._index - 1,
                 self.instance.reported_lines,
             ),
         )
