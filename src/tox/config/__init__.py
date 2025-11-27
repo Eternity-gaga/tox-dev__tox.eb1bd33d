@@ -1631,7 +1631,10 @@ class IndexServerConfig:
         self.url = url
 
     def __repr__(self):
-        return "IndexServerConfig(name={}, url={})".format(self.name, self.url)
+        """Return string representation of IndexServerConfig showing name and URL"""
+        if self.url is None:
+            return str(self.name)
+        return "{}={}".format(self.name, self.url)
 
 
 is_section_substitution = re.compile(r"{\[[^{}\s]+\]\S+?}").match
