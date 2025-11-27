@@ -133,6 +133,7 @@ def perform_isolated_build(build_info, package_venv, dist_dir, setup_dir):
 
 
 def get_build_requires(build_info, package_venv, setup_dir):
+    """Get additional build requirements from the build backend"""
     with package_venv.new_action("get-build-requires", package_venv.envconfig.envdir) as action:
         result = package_venv._pcall(
             [
@@ -145,6 +146,9 @@ def get_build_requires(build_info, package_venv, setup_dir):
             returnout=True,
             action=action,
             cwd=setup_dir,
-            capture_err=False,
         )
-        return json.loads(result.split("\n")[-2])
+        try:
+            return json.loads(result)
+        except ValueError:
+            reporter.error("failed to decode build requires: {!r}".format(result))
+            return []
