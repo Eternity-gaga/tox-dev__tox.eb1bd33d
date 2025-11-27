@@ -808,17 +808,15 @@ def tox_runtest(venv, redirect):
 
 @tox.hookimpl
 def tox_runtest_pre(venv):
-    venv.status = 0
-    ensure_empty_dir(venv.envconfig.envtmpdir)
-    venv.envconfig.envtmpdir.ensure(dir=1)
+    """Run pre-test commands for the given virtual environment."""
     venv.test(
         name="run-test-pre",
         commands=venv.envconfig.commands_pre,
         redirect=False,
         ignore_outcome=False,
         ignore_errors=False,
-        display_hash_seed=True,
     )
+    return True  # Return non-None to indicate plugin has completed
 
 
 @tox.hookimpl
