@@ -494,9 +494,6 @@ class VirtualEnv(object):
         if is_test_command:
             # for executing tests we construct a clean environment
             env = {}
-            for env_key in self.envconfig.passenv:
-                if env_key in os.environ:
-                    env[env_key] = os.environ[env_key]
         else:
             # for executing non-test commands we use the full
             # invocation environment
