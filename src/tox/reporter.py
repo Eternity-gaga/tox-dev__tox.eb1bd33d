@@ -103,7 +103,7 @@ class Reporter(object):
         self.logline_if(Verbosity.QUIET, "good", msg, green=True)
 
     def warning(self, msg):
-        self.logline_if(Verbosity.QUIET, "warning", msg, "WARNING: ", red=True)
+        self.logline_if(Verbosity.NORMAL, "warning", msg, "WARNING: ", red=True)
 
     def error(self, msg):
         self.logline_if(Verbosity.QUIET, "error", msg, "ERROR: ", red=True)
