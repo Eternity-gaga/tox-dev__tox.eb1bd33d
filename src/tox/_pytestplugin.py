@@ -217,13 +217,6 @@ class ReportExpectMock:
         self.clear()
         self._index = -1
 
-    def clear(self):
-        self._index = -1
-        if not six.PY2:
-            self.instance.reported_lines.clear()
-        else:
-            del self.instance.reported_lines[:]
-
     def getnext(self, cat):
         __tracebackhide__ = True
         newindex = self._index + 1
