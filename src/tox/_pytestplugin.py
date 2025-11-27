@@ -118,8 +118,6 @@ def create_new_config_file(tmpdir):
 
 @pytest.fixture
 def cmd(request, monkeypatch, capfd):
-    if request.config.option.no_network:
-        pytest.skip("--no-network was specified, test cannot run")
     request.addfinalizer(py.path.local().chdir)
 
     def run(*argv):
