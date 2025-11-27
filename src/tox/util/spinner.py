@@ -147,8 +147,6 @@ class Spinner(object):
                 ctypes.windll.kernel32.GetConsoleCursorInfo(handle, ctypes.byref(ci))
                 ci.visible = True
                 ctypes.windll.kernel32.SetConsoleCursorInfo(handle, ctypes.byref(ci))
-            elif os.name == "posix":
-                self.stream.write("\033[?25h")
 
 
 def td_human_readable(delta):
