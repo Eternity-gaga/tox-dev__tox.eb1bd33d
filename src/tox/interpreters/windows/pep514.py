@@ -129,16 +129,8 @@ def load_version_data(hive_name, company, tag, tag_key):
     major, minor = None, None
     if version_str is not None:
         key_path = "{}/{}/{}/SysVersion".format(hive_name, company, tag)
-        try:
-            major, minor = parse_version(get_value(tag_key, "SysVersion"))
-        except ValueError as sys_version:
-            msg(key_path, sys_version)
     if major is None:
         key_path = "{}/{}/{}".format(hive_name, company, tag)
-        try:
-            major, minor = parse_version(tag)
-        except ValueError as tag_version:
-            msg(key_path, tag_version)
     return major, minor
 
 
