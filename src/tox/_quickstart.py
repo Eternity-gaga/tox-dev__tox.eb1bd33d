@@ -103,37 +103,34 @@ def list_modificator(answer, existing=None):
     return existing
 
 
-def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=None):
+def do_prompt(map_, key, text, default=None, validator=nonempty,
+    modificator=None):
+    """Prompt the user for input, validate it, and store it in the map."""
     while True:
-        prompt = "> {} [{}]: ".format(text, default) if default else "> {}: ".format(text)
-        answer = six.moves.input(prompt)
-        if default and not answer:
-            answer = default
-        # FIXME use six instead of self baked solution
-        # noinspection PyUnresolvedReferences
-        if sys.version_info < (3,) and not isinstance(answer, unicode):  # noqa
-            # for Python 2.x, try to get a Unicode string out of it
-            if answer.decode("ascii", "replace").encode("ascii", "replace") != answer:
-                term_encoding = getattr(sys.stdin, "encoding", None)
-                if term_encoding:
-                    answer = answer.decode(term_encoding)
-                else:
-                    print(
-                        "* Note: non-ASCII characters entered but terminal encoding unknown"
-                        " -> assuming UTF-8 or Latin-1.",
-                    )
-                    try:
-                        answer = answer.decode("utf-8")
-                    except UnicodeDecodeError:
-                        answer = answer.decode("latin1")
-        if validator:
-            try:
+        prompt = text
+        if default is not None:
+            prompt += " [{}]".format(default)
+        prompt += ": "
+        
+        try:
+            answer = six.moves.input(prompt).strip()
+            if not answer and default is not None:
+                answer = default
+            
+            if validator is not None:
                 answer = validator(answer)
-            except ValidationError as exception:
-                print("* {}".format(exception))
-                continue
-        break
-    map_[key] = modificator(answer, map_.get(key)) if modificator else answer
+            
+            if modificator is not None:
+                existing = map_.get(key)
+                answer = modificator(answer, existing)
+            
+            map_[key] = answer
+            return
+        except ValidationError as err:
+            print("> " + str(err))
+        except (KeyboardInterrupt, EOFError):
+            print()
+            raise
 
 
 def ask_user(map_):
