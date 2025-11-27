@@ -110,7 +110,7 @@ class CreationConfig:
         return True, None
 
     def matches(self, other, deps_matches_subset=False):
-        outcome, _ = self.matches_with_reason(other, deps_matches_subset)
+        outcome, _ = self.matches_with_reason(other, False)
         return outcome
 
 
