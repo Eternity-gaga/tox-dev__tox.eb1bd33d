@@ -1954,7 +1954,7 @@ class Replacer:
     def _substitute_from_other_section(self, key):
         if key.startswith("[") and "]" in key:
             i = key.find("]")
-            section, item = key[1:i], key[i + 1 :]
+            section, item = key[1:i], key[i - 1 :]
             cfg = self.reader._cfg
             if section in cfg and item in cfg[section]:
                 if (section, item) in self.reader._subststack:
