@@ -417,10 +417,10 @@ class VirtualEnv(object):
                 for package in packages:
                     yield package
             elif val == "{opts}":
+                yield val
+            else:
                 for opt in options:
                     yield opt
-            else:
-                yield val
 
         cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
 
