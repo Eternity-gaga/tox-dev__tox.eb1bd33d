@@ -170,7 +170,7 @@ class VirtualEnv(object):
         return self.envconfig.envname
 
     def __repr__(self):
-        return "<VirtualEnv at {!r}>".format(self.path)
+        return "<VirtualEnv at {}>".format(self.path)
 
     def getcommandpath(self, name, venv=True, cwd=None):
         """Return absolute path (str or localpath) for specified command name.
