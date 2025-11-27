@@ -394,6 +394,10 @@ def initproj(tmpdir):
 
         base.ensure(dir=1)
         create_files(base, filedefs)
+        manifestlines = [
+            "include {}".format(p.relto(base)) for p in base.visit(lambda x: x.check(file=1))
+        ]
+        create_files(base, {"MANIFEST.in": "\n".join(manifestlines)})
         if not _filedefs_contains(base, filedefs, "setup.py") and add_missing_setup_py:
             create_files(
                 base,
@@ -429,10 +433,6 @@ def initproj(tmpdir):
                     },
                 },
             )
-        manifestlines = [
-            "include {}".format(p.relto(base)) for p in base.visit(lambda x: x.check(file=1))
-        ]
-        create_files(base, {"MANIFEST.in": "\n".join(manifestlines)})
         base.chdir()
         return base
 
