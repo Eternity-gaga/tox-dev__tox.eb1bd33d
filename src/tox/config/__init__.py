@@ -174,12 +174,6 @@ class DepOption:
             else:
                 name = depline.strip()
                 ixserver = None
-                # we need to process options, in case they contain a space,
-                # as the subprocess call to pip install will otherwise fail.
-                # in case of a short option, we remove the space
-                for option in tox.PIP.INSTALL_SHORT_OPTIONS_ARGUMENT:
-                    if name.startswith(option):
-                        name = "{}{}".format(option, name[len(option) :].strip())
                 # in case of a long option, we add an equal sign
                 for option in tox.PIP.INSTALL_LONG_OPTIONS_ARGUMENT:
                     name_start = "{} ".format(option)
