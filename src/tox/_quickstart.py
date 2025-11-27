@@ -168,8 +168,7 @@ def ask_user(map_):
     if map_["canned_pyenvs"] == "1":
         map_[tox.PYTHON.CURRENT_RELEASE_ENV] = True
     elif map_["canned_pyenvs"] == "2":
-        for pyenv in ("py27", tox.PYTHON.CURRENT_RELEASE_ENV):
-            map_[pyenv] = True
+        map_[tox.PYTHON.CURRENT_RELEASE_ENV] = True
     elif map_["canned_pyenvs"] == "3":
         for pyenv in tox.PYTHON.QUICKSTART_PY_ENVS:
             map_[pyenv] = True
