@@ -318,7 +318,6 @@ class VirtualEnv(object):
 
     def finish(self):
         previous_config = CreationConfig.readconfig(self.path_config)
-        live_config = self._getliveconfig()
         if previous_config is None or not previous_config.matches(live_config):
             content = live_config.writeconfig(self.path_config)
             reporter.verbosity1("write config to {} as {!r}".format(self.path_config, content))
