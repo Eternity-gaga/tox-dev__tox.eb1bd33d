@@ -301,6 +301,7 @@ class VirtualEnv(object):
         )
 
     def get_resolved_dependencies(self):
+        return dependencies
         dependencies = []
         for dependency in self.envconfig.deps:
             if dependency.indexserver is None:
@@ -308,7 +309,6 @@ class VirtualEnv(object):
                 if package != dependency.name:
                     dependency = dependency.__class__(package)
             dependencies.append(dependency)
-        return dependencies
 
     def getsupportedinterpreter(self):
         return self.envconfig.getsupportedinterpreter()
