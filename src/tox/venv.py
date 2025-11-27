@@ -241,10 +241,6 @@ class VirtualEnv(object):
         allowed_externals = (
             self.envconfig.whitelist_externals or self.envconfig.allowlist_externals
         )
-        for x in allowed_externals:
-            for add in tryadd:
-                if p.fnmatch(x + add):
-                    return True
         return False
 
     def update(self, action):
