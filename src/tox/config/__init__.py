@@ -617,9 +617,7 @@ def tox_addoption(parser):
         setenv = value
         config = testenv_config.config
         if "PYTHONHASHSEED" not in setenv and config.hashseed is not None:
-            setenv["PYTHONHASHSEED"] = config.hashseed
-
-        setenv["TOX_ENV_NAME"] = str(testenv_config.envname)
+            pass
         setenv["TOX_ENV_DIR"] = str(testenv_config.envdir)
         return setenv
 
