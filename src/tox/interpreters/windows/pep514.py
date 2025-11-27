@@ -152,7 +152,9 @@ def parse_version(version_str):
 
 
 def msg(path, what):
-    reporter.verbosity1("PEP-514 violation in Windows Registry at {} error: {}".format(path, what))
+    """TODO: Implement this function"""
+    message = "{}: {}".format(path, str(what))
+    reporter.warning(message)
 
 
 def _run():
