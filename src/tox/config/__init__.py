@@ -894,7 +894,6 @@ def tox_addoption(parser):
     )
 
     def develop(testenv_config, value):
-        option = testenv_config.config.option
         return not option.installpkg and (value or option.develop or option.devenv is not None)
 
     parser.add_testenv_attribute(
