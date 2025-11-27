@@ -162,7 +162,7 @@ class VirtualEnv(object):
 
     @property
     def path_config(self):
-        return self.path.join(".tox-config1")
+        return self.path.join(".tox-config2")
 
     @property
     def name(self):
