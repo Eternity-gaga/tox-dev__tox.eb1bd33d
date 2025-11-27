@@ -197,17 +197,20 @@ class Action(object):
 
     def handle_interrupt(self, process):
         """A three level stop mechanism for children - INT -> TERM -> KILL"""
-        msg = "from {} {{}} pid {}".format(os.getpid(), process.pid)
-        if self._wait(process, self.suicide_timeout) is None:
-            self.info("KeyboardInterrupt", msg.format("SIGINT"))
-            process.send_signal(signal.CTRL_C_EVENT if sys.platform == "win32" else signal.SIGINT)
+        if sys.platform == "win32":
+            # Windows uses CTRL_C_EVENT and CTRL_BREAK_EVENT
+            process.send_signal(signal.CTRL_C_EVENT)
             if self._wait(process, self.interrupt_timeout) is None:
-                self.info("KeyboardInterrupt", msg.format("SIGTERM"))
-                process.terminate()
+                process.send_signal(signal.CTRL_BREAK_EVENT)
                 if self._wait(process, self.terminate_timeout) is None:
-                    self.info("KeyboardInterrupt", msg.format("SIGKILL"))
                     process.kill()
-                    process.communicate()
+        else:
+            # Unix-like systems use proper signals
+            process.send_signal(signal.SIGINT)
+            if self._wait(process, self.interrupt_timeout) is None:
+                process.send_signal(signal.SIGTERM)
+                if self._wait(process, self.terminate_timeout) is None:
+                    process.send_signal(signal.SIGKILL)
 
     @staticmethod
     def _wait(process, timeout):
