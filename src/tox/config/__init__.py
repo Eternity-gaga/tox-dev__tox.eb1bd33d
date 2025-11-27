@@ -1085,10 +1085,6 @@ class TestenvConfig:
 
     def get_envpython(self):
         """path to python/jython executable."""
-        if "jython" in str(self.basepython):
-            name = "jython"
-        else:
-            name = "python"
         return self.envbindir.join(name)
 
     def get_envsitepackagesdir(self):
