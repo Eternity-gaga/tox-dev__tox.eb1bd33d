@@ -637,46 +637,40 @@ def tox_addoption(parser):
         python interpreter version match up; if they don't we warn, unless ignore base
         python conflict is set in which case the factor name implied version if forced
         """
-        for factor in testenv_config.factors:
-            match = tox.PYTHON.PY_FACTORS_RE.match(factor)
-            if match:
-                base_exe = {"py": "python"}.get(match.group(1), match.group(1))
-                version_s = match.group(2)
-                if not version_s:
-                    version_info = ()
-                elif len(version_s) == 1:
-                    version_info = (version_s,)
-                else:
-                    version_info = (version_s[0], version_s[1:])
-                implied_version = ".".join(version_info)
-                implied_python = "{}{}".format(base_exe, implied_version)
-                break
-        else:
-            implied_python, version_info, implied_version = None, (), ""
-
-        if testenv_config.config.ignore_basepython_conflict and implied_python is not None:
-            return implied_python
-
-        proposed_python = (implied_python or sys.executable) if value is None else str(value)
-        if implied_python is not None and implied_python != proposed_python:
-            testenv_config.basepython = proposed_python
-            python_info_for_proposed = testenv_config.python_info
-            if not isinstance(python_info_for_proposed, NoInterpreterInfo):
-                proposed_version = ".".join(
-                    str(x) for x in python_info_for_proposed.version_info[: len(version_info)]
-                )
-                if proposed_version != implied_version:
-                    # TODO(stephenfin): Raise an exception here in tox 4.0
+        if value is not None:
+            return value
+    
+        # Try to extract Python version from envname factors
+        py_factors = [f for f in testenv_config.factors if tox.PYTHON.PY_FACTORS_RE.match(f)]
+        if not py_factors:
+            return None
+        
+        # Take the first matching Python factor
+        py_factor = py_factors[0]
+    
+        # Map factor to Python executable name
+        if py_factor == 'py':
+            return None  # Generic Python - no specific version
+    
+        version = py_factor[2:]  # Remove 'py' prefix
+        python_exe = 'python{}'.format(version)
+    
+        # Check if the implied version matches the actual interpreter
+        try:
+            info = testenv_config.config.interpreters.get_info(envconfig=testenv_config)
+            if info.version_info:
+                implied_version = '.'.join(map(str, info.version_info[:2]))
+                if version != implied_version and not testenv_config.config.ignore_basepython_conflict:
                     warnings.warn(
-                        "conflicting basepython version (set {}, should be {}) for env '{}';"
-                        "resolve conflict or set ignore_basepython_conflict".format(
-                            proposed_version,
-                            implied_version,
-                            testenv_config.envname,
+                        'envname implies python{} but basepython resolves to python{}'.format(
+                            version, implied_version
                         ),
+                        UserWarning
                     )
-
-        return proposed_python
+        except Exception:
+            pass  # If we can't check, just proceed with the implied version
+        
+        return python_exe
 
     parser.add_testenv_attribute(
         name="basepython",
