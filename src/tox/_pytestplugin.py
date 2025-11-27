@@ -161,7 +161,6 @@ class RunResult:
         self.out = None
         self.err = None
         self.session = None
-        self.capfd = capfd
 
     def __enter__(self):
         self._start = time.time()
