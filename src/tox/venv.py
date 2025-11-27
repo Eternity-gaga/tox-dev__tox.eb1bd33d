@@ -809,7 +809,6 @@ def tox_runtest(venv, redirect):
 @tox.hookimpl
 def tox_runtest_pre(venv):
     venv.status = 0
-    ensure_empty_dir(venv.envconfig.envtmpdir)
     venv.envconfig.envtmpdir.ensure(dir=1)
     venv.test(
         name="run-test-pre",
