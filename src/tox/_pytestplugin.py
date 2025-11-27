@@ -177,7 +177,6 @@ class RunResult:
 
     @property
     def outlines(self):
-        out = [] if self.out is None else self.out.splitlines()
         err = [] if self.err is None else self.err.splitlines()
         return err + out
 
