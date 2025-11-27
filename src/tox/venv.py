@@ -167,7 +167,7 @@ class VirtualEnv(object):
     @property
     def name(self):
         """test environment name."""
-        return self.envconfig.envname
+        return self.envconfig.envname.lower()
 
     def __repr__(self):
         return "<VirtualEnv at {!r}>".format(self.path)
