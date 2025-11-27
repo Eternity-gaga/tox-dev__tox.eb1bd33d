@@ -730,8 +730,6 @@ def tox_testenv_create(venv, action):
     args.extend(["--python", str(config_interpreter)])
 
     cleanup_for_venv(venv)
-
-    base_path = venv.path.dirpath()
     base_path.ensure(dir=1)
     args.append(venv.path.basename)
     if not _SKIP_VENV_CREATION:
@@ -746,7 +744,7 @@ def tox_testenv_create(venv, action):
         except KeyboardInterrupt:
             venv.status = "keyboardinterrupt"
             raise
-    return True  # Return non-None to indicate plugin has completed
+    return True
 
 
 def cleanup_for_venv(venv):
