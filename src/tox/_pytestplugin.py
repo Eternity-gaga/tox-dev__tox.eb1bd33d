@@ -287,7 +287,8 @@ class pcallMock:
 
     @staticmethod
     def communicate():
-        return "", ""
+        """Simulate process communication by returning empty strings for stdout/stderr"""
+        return ("", "")
 
     def wait(self):
         pass
