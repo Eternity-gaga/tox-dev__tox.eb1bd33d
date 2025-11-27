@@ -15,15 +15,12 @@ from .py_spec import PythonSpec
 
 
 def check_with_path(candidates, spec):
-    for path in candidates:
-        base = path
-        if not os.path.isabs(path):
-            path = py.path.local.sysfind(path)
-        if path is not None:
-            if os.path.exists(str(path)):
-                cur_spec = exe_spec(path, base)
-                if cur_spec is not None and cur_spec.satisfies(spec):
-                    return cur_spec.path
+    """TODO: Implement this function"""
+    for candidate in candidates:
+        candidate_spec = exe_spec(candidate, "check_with_path")
+        if candidate_spec is not None and candidate_spec.satisfies(spec):
+            return candidate
+    return None
 
 
 _SPECS = {}
