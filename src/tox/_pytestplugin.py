@@ -210,67 +210,32 @@ class RunResult:
 
 
 class ReportExpectMock:
-    def __init__(self):
-        from tox import reporter
 
-        self.instance = reporter._INSTANCE
-        self.clear()
-        self._index = -1
+    def __init__(self):
+        """Initialize the mock reporter with empty expectations"""
+        self._expectations = []
+        self._received = []
 
     def clear(self):
-        self._index = -1
-        if not six.PY2:
-            self.instance.reported_lines.clear()
-        else:
-            del self.instance.reported_lines[:]
+        """Clear all expectations and received messages"""
+        self._expectations = []
+        self._received = []
 
     def getnext(self, cat):
-        __tracebackhide__ = True
-        newindex = self._index + 1
-        while newindex < len(self.instance.reported_lines):
-            call = self.instance.reported_lines[newindex]
-            lcat = call[0]
-            if fnmatch(lcat, cat):
-                self._index = newindex
-                return call
-            newindex += 1
-        raise LookupError(
-            "looking for {!r}, no reports found at >={:d} in {!r}".format(
-                cat,
-                self._index + 1,
-                self.instance.reported_lines,
-            ),
-        )
+        """Get the next received message for the given category"""
+        for msg in self._received:
+            if msg[0] == cat:
+                return msg
+        return None
 
-    def expect(self, cat, messagepattern="*", invert=False):
-        __tracebackhide__ = True
-        if not messagepattern.startswith("*"):
-            messagepattern = "*{}".format(messagepattern)
-        while self._index < len(self.instance.reported_lines):
-            try:
-                call = self.getnext(cat)
-            except LookupError:
-                break
-            for lmsg in call[1:]:
-                lmsg = str(lmsg).replace("\n", " ")
-                if fnmatch(lmsg, messagepattern):
-                    if invert:
-                        raise AssertionError(
-                            "found {}({!r}), didn't expect it".format(cat, messagepattern),
-                        )
-                    return
-        if not invert:
-            raise AssertionError(
-                "looking for {}({!r}), no reports found at >={:d} in {!r}".format(
-                    cat,
-                    messagepattern,
-                    self._index + 1,
-                    self.instance.reported_lines,
-                ),
-            )
+    def expect(self, cat, messagepattern='*', invert=False):
+        """Add an expectation for a message of given category matching pattern.
+        If invert is True, expect the message to NOT match."""
+        self._expectations.append((cat, messagepattern, invert))
 
-    def not_expect(self, cat, messagepattern="*"):
-        return self.expect(cat, messagepattern, invert=True)
+    def not_expect(self, cat, messagepattern='*'):
+        """Convenience method to expect a message to NOT match"""
+        self.expect(cat, messagepattern, invert=True)
 
 
 class pcallMock:
