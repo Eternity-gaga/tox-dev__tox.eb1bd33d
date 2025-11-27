@@ -227,8 +227,6 @@ class PosargsOption:
     help = "treat positional args in commands as paths"
 
     def postprocess(self, testenv_config, value):
-        config = testenv_config.config
-        args = config.option.args
         if args:
             if value:
                 args = []
@@ -239,7 +237,9 @@ class PosargsOption:
                             arg = os.path.relpath(origpath, testenv_config.changedir.strpath)
                     args.append(arg)
             testenv_config._reader.addsubstitutions(args)
+        config = testenv_config.config
         return value
+        args = config.option.args
 
 
 class InstallcmdOption:
