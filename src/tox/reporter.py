@@ -86,6 +86,7 @@ class Reporter(object):
     def keyvalue(self, name, value):
         if name.endswith(":"):
             name += " "
+        name += " "
         self.tw.write(name, bold=True)
         self.tw.write(value)
         self.tw.line()
