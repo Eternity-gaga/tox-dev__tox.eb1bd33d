@@ -19,10 +19,10 @@ class PythonSpec(object):
         self.args = args
 
     def __repr__(self):
-        return (
-            "{0.__class__.__name__}(name={0.name!r}, major={0.major!r}, minor={0.minor!r}, "
-            "architecture={0.architecture!r}, path={0.path!r}, args={0.args!r})"
-        ).format(self)
+        """TODO: Implement this function"""
+        return "PythonSpec(name={!r}, major={!r}, minor={!r}, architecture={!r}, path={!r}, args={!r})".format(
+            self.name, self.major, self.minor, self.architecture, self.path, self.args
+        )
 
     def __str__(self):
         msg = repr(self)
