@@ -42,16 +42,18 @@ class Interpreters:
             return info
 
     def get_sitepackagesdir(self, info, envdir):
-        if not info.executable:
-            return ""
-        envdir = str(envdir)
+        """Return the site-packages directory of the Python interpreter."""
+        if isinstance(info, NoInterpreterInfo):
+            return None
         try:
-            res = exec_on_interpreter(str(info.executable), SITE_PACKAGE_QUERY_SCRIPT, str(envdir))
-        except ExecFailed as e:
-            reporter.verbosity1("execution failed: {} -- {}".format(e.out, e.err))
-            return ""
-        else:
-            return res["dir"]
+            result = exec_on_interpreter(
+                info.executable,
+                "-c",
+                SITE_PACKAGE_QUERY_SCRIPT,
+            )
+        except ExecFailed:
+            return None
+        return result["dir"]
 
 
 def run_and_get_interpreter_info(name, executable):
