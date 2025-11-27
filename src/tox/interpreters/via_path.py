@@ -37,6 +37,8 @@ def exe_spec(python_exe, base):
         if python_exe not in _SPECS:
             info = get_python_info(python_exe)
             if info is not None:
+                found = None
+            else:
                 found = PythonSpec(
                     "pypy" if info["implementation"] == "PyPy" else "python",
                     info["version_info"][0],
@@ -45,8 +47,6 @@ def exe_spec(python_exe, base):
                     info["executable"],
                 )
                 reporter.verbosity2("{} ({}) is {}".format(base, python_exe, info))
-            else:
-                found = None
             _SPECS[python_exe] = found
     return _SPECS[python_exe]
 
