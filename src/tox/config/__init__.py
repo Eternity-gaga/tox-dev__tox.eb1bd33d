@@ -1141,6 +1141,162 @@ class SkipThisIni(Exception):
 
 
 class ParseIni(object):
+
+    def _getenvdata(self, reader, config):
+        from_option = self.config.option.env
+        from_environ = os.environ.get("TOXENV")
+        from_config = reader.getstring("envlist", replace=False)
+
+        env_list = []
+        envlist_explicit = False
+        if (
+            (from_option and "ALL" in from_option)
+            or (not from_option and from_environ and "ALL" in from_environ.split(","))
+        ) and PARALLEL_ENV_VAR_KEY_PRIVATE not in os.environ:
+            all_envs = self._getallenvs(reader)
+        else:
+            candidates = (
+                (os.environ.get(PARALLEL_ENV_VAR_KEY_PRIVATE), True),
+                (from_option, True),
+                (from_environ, True),
+                ("py" if self.config.option.devenv is not None else None, False),
+                (from_config, False),
+            )
+            env_str, envlist_explicit = next(((i, e) for i, e in candidates if i), ([], False))
+            env_list = _split_env(env_str)
+            all_envs = self._getallenvs(reader, env_list)
+
+        if not env_list:
+            env_list = all_envs
+
+        provision_tox_env = config.provision_tox_env
+        if config.provision_tox_env in env_list:
+            msg = "provision_tox_env {} cannot be part of envlist".format(provision_tox_env)
+            raise tox.exception.ConfigError(msg)
+
+        package_env = config.isolated_build_env
+        if config.isolated_build is True and package_env in all_envs:
+            all_envs.remove(package_env)
+
+        if config.isolated_build is True and package_env in env_list:
+            msg = "isolated_build_env {} cannot be part of envlist".format(package_env)
+            raise tox.exception.ConfigError(msg)
+
+        return env_list, all_envs, _split_env(from_config), envlist_explicit
+
+    @staticmethod
+    def write_requires_to_json_file(config):
+        requires_dict = {
+            "minversion": config.minversion,
+            "requires": config.requires,
+        }
+        try:
+            with open(config.option.no_provision, "w", encoding="utf-8") as outfile:
+                json.dump(requires_dict, outfile, indent=4)
+        except TypeError:  # Python 2
+            with open(config.option.no_provision, "w") as outfile:
+                json.dump(requires_dict, outfile, indent=4, encoding="utf-8")
+
+    def handle_provision(self, config, reader):
+        config.requires = reader.getlist("requires")
+        config.minversion = reader.getstring("minversion", None)
+        config.provision_tox_env = name = reader.getstring("provision_tox_env", ".tox")
+        min_version = "tox >= {}".format(config.minversion or Version(tox.__version__).public)
+        deps = self.ensure_requires_satisfied(config, config.requires, min_version)
+        if config.run_provision:
+            section_name = "testenv:{}".format(name)
+            if section_name not in self._cfg.sections:
+                self._cfg.sections[section_name] = {}
+            self._cfg.sections[section_name]["description"] = "meta tox"
+            env_config = self.make_envconfig(
+                name,
+                "{}{}".format(testenvprefix, name),
+                reader._subs,
+                config,
+            )
+            env_config.deps = deps
+            config.envconfigs[config.provision_tox_env] = env_config
+            raise tox.exception.MissingRequirement(config)
+        # if provisioning is not on, now we need do a strict argument evaluation
+        # raise on unknown args
+        self.config._parser.parse_cli(args=self.config.args, strict=True)
+
+    def make_envconfig(self, name, section, subs, config, replace=True):
+        factors = set(name.split("-"))
+        reader = SectionReader(section, self._cfg, fallbacksections=["testenv"], factors=factors)
+        tc = TestenvConfig(name, config, factors, reader)
+        reader.addsubstitutions(
+            envname=name,
+            envbindir=tc.get_envbindir,
+            envsitepackagesdir=tc.get_envsitepackagesdir,
+            envpython=tc.get_envpython,
+            **subs
+        )
+        for env_attr in config._testenv_attr:
+            atype = env_attr.type
+            try:
+                if atype in (
+                    "bool",
+                    "float",
+                    "path",
+                    "string",
+                    "dict",
+                    "dict_setenv",
+                    "argv",
+                    "argvlist",
+                    "argv_install_command",
+                ):
+                    meth = getattr(reader, "get{}".format(atype))
+                    res = meth(env_attr.name, env_attr.default, replace=replace)
+                elif atype == "basepython":
+                    no_fallback = name in (config.provision_tox_env,)
+                    res = reader.getstring(
+                        env_attr.name,
+                        env_attr.default,
+                        replace=replace,
+                        no_fallback=no_fallback,
+                    )
+                elif atype == "space-separated-list":
+                    res = reader.getlist(env_attr.name, sep=" ")
+                elif atype == "line-list":
+                    res = reader.getlist(env_attr.name, sep="\n")
+                elif atype == "env-list":
+                    res = reader.getstring(env_attr.name, replace=False)
+                    res = tuple(_split_env(res))
+                else:
+                    raise ValueError("unknown type {!r}".format(atype))
+                if env_attr.postprocess:
+                    res = env_attr.postprocess(testenv_config=tc, value=res)
+            except tox.exception.MissingSubstitution as e:
+                tc._missing_subs[env_attr.name] = res = e
+            # On Python 2, exceptions are handled in __getattr__
+            if not six.PY2 or not isinstance(res, Exception):
+                setattr(tc, env_attr.name, res)
+            if atype in ("path", "string", "basepython"):
+                reader.addsubstitutions(**{env_attr.name: res})
+        return tc
+
+    @staticmethod
+    def expand_section_names(config):
+        """Generative section names.
+
+        Allow writing section as [testenv:py{36,37}-cov]
+        The parser will see it as two different sections: [testenv:py36-cov], [testenv:py37-cov]
+
+        """
+        factor_re = re.compile(r"{\s*([\w\s,-]+)\s*}")
+        split_re = re.compile(r"\s*,\s*")
+        to_remove = set()
+        for section in list(config.sections):
+            split_section = factor_re.split(section)
+            for parts in itertools.product(*map(split_re.split, split_section)):
+                section_name = "".join(parts)
+                if section_name not in config.sections:
+                    config.sections[section_name] = config.sections[section]
+                    to_remove.add(section)
+
+        for section in to_remove:
+            del config.sections[section]
     def __init__(self, config, ini_path, ini_data):  # noqa
         config.toxinipath = ini_path
         using("tox.ini: {} (pid {})".format(config.toxinipath, os.getpid()))
@@ -1319,29 +1475,29 @@ class ParseIni(object):
         if config.option.devenv is not None and len(config.envlist) != 1:
             feedback("--devenv requires only a single -e", sysexit=True)
 
-    def handle_provision(self, config, reader):
-        config.requires = reader.getlist("requires")
-        config.minversion = reader.getstring("minversion", None)
-        config.provision_tox_env = name = reader.getstring("provision_tox_env", ".tox")
-        min_version = "tox >= {}".format(config.minversion or Version(tox.__version__).public)
-        deps = self.ensure_requires_satisfied(config, config.requires, min_version)
-        if config.run_provision:
-            section_name = "testenv:{}".format(name)
-            if section_name not in self._cfg.sections:
-                self._cfg.sections[section_name] = {}
-            self._cfg.sections[section_name]["description"] = "meta tox"
-            env_config = self.make_envconfig(
-                name,
-                "{}{}".format(testenvprefix, name),
-                reader._subs,
-                config,
-            )
-            env_config.deps = deps
-            config.envconfigs[config.provision_tox_env] = env_config
-            raise tox.exception.MissingRequirement(config)
-        # if provisioning is not on, now we need do a strict argument evaluation
-        # raise on unknown args
-        self.config._parser.parse_cli(args=self.config.args, strict=True)
+    def _getallenvs(self, reader, extra_env_list=None):
+        extra_env_list = extra_env_list or []
+        env_str = reader.getstring("envlist", replace=False)
+        env_list = _split_env(env_str)
+        for env in extra_env_list:
+            if env not in env_list:
+                env_list.append(env)
+
+        all_envs = OrderedDict((i, None) for i in env_list)
+        for section in self._cfg:
+            if section.name.startswith(testenvprefix):
+                all_envs[section.name[len(testenvprefix) :]] = None
+        if not all_envs:
+            all_envs["python"] = None
+        return list(all_envs.keys())
+
+    def _list_section_factors(self, section):
+        factors = set()
+        if section in self._cfg:
+            for _, value in self._cfg[section].items():
+                exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
+                factors.update(*mapcat(_split_factor_expr_all, exprs))
+        return factors
 
     @classmethod
     def ensure_requires_satisfied(cls, config, requires, min_version):
@@ -1385,19 +1541,6 @@ class ParseIni(object):
         config.run_provision = bool(len(missing_requirements))
         return deps
 
-    @staticmethod
-    def write_requires_to_json_file(config):
-        requires_dict = {
-            "minversion": config.minversion,
-            "requires": config.requires,
-        }
-        try:
-            with open(config.option.no_provision, "w", encoding="utf-8") as outfile:
-                json.dump(requires_dict, outfile, indent=4)
-        except TypeError:  # Python 2
-            with open(config.option.no_provision, "w") as outfile:
-                json.dump(requires_dict, outfile, indent=4, encoding="utf-8")
-
     def parse_build_isolation(self, config, reader):
         config.isolated_build = reader.getbool("isolated_build", False)
         config.isolated_build_env = reader.getstring("isolated_build_env", ".package")
@@ -1415,149 +1558,6 @@ class ParseIni(object):
                 reader._subs,
                 config,
             )
-
-    def _list_section_factors(self, section):
-        factors = set()
-        if section in self._cfg:
-            for _, value in self._cfg[section].items():
-                exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
-                factors.update(*mapcat(_split_factor_expr_all, exprs))
-        return factors
-
-    def make_envconfig(self, name, section, subs, config, replace=True):
-        factors = set(name.split("-"))
-        reader = SectionReader(section, self._cfg, fallbacksections=["testenv"], factors=factors)
-        tc = TestenvConfig(name, config, factors, reader)
-        reader.addsubstitutions(
-            envname=name,
-            envbindir=tc.get_envbindir,
-            envsitepackagesdir=tc.get_envsitepackagesdir,
-            envpython=tc.get_envpython,
-            **subs
-        )
-        for env_attr in config._testenv_attr:
-            atype = env_attr.type
-            try:
-                if atype in (
-                    "bool",
-                    "float",
-                    "path",
-                    "string",
-                    "dict",
-                    "dict_setenv",
-                    "argv",
-                    "argvlist",
-                    "argv_install_command",
-                ):
-                    meth = getattr(reader, "get{}".format(atype))
-                    res = meth(env_attr.name, env_attr.default, replace=replace)
-                elif atype == "basepython":
-                    no_fallback = name in (config.provision_tox_env,)
-                    res = reader.getstring(
-                        env_attr.name,
-                        env_attr.default,
-                        replace=replace,
-                        no_fallback=no_fallback,
-                    )
-                elif atype == "space-separated-list":
-                    res = reader.getlist(env_attr.name, sep=" ")
-                elif atype == "line-list":
-                    res = reader.getlist(env_attr.name, sep="\n")
-                elif atype == "env-list":
-                    res = reader.getstring(env_attr.name, replace=False)
-                    res = tuple(_split_env(res))
-                else:
-                    raise ValueError("unknown type {!r}".format(atype))
-                if env_attr.postprocess:
-                    res = env_attr.postprocess(testenv_config=tc, value=res)
-            except tox.exception.MissingSubstitution as e:
-                tc._missing_subs[env_attr.name] = res = e
-            # On Python 2, exceptions are handled in __getattr__
-            if not six.PY2 or not isinstance(res, Exception):
-                setattr(tc, env_attr.name, res)
-            if atype in ("path", "string", "basepython"):
-                reader.addsubstitutions(**{env_attr.name: res})
-        return tc
-
-    def _getallenvs(self, reader, extra_env_list=None):
-        extra_env_list = extra_env_list or []
-        env_str = reader.getstring("envlist", replace=False)
-        env_list = _split_env(env_str)
-        for env in extra_env_list:
-            if env not in env_list:
-                env_list.append(env)
-
-        all_envs = OrderedDict((i, None) for i in env_list)
-        for section in self._cfg:
-            if section.name.startswith(testenvprefix):
-                all_envs[section.name[len(testenvprefix) :]] = None
-        if not all_envs:
-            all_envs["python"] = None
-        return list(all_envs.keys())
-
-    def _getenvdata(self, reader, config):
-        from_option = self.config.option.env
-        from_environ = os.environ.get("TOXENV")
-        from_config = reader.getstring("envlist", replace=False)
-
-        env_list = []
-        envlist_explicit = False
-        if (
-            (from_option and "ALL" in from_option)
-            or (not from_option and from_environ and "ALL" in from_environ.split(","))
-        ) and PARALLEL_ENV_VAR_KEY_PRIVATE not in os.environ:
-            all_envs = self._getallenvs(reader)
-        else:
-            candidates = (
-                (os.environ.get(PARALLEL_ENV_VAR_KEY_PRIVATE), True),
-                (from_option, True),
-                (from_environ, True),
-                ("py" if self.config.option.devenv is not None else None, False),
-                (from_config, False),
-            )
-            env_str, envlist_explicit = next(((i, e) for i, e in candidates if i), ([], False))
-            env_list = _split_env(env_str)
-            all_envs = self._getallenvs(reader, env_list)
-
-        if not env_list:
-            env_list = all_envs
-
-        provision_tox_env = config.provision_tox_env
-        if config.provision_tox_env in env_list:
-            msg = "provision_tox_env {} cannot be part of envlist".format(provision_tox_env)
-            raise tox.exception.ConfigError(msg)
-
-        package_env = config.isolated_build_env
-        if config.isolated_build is True and package_env in all_envs:
-            all_envs.remove(package_env)
-
-        if config.isolated_build is True and package_env in env_list:
-            msg = "isolated_build_env {} cannot be part of envlist".format(package_env)
-            raise tox.exception.ConfigError(msg)
-
-        return env_list, all_envs, _split_env(from_config), envlist_explicit
-
-    @staticmethod
-    def expand_section_names(config):
-        """Generative section names.
-
-        Allow writing section as [testenv:py{36,37}-cov]
-        The parser will see it as two different sections: [testenv:py36-cov], [testenv:py37-cov]
-
-        """
-        factor_re = re.compile(r"{\s*([\w\s,-]+)\s*}")
-        split_re = re.compile(r"\s*,\s*")
-        to_remove = set()
-        for section in list(config.sections):
-            split_section = factor_re.split(section)
-            for parts in itertools.product(*map(split_re.split, split_section)):
-                section_name = "".join(parts)
-                if section_name not in config.sections:
-                    config.sections[section_name] = config.sections[section]
-                    to_remove.add(section)
-
-        for section in to_remove:
-            del config.sections[section]
 
 
 def _split_env(env):
