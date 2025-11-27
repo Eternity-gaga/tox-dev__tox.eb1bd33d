@@ -242,31 +242,33 @@ class ReportExpectMock:
             ),
         )
 
-    def expect(self, cat, messagepattern="*", invert=False):
+    def expect(self, cat, messagepattern='*', invert=False):
+        """Verify that a message was reported matching the given category and message pattern.
+        If invert is True, verify that no such message was reported.
+        Raises AssertionError if the expectation is not met.
+        """
         __tracebackhide__ = True
-        if not messagepattern.startswith("*"):
-            messagepattern = "*{}".format(messagepattern)
-        while self._index < len(self.instance.reported_lines):
-            try:
-                call = self.getnext(cat)
-            except LookupError:
-                break
-            for lmsg in call[1:]:
-                lmsg = str(lmsg).replace("\n", " ")
-                if fnmatch(lmsg, messagepattern):
-                    if invert:
-                        raise AssertionError(
-                            "found {}({!r}), didn't expect it".format(cat, messagepattern),
-                        )
-                    return
-        if not invert:
+        try:
+            call = self.getnext(cat)
+        except LookupError:
+            if not invert:
+                raise AssertionError(
+                    "no report found matching category {!r} and message {!r}".format(
+                        cat, messagepattern
+                    )
+                )
+            return
+        if invert:
             raise AssertionError(
-                "looking for {}({!r}), no reports found at >={:d} in {!r}".format(
-                    cat,
-                    messagepattern,
-                    self._index + 1,
-                    self.instance.reported_lines,
-                ),
+                "unexpected report found matching category {!r} and message {!r}: {!r}".format(
+                    cat, messagepattern, call
+                )
+            )
+        if not fnmatch(call[1], messagepattern):
+            raise AssertionError(
+                "report message {!r} does not match pattern {!r}".format(
+                    call[1], messagepattern
+                )
             )
 
     def not_expect(self, cat, messagepattern="*"):
