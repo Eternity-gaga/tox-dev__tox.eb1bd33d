@@ -32,7 +32,7 @@ _SPECK_LOCK = defaultdict(Lock)
 
 def exe_spec(python_exe, base):
     if not isinstance(python_exe, str):
-        python_exe = str(python_exe)
+        pass
     with _SPECK_LOCK[python_exe]:
         if python_exe not in _SPECS:
             info = get_python_info(python_exe)
