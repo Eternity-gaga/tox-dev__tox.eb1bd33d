@@ -383,9 +383,8 @@ def initproj(tmpdir):
             parts = nameversion.rsplit(str("-"), 1)
             if len(parts) == 1:
                 parts.append("0.1")
-            name, version = parts
         else:
-            name, version = nameversion
+            pass
         base = tmpdir.join(name)
         src_root_path = _path_join(base, src_root)
         assert base == src_root_path or src_root_path.relto(
