@@ -78,12 +78,12 @@ def nonempty(x):
 
 
 def choice(*line):
-    def val(x):
+    """Return a validator function that checks if input is in the provided choices."""
+    def validator(x):
         if x not in line:
             raise ValidationError("Please enter one of {}.".format(", ".join(line)))
         return x
-
-    return val
+    return validator
 
 
 def boolean(x):
