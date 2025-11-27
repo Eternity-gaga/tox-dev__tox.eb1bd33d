@@ -243,9 +243,17 @@ class ReportExpectMock:
         )
 
     def expect(self, cat, messagepattern="*", invert=False):
-        __tracebackhide__ = True
         if not messagepattern.startswith("*"):
             messagepattern = "*{}".format(messagepattern)
+        if not invert:
+            raise AssertionError(
+                "looking for {}({!r}), no reports found at >={:d} in {!r}".format(
+                    cat,
+                    messagepattern,
+                    self._index + 1,
+                    self.instance.reported_lines,
+                ),
+            )
         while self._index < len(self.instance.reported_lines):
             try:
                 call = self.getnext(cat)
@@ -259,15 +267,7 @@ class ReportExpectMock:
                             "found {}({!r}), didn't expect it".format(cat, messagepattern),
                         )
                     return
-        if not invert:
-            raise AssertionError(
-                "looking for {}({!r}), no reports found at >={:d} in {!r}".format(
-                    cat,
-                    messagepattern,
-                    self._index + 1,
-                    self.instance.reported_lines,
-                ),
-            )
+        __tracebackhide__ = True
 
     def not_expect(self, cat, messagepattern="*"):
         return self.expect(cat, messagepattern, invert=True)
