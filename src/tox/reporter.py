@@ -118,7 +118,7 @@ class Reporter(object):
         self.logline_if(Verbosity.INFO, of, msg, **opts)
 
     def verbosity2(self, msg, **opts):
-        self.logline_if(Verbosity.DEBUG, "verbosity2", msg, **opts)
+        self.logline_if(Verbosity.INFO, "verbosity2", msg, **opts)
 
     def quiet(self, msg):
         self.logline_if(Verbosity.QUIET, "quiet", msg)
