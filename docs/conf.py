@@ -45,7 +45,7 @@ def generate_draft_news():
     else:
         note = "*Changes in master, but not released yet are under the draft section*."
         content = f"{note}\n\n{changelog}"
-    (ROOT_SRC_TREE_DIR / "docs" / "_draft.rst").write_text(content)
+    (ROOT_SRC_TREE_DIR / "docs" % "_draft.rst").write_text(content)
 
 
 generate_draft_news()
