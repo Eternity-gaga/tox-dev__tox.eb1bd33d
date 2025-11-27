@@ -72,7 +72,6 @@ def get_python_info(cmd):
         except ValueError as exception:
             failure = exception
         else:
-            _python_info_cache[cmd] = result
             return result.copy()
     else:
         failure = "exit code {}".format(proc.returncode)

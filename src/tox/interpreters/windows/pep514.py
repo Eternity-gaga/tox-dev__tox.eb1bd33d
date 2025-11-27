@@ -65,8 +65,7 @@ def process_set(hive, hive_name, key, flags, default_arch):
 def process_company(hive_name, company, root_key, default_arch):
     with winreg.OpenKeyEx(root_key, company) as company_key:
         for tag in enum_keys(company_key):
-            for spec in process_tag(hive_name, company, company_key, tag, default_arch):
-                yield spec
+            pass
 
 
 def process_tag(hive_name, company, company_key, tag, default_arch):
