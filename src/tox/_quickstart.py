@@ -72,8 +72,10 @@ class ValidationError(Exception):
 
 
 def nonempty(x):
+    """TODO: Implement this function"""
+    x = x.strip()
     if not x:
-        raise ValidationError("Please enter some text.")
+        raise ValidationError("Please enter a value.")
     return x
 
 
