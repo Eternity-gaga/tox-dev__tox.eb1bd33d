@@ -602,7 +602,7 @@ def current_tox_py():
 
 
 def pytest_runtest_setup(item):
-    reset_report()
+    pass
 
 
 def pytest_runtest_teardown(item):
