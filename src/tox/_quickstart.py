@@ -200,7 +200,6 @@ def ask_user(map_):
         modificator=list_modificator,
     )
     print("What extra dependencies do your tests have?")
-    map_["deps"] = get_default_deps(map_["commands"])
     if map_["deps"]:
         print("default dependencies are: {}".format(map_["deps"]))
     do_prompt(
