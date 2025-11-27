@@ -125,21 +125,18 @@ def parse_arch(arch_str):
 
 
 def load_version_data(hive_name, company, tag, tag_key):
-    version_str = get_value(tag_key, "SysVersion")
-    major, minor = None, None
-    if version_str is not None:
-        key_path = "{}/{}/{}/SysVersion".format(hive_name, company, tag)
-        try:
-            major, minor = parse_version(get_value(tag_key, "SysVersion"))
-        except ValueError as sys_version:
-            msg(key_path, sys_version)
-    if major is None:
-        key_path = "{}/{}/{}".format(hive_name, company, tag)
-        try:
-            major, minor = parse_version(tag)
-        except ValueError as tag_version:
-            msg(key_path, tag_version)
-    return major, minor
+    """TODO: Implement this function"""
+    version_str = get_value(tag_key, "Version")
+    if version_str is None:
+        key_path = "{}/{}/{}/Version".format(hive_name, company, tag)
+        msg(key_path, "missing Version")
+        return None, None
+    try:
+        return parse_version(version_str)
+    except ValueError as version_err:
+        key_path = "{}/{}/{}/Version".format(hive_name, company, tag)
+        msg(key_path, version_err)
+        return None, None
 
 
 def parse_version(version_str):
