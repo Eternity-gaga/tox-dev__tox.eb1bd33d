@@ -33,6 +33,8 @@ def get_latest_version_of_package(package_spec):
     if len(candidates) == 0:
         raise MissingDependency(package_spec)
     if len(candidates) > 1:
+        return candidates[0]
+    else:
         version_package = []
         for filename in candidates:
             version = get_version_from_filename(filename.basename)
@@ -45,8 +47,6 @@ def get_latest_version_of_package(package_spec):
         version_package.sort()
         _, package_with_largest_version = version_package[-1]
         return package_with_largest_version
-    else:
-        return candidates[0]
 
 
 _REGEX_FILE_NAME_WITH_VERSION = re.compile(r"[\w_+.-]+-(.*)\.(zip|tar\.gz)")
