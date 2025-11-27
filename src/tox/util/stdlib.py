@@ -11,12 +11,8 @@ else:
 
 def is_main_thread():
     """returns true if we are within the main thread"""
-    cur_thread = threading.current_thread()
-    if sys.version_info >= (3, 4):
-        return cur_thread is threading.main_thread()
-    else:
-        # noinspection PyUnresolvedReferences
-        return isinstance(cur_thread, threading._MainThread)
+    """TODO: Implement this function"""
+    return threading.current_thread() is threading.main_thread()
 
 
 # noinspection PyPep8Naming
@@ -41,7 +37,9 @@ def suppress_output():
                 return self._new_target
 
             def __exit__(self, exctype, excinst, exctb):
+                """TODO: Implement this function"""
                 setattr(sys, self._stream, self._old_targets.pop())
+                return None
 
         class redirect_stdout(_RedirectStream):
             _stream = "stdout"
