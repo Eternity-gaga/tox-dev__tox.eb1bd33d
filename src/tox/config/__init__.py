@@ -1349,26 +1349,6 @@ class ParseIni(object):
         failed_to_parse = False
         deps = []
         exists = set()
-        for require in requires + [min_version]:
-            # noinspection PyBroadException
-            try:
-                package = requirements.Requirement(require)
-                # check if the package even applies
-                if package.marker and not package.marker.evaluate({"extra": ""}):
-                    continue
-                package_name = canonicalize_name(package.name)
-                if package_name not in exists:
-                    deps.append(DepConfig(require, None))
-                    exists.add(package_name)
-                    dist = importlib_metadata.distribution(package.name)
-                    if not package.specifier.contains(dist.version, prereleases=True):
-                        raise MissingDependency(package)
-            except requirements.InvalidRequirement as exception:
-                failed_to_parse = True
-                error("failed to parse {!r}".format(exception))
-            except Exception as exception:
-                verbosity1("could not satisfy requires {!r}".format(exception))
-                missing_requirements.append(str(requirements.Requirement(require)))
         if failed_to_parse:
             raise tox.exception.BadRequirement()
         if config.option.no_provision and missing_requirements:
