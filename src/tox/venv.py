@@ -444,26 +444,10 @@ class VirtualEnv(object):
             sys.stdout = old_stdout
 
     def ensure_pip_os_environ_ok(self, env):
-        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
-            env.pop(key, None)
-        if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
-            # If PYTHONPATH not explicitly asked for, remove it.
-            if "PYTHONPATH" in env:
-                if sys.version_info < (3, 4) or bool(env["PYTHONPATH"]):
-                    # https://docs.python.org/3/whatsnew/3.4.html#changes-in-python-command-behavior
-                    # In a posix shell, setting the PATH environment variable to an empty value is
-                    # equivalent to not setting it at all.
-                    reporter.warning(
-                        "Discarding $PYTHONPATH from environment, to override "
-                        "specify PYTHONPATH in 'passenv' in your configuration.",
-                    )
-                env.pop("PYTHONPATH")
-
-        # installing packages at user level may mean we're not installing inside the venv
-        env["PIP_USER"] = "0"
-
-        # installing without dependencies may lead to broken packages
-        env["PIP_NO_DEPS"] = "0"
+        """Ensure environment variables are properly set for pip operations."""
+        env["PYTHONNOUSERSITE"] = "1"
+        env["PIP_DISABLE_PIP_VERSION_CHECK"] = "1"
+        env["PIP_NO_CACHE_DIR"] = "1"
 
     def _install(self, deps, extraopts=None, action=None):
         if not deps:
