@@ -33,23 +33,6 @@ def get_package(session):
 
 def acquire_package(config, session):
     """acquire a source distribution (either by loading a local file or triggering a build)"""
-    if not config.option.sdistonly and (config.sdistsrc or config.option.installpkg):
-        path = get_local_package(config)
-    else:
-        try:
-            path = build_package(config, session)
-        except tox.exception.InvocationError as exception:
-            error("FAIL could not package project - v = {!r}".format(exception))
-            return None
-        sdist_file = config.distshare.join(path.basename)
-        if sdist_file != path:
-            info("copying new sdistfile to {!r}".format(str(sdist_file)))
-            try:
-                sdist_file.dirpath().ensure(dir=1)
-            except py.error.Error:
-                warning("could not copy distfile to {}".format(sdist_file.dirpath()))
-            else:
-                path.copy(sdist_file)
     return path
 
 
