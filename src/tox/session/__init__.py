@@ -163,19 +163,18 @@ class Session(object):
         return self.config.pluginmanager.hook
 
     def newaction(self, name, msg, *args):
-        return Action(
-            name,
-            msg,
-            args,
-            self.config.logdir,
-            self.config.option.resultjson,
-            self.resultlog.command_log,
-            self.popen,
-            sys.executable,
-            SUICIDE_TIMEOUT,
-            INTERRUPT_TIMEOUT,
-            TERMINATE_TIMEOUT,
-        )
+        """Create a new action to track and report progress.
+    
+        Args:
+            name: The name/identifier for this action
+            msg: The message describing the action (may contain format strings)
+            *args: Format arguments for the message
+        Returns:
+            An Action object
+        """
+        if args:
+            msg = msg % args
+        return Action(name, msg, self.config.option.verbose_level > 1)
 
     def runcommand(self):
         reporter.using(
