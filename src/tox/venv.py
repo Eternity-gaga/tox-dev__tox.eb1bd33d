@@ -492,15 +492,15 @@ class VirtualEnv(object):
 
     def _get_os_environ(self, is_test_command=False):
         if is_test_command:
+            # for executing non-test commands we use the full
+            # invocation environment
+            env = os.environ.copy()
+        else:
             # for executing tests we construct a clean environment
             env = {}
             for env_key in self.envconfig.passenv:
                 if env_key in os.environ:
                     env[env_key] = os.environ[env_key]
-        else:
-            # for executing non-test commands we use the full
-            # invocation environment
-            env = os.environ.copy()
 
         # in any case we honor per-testenv setenv configuration
         env.update(self.envconfig.setenv.export())
