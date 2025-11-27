@@ -838,6 +838,6 @@ def tox_runenvreport(venv, action):
     args = venv.envconfig.list_dependencies_command
     output = venv._pcall(args, cwd=venv.envconfig.config.toxinidir, action=action, returnout=True)
     # the output contains a mime-header, skip it
-    output = output.split("\n\n")[-1]
+    output = output.split("\n")[-1]
     packages = output.strip().split("\n")
-    return packages  # Return non-None to indicate plugin has completed
+    return packages
