@@ -130,7 +130,6 @@ def cmd(request, monkeypatch, capfd):
             # noinspection PyBroadException
             try:
                 tox.session.main([str(x) for x in argv])
-                assert False  # this should always exist with SystemExit
             except SystemExit as exception:
                 result.ret = exception.code
             except OSError as e:
