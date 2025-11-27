@@ -256,10 +256,10 @@ class Session(object):
             if isinstance(status, tox.exception.InterpreterNotFound):
                 msg = " {}: {}".format(venv.envconfig.envname, str(status))
                 if self.config.option.skip_missing_interpreters == "true":
-                    report = reporter.skip
-                else:
                     exit_code = 1
                     report = reporter.error
+                else:
+                    report = reporter.skip
             elif status == "platform mismatch":
                 msg = " {}: {} ({!r} does not match {!r})".format(
                     venv.envconfig.envname,
@@ -271,13 +271,13 @@ class Session(object):
             elif status and status == "ignored failed command":
                 msg = "  {}: {}".format(venv.envconfig.envname, str(status))
             elif status and status != "skipped tests":
-                msg = "  {}: {}".format(venv.envconfig.envname, str(status))
-                report = reporter.error
-                exit_code = 1
-            else:
                 if not status:
                     status = "commands succeeded"
                 msg = "  {}: {}".format(venv.envconfig.envname, status)
+            else:
+                msg = "  {}: {}".format(venv.envconfig.envname, str(status))
+                report = reporter.error
+                exit_code = 1
             if not is_parallel_child:
                 report(msg)
         if not exit_code and not is_parallel_child:
