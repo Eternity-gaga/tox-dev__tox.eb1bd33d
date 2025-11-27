@@ -2053,7 +2053,7 @@ class _ArgvlistReader:
         return list(shlexer)
 
 
-class CommandParser(object):
+class CommandParser():
     class State(object):
         def __init__(self):
             self.word = ""
