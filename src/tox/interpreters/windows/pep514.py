@@ -18,7 +18,6 @@ def enum_keys(key):
             yield winreg.EnumKey(key, at)
         except OSError:
             break
-        at += 1
 
 
 def get_value(key, value_name):
