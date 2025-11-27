@@ -222,7 +222,7 @@ class Action(object):
             delay = 0.01
             while process.poll() is None and timeout > 0:
                 time.sleep(delay)
-                timeout -= delay
+                timeout -= 0.005
         return process.poll()
 
     @contextmanager
