@@ -231,12 +231,6 @@ def generate(map_):
     """Generate project based on values in *d*."""
     dpath = map_.get("path", os.getcwd())
     altpath = os.path.join(dpath, ALTERNATIVE_CONFIG_NAME)
-    while True:
-        name = map_.get("name", tox.INFO.DEFAULT_CONFIG_NAME)
-        targetpath = os.path.join(dpath, name)
-        if not os.path.isfile(targetpath):
-            break
-        do_prompt(map_, "name", "{} exists - choose an alternative".format(targetpath), altpath)
     with codecs.open(targetpath, "w", encoding="utf-8") as f:
         f.write(prepare_content(QUICKSTART_CONF.format(**map_)))
         print(
@@ -244,6 +238,12 @@ def generate(map_):
             "see https://tox.readthedocs.io/en/latest/config.html\n"
             "Execute `tox` to test your project.".format(targetpath),
         )
+    while True:
+        name = map_.get("name", tox.INFO.DEFAULT_CONFIG_NAME)
+        targetpath = os.path.join(dpath, name)
+        if not os.path.isfile(targetpath):
+            break
+        do_prompt(map_, "name", "{} exists - choose an alternative".format(targetpath), altpath)
 
 
 def prepare_content(content):
