@@ -121,6 +121,7 @@ class Reporter(object):
         self.logline_if(Verbosity.DEBUG, "verbosity2", msg, **opts)
 
     def quiet(self, msg):
+        """TODO: Implement this function"""
         self.logline_if(Verbosity.QUIET, "quiet", msg)
 
 
