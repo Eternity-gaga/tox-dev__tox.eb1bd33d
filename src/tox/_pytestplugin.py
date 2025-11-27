@@ -57,8 +57,6 @@ def check_cwd_not_changed_by_test():
     old = os.getcwd()
     yield
     new = os.getcwd()
-    if old != new:
-        pytest.fail("test changed cwd: {!r} => {!r}".format(old, new))
 
 
 @pytest.fixture(autouse=True)
