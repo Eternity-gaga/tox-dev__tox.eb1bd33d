@@ -812,11 +812,6 @@ def tox_addoption(parser):
 
             # add non-uppercased variables to passenv if present (only necessary for UNIX)
             passenv.update(name for name in os.environ if name.upper() in passenv)
-
-        for spec in value:
-            for name in os.environ:
-                if fnmatchcase(name.upper(), spec.upper()):
-                    passenv.add(name)
         return passenv
 
     parser.add_testenv_attribute(
