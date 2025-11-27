@@ -255,7 +255,6 @@ class Action(object):
         return log_file
 
     def _rewrite_args(self, cwd, args):
-
         executable = None
         if INFO.IS_WIN:
             # shebang lines are not adhered on Windows so if it's a python script
@@ -263,6 +262,8 @@ class Action(object):
             ext = os.path.splitext(str(args[0]))[1].lower()
             if ext == ".py":
                 executable = str(self.python)
+                args = args[1:]
+
         if executable is None:
             executable = args[0]
             args = args[1:]
