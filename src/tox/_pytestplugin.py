@@ -323,10 +323,10 @@ def create_mocksession(request):
             self.existing_venvs.clear()
 
         def logging_levels(self, quiet, verbose):
-            update_default_reporter(quiet, verbose)
             if hasattr(self, "config"):
                 self.config.option.quiet_level = quiet
                 self.config.option.verbose_level = verbose
+            update_default_reporter(quiet, verbose)
 
     return MockSession(config)
 
