@@ -10,9 +10,9 @@ from tox.interpreters.via_path import get_python_info
 
 
 class Interpreters:
+
     def __init__(self, hook):
-        self.name2executable = {}
-        self.executable2info = {}
+        """Initialize with the given hook"""
         self.hook = hook
 
     def get_executable(self, envconfig):
@@ -21,37 +21,31 @@ class Interpreters:
         if name is already an existing path, return name.
         If an interpreter cannot be found, return None.
         """
-        try:
-            return self.name2executable[envconfig.envname]
-        except KeyError:
-            exe = self.hook.tox_get_python_executable(envconfig=envconfig)
-            reporter.verbosity2("{} uses {}".format(envconfig.envname, exe))
-            self.name2executable[envconfig.envname] = exe
-            return exe
+        name = envconfig.basepython
+        if not name:
+            return None
+        return tox_get_python_executable(name)
 
     def get_info(self, envconfig):
+        """Get interpreter information for the given environment configuration"""
         executable = self.get_executable(envconfig)
-        name = envconfig.basepython
-        if not executable:
-            return NoInterpreterInfo(name=name)
-        try:
-            return self.executable2info[executable]
-        except KeyError:
-            info = run_and_get_interpreter_info(name, executable)
-            self.executable2info[executable] = info
-            return info
+        if executable is None:
+            return NoInterpreterInfo(envconfig.basepython)
+        return run_and_get_interpreter_info(envconfig.basepython, executable)
 
     def get_sitepackagesdir(self, info, envdir):
-        if not info.executable:
-            return ""
-        envdir = str(envdir)
+        """Get the site-packages directory for the given interpreter info and environment directory"""
+        if isinstance(info, NoInterpreterInfo):
+            return None
         try:
-            res = exec_on_interpreter(str(info.executable), SITE_PACKAGE_QUERY_SCRIPT, str(envdir))
-        except ExecFailed as e:
-            reporter.verbosity1("execution failed: {} -- {}".format(e.out, e.err))
-            return ""
-        else:
-            return res["dir"]
+            return exec_on_interpreter(
+                info.executable,
+                "-c",
+                SITE_PACKAGE_QUERY_SCRIPT,
+                str(envdir),
+            )
+        except ExecFailed:
+            return None
 
 
 def run_and_get_interpreter_info(name, executable):
