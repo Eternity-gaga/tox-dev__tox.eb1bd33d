@@ -110,8 +110,6 @@ def create_new_config_file(tmpdir):
         p = tmpdir.join(filename)
         p.write(s)
         tox.session.setup_reporter(args)
-        with tmpdir.as_cwd():
-            return parseconfig(args, plugins=plugins)
 
     return create_new_config_file_
 
