@@ -24,40 +24,6 @@ MAXINTERP = 2048
 
 
 class CreationConfig:
-    def __init__(
-        self,
-        base_resolved_python_sha256,
-        base_resolved_python_path,
-        tox_version,
-        sitepackages,
-        usedevelop,
-        deps,
-        alwayscopy,
-    ):
-        self.base_resolved_python_sha256 = base_resolved_python_sha256
-        self.base_resolved_python_path = base_resolved_python_path
-        self.tox_version = tox_version
-        self.sitepackages = sitepackages
-        self.usedevelop = usedevelop
-        self.alwayscopy = alwayscopy
-        self.deps = deps
-
-    def writeconfig(self, path):
-        lines = [
-            "{} {}".format(self.base_resolved_python_sha256, self.base_resolved_python_path),
-            "{} {:d} {:d} {:d}".format(
-                self.tox_version,
-                self.sitepackages,
-                self.usedevelop,
-                self.alwayscopy,
-            ),
-        ]
-        for dep in self.deps:
-            lines.append("{} {}".format(*dep))
-        content = "\n".join(lines)
-        path.ensure()
-        path.write(content)
-        return content
 
     @classmethod
     def readconfig(cls, path):
@@ -85,6 +51,27 @@ class CreationConfig:
         except Exception:
             return None
 
+    def matches(self, other, deps_matches_subset=False):
+        outcome, _ = self.matches_with_reason(other, deps_matches_subset)
+        return outcome
+
+    def writeconfig(self, path):
+        lines = [
+            "{} {}".format(self.base_resolved_python_sha256, self.base_resolved_python_path),
+            "{} {:d} {:d} {:d}".format(
+                self.tox_version,
+                self.sitepackages,
+                self.usedevelop,
+                self.alwayscopy,
+            ),
+        ]
+        for dep in self.deps:
+            lines.append("{} {}".format(*dep))
+        content = "\n".join(lines)
+        path.ensure()
+        path.write(content)
+        return content
+
     def matches_with_reason(self, other, deps_matches_subset=False):
         for attr in (
             "base_resolved_python_sha256",
@@ -108,10 +95,23 @@ class CreationConfig:
             else:
                 return False, "{!r}!={!r}".format(self_deps, other_deps)
         return True, None
-
-    def matches(self, other, deps_matches_subset=False):
-        outcome, _ = self.matches_with_reason(other, deps_matches_subset)
-        return outcome
+    def __init__(
+        self,
+        base_resolved_python_sha256,
+        base_resolved_python_path,
+        tox_version,
+        sitepackages,
+        usedevelop,
+        deps,
+        alwayscopy,
+    ):
+        self.base_resolved_python_sha256 = base_resolved_python_sha256
+        self.base_resolved_python_path = base_resolved_python_path
+        self.tox_version = tox_version
+        self.sitepackages = sitepackages
+        self.usedevelop = usedevelop
+        self.alwayscopy = alwayscopy
+        self.deps = deps
 
 
 class VirtualEnv(object):
