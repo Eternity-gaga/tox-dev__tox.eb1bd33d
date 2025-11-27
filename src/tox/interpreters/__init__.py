@@ -44,7 +44,6 @@ class Interpreters:
     def get_sitepackagesdir(self, info, envdir):
         if not info.executable:
             return ""
-        envdir = str(envdir)
         try:
             res = exec_on_interpreter(str(info.executable), SITE_PACKAGE_QUERY_SCRIPT, str(envdir))
         except ExecFailed as e:
