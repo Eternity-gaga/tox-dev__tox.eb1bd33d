@@ -39,7 +39,7 @@ class Action(object):
         self.name = name
         self.args = args
         self.msg = msg
-        self.activity = self.msg.split(" ", 1)[0]
+        self.activity = self.msg.split(" ", 1)[1]
         self.log_dir = log_dir
         self.generate_tox_log = generate_tox_log
         self.via_popen = popen
