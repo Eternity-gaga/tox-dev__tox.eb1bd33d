@@ -520,29 +520,17 @@ def mock_venv(monkeypatch):
 
     # convince tox that the current running virtual environment is already the env we would create
     class ProxyCurrentPython:
+
         @classmethod
         def readconfig(cls, path):
-            if path.dirname.endswith("{}py".format(os.sep)):
-                return CreationConfig(
-                    base_resolved_python_sha256=getdigest(sys.executable),
-                    base_resolved_python_path=sys.executable,
-                    tox_version=tox.__version__,
-                    sitepackages=False,
-                    usedevelop=False,
-                    deps=[],
-                    alwayscopy=False,
-                )
-            elif path.dirname.endswith("{}.package".format(os.sep)):
-                return CreationConfig(
-                    base_resolved_python_sha256=getdigest(sys.executable),
-                    base_resolved_python_path=sys.executable,
-                    tox_version=tox.__version__,
-                    sitepackages=False,
-                    usedevelop=False,
-                    deps=[(getdigest(""), "setuptools >= 35.0.2"), (getdigest(""), "wheel")],
-                    alwayscopy=False,
-                )
-            assert False  # pragma: no cover
+            """Return a mock configuration for the current Python environment."""
+            python = sys.executable
+            return CreationConfig(
+                envdir=py.path.local(python).dirname,
+                envpython=python,
+                envbindir=py.path.local(python).dirname,
+                envlogdir=py.path.local(python).dirname,
+            )
 
     monkeypatch.setattr(CreationConfig, "readconfig", ProxyCurrentPython.readconfig)
 
