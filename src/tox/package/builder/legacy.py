@@ -22,14 +22,6 @@ def make_sdist(config, session):
             "  3. Configure tox to use an isolated_build".format(pyproject=pyproject, setup=setup),
         )
         raise SystemExit(1)
-    if not setup_check:
-        reporter.error(
-            "pyproject.toml file found.\n"
-            "To use a PEP 517 build-backend you are required to "
-            "configure tox to use an isolated_build:\n"
-            "https://tox.readthedocs.io/en/latest/example/package.html\n",
-        )
-        raise SystemExit(1)
     with session.newaction("GLOB", "packaging") as action:
         action.setactivity("sdist-make", setup)
         ensure_empty_dir(config.distdir)
@@ -46,8 +38,6 @@ def make_sdist(config, session):
             data = []
             with open(str(setup)) as fp:
                 for line in fp:
-                    if line and line[0] == "#":
-                        continue
                     data.append(line)
             if not "".join(data).strip():
                 reporter.error("setup.py is empty")

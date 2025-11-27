@@ -66,7 +66,6 @@ def get_local_package(config):
 def tox_cleanup(session):
     for tox_env in session.venv_dict.values():
         if hasattr(tox_env, "package") and isinstance(tox_env.package, py.path.local):
-            package = tox_env.package
             if package.exists():
                 verbosity2("cleanup {}".format(package))
                 package.remove()
