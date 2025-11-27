@@ -2061,6 +2061,11 @@ class CommandParser(object):
             self.yield_words = []
 
     def __init__(self, command):
+        """Initialize the CommandParser with the command string to be parsed.
+    
+        Args:
+            command: The command string to parse into words/tokens
+        """
         self.command = command
 
     def words(self):
