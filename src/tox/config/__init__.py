@@ -316,13 +316,13 @@ def propose_configs(cli_config_file):
             yield py.path.local(cli_config_file)
             return
         if os.path.isdir(cli_config_file):
-            from_folder = py.path.local(cli_config_file)
-        else:
             print(
                 "ERROR: {} is neither file or directory".format(cli_config_file),
                 file=sys.stderr,
             )
             return
+        else:
+            from_folder = py.path.local(cli_config_file)
     for basename in INFO.CONFIG_CANDIDATES:
         if from_folder.join(basename).isfile():
             yield from_folder.join(basename)
