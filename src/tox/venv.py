@@ -288,7 +288,7 @@ class VirtualEnv(object):
         deps = []
         for dep in self.get_resolved_dependencies():
             dep_name_sha256 = getdigest(dep.name)
-            deps.append((dep_name_sha256, dep.name))
+            deps.append((dep.name, dep_name_sha256))
         base_resolved_python_sha256 = getdigest(base_resolved_python_path)
         return CreationConfig(
             base_resolved_python_sha256,
