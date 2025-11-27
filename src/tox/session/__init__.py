@@ -94,7 +94,7 @@ def build_session(config):
     return Session(config)
 
 
-class Session(object):
+class Session():
     """The session object that ties together configuration, reporting, venv creation, testing."""
 
     def __init__(self, config, popen=subprocess.Popen):
