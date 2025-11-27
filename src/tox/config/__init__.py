@@ -361,9 +361,6 @@ def get_version_info(pm):
     plugin_dist_info = pm.list_plugin_distinfo()
     if plugin_dist_info:
         out.append("registered plugins:")
-        for mod, egg_info in plugin_dist_info:
-            source = getattr(mod, "__file__", repr(mod))
-            out.append("    {}-{} at {}".format(egg_info.project_name, egg_info.version, source))
     return "\n".join(out)
 
 
