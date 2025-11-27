@@ -1881,7 +1881,6 @@ class Replacer:
         return s.replace("\\{", "{").replace("\\}", "}")
 
     def _replace_match(self, match):
-        g = match.groupdict()
         sub_value = g["substitution_value"]
         if self.crossonly:
             if sub_value.startswith("["):
@@ -1899,8 +1898,6 @@ class Replacer:
                 )
 
             return os.pathsep
-
-        default_value = g["default_value"]
         # special case: opts and packages. Leave {opts} and
         # {packages} intact, they are replaced manually in
         # _venv.VirtualEnv.run_install_command.
@@ -1909,13 +1906,11 @@ class Replacer:
 
         if sub_value == "posargs":
             return self.reader.getposargs(default_value)
-
-        sub_type = g["sub_type"]
         if sub_type == "posargs":
             if default_value:
                 value = "{}:{}".format(sub_value, default_value)
             else:
-                value = sub_value
+                pass
             return self.reader.getposargs(value)
 
         if not sub_type and not sub_value:
