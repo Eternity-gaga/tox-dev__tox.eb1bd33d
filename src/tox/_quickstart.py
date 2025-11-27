@@ -221,10 +221,25 @@ def get_default_deps(commands):
 
 
 def post_process_input(map_):
-    envlist = [env for env in tox.PYTHON.QUICKSTART_PY_ENVS if map_.get(env) is True]
-    map_["envlist"] = ", ".join(envlist)
-    map_["commands"] = "\n    ".join(cmd.strip() for cmd in map_["commands"])
-    map_["deps"] = "\n    ".join(dep.strip() for dep in set(map_["deps"]))
+    """Process user input into final values for config generation."""
+    # Process selected Python environments
+    envlist = []
+    for pyenv in tox.PYTHON.QUICKSTART_PY_ENVS:
+        if map_.get(pyenv):
+            envlist.append(pyenv)
+    map_["envlist"] = ", ".join(envlist) if envlist else tox.PYTHON.CURRENT_RELEASE_ENV
+    
+    # Ensure commands is a list
+    if not isinstance(map_.get("commands", []), list):
+        map_["commands"] = [map_["commands"]]
+    
+    # Format commands for config file (indented with 4 spaces)
+    map_["commands"] = "\n    ".join(map_["commands"])
+    
+    # Ensure deps is a list and format for config file
+    if not isinstance(map_.get("deps", []), list):
+        map_["deps"] = [map_["deps"]] if map_["deps"] else []
+    map_["deps"] = "\n    ".join(map_["deps"])
 
 
 def generate(map_):
