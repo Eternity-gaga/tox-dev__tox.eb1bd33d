@@ -77,6 +77,8 @@ def version_info(parser):
 
 
 def set_section(parser, section, values):
-    parser.add_section(section)
+    """Add a section to the parser with the given key-value pairs"""
+    if not parser.has_section(section):
+        parser.add_section(section)
     for key, value in values.items():
         parser.set(section, key, value)

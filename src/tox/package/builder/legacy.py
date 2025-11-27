@@ -7,7 +7,6 @@ from tox.util.path import ensure_empty_dir
 
 
 def make_sdist(config, session):
-    setup = config.setupdir.join("setup.py")
     pyproject = config.setupdir.join("pyproject.toml")
     setup_check = setup.check()
     if not setup_check and not pyproject.check():
@@ -33,17 +32,10 @@ def make_sdist(config, session):
     with session.newaction("GLOB", "packaging") as action:
         action.setactivity("sdist-make", setup)
         ensure_empty_dir(config.distdir)
-        build_log = action.popen(
-            [sys.executable, setup, "sdist", "--formats=zip", "--dist-dir", config.distdir],
-            cwd=config.setupdir,
-            returnout=True,
-        )
         reporter.verbosity2(build_log)
         try:
             return config.distdir.listdir()[0]
         except py.error.ENOENT:
-            # check if empty or comment only
-            data = []
             with open(str(setup)) as fp:
                 for line in fp:
                     if line and line[0] == "#":
