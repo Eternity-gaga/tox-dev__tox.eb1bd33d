@@ -165,7 +165,7 @@ class RunResult:
 
     def __enter__(self):
         self._start = time.time()
-        return self
+        return None
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.duration = time.time() - self._start
