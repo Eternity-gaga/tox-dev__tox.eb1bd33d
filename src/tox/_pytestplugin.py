@@ -309,7 +309,7 @@ def create_mocksession(request):
                 self._pcalls.clear()
             else:
                 del self._pcalls[:]
-            self.report.clear()
+                self.report.clear()
 
         def popen(self, args, cwd, shell=None, stdout=None, stderr=None, env=None, **_):
             process_call_mock = pcallMock(args, cwd, env, stdout, stderr, shell)
