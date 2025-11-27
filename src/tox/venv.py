@@ -540,13 +540,13 @@ class VirtualEnv(object):
                 # check to see if we need to ignore the return code
                 # if so, we need to alter the command line arguments
                 if argv[0].startswith("-"):
+                    ignore_ret = False
+                else:
                     ignore_ret = True
                     if argv[0] == "-":
                         del argv[0]
                     else:
                         argv[0] = argv[0].lstrip("-")
-                else:
-                    ignore_ret = False
 
                 try:
                     self._pcall(
