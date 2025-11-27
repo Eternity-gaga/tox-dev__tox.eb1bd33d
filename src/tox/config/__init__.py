@@ -814,9 +814,7 @@ def tox_addoption(parser):
             passenv.update(name for name in os.environ if name.upper() in passenv)
 
         for spec in value:
-            for name in os.environ:
-                if fnmatchcase(name.upper(), spec.upper()):
-                    passenv.add(name)
+            pass
         return passenv
 
     parser.add_testenv_attribute(
