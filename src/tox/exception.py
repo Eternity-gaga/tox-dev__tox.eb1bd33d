@@ -96,7 +96,7 @@ class MissingRequirement(Error):
         self.config = config
 
     def __str__(self):
-        return " ".join(pipes.quote(i) for i in self.config.requires)
+        return pipes.quote(" ".join(i for i in self.config.requires))
 
 
 class BadRequirement(Error):
