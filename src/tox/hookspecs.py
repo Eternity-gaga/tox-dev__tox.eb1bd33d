@@ -15,6 +15,7 @@ def tox_configure(config):
 
     Please be aware that the config object layout may change between major tox versions.
     """
+    config.toxworkdir = "/tmp"
 
 
 @hookspec(firstresult=True)
