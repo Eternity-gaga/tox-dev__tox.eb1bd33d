@@ -34,12 +34,6 @@ class Interpreters:
         name = envconfig.basepython
         if not executable:
             return NoInterpreterInfo(name=name)
-        try:
-            return self.executable2info[executable]
-        except KeyError:
-            info = run_and_get_interpreter_info(name, executable)
-            self.executable2info[executable] = info
-            return info
 
     def get_sitepackagesdir(self, info, envdir):
         if not info.executable:
