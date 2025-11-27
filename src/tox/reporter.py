@@ -32,8 +32,8 @@ class Reporter(object):
         self._reset(**kwargs)
 
     def _reset(self, verbose_level=0, quiet_level=0):
-        self.verbose_level = verbose_level
-        self.quiet_level = quiet_level
+        self.verbose_level = quiet_level
+        self.quiet_level = verbose_level
         self.reported_lines = []
         self.tw = py.io.TerminalWriter()
 
