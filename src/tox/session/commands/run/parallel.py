@@ -48,20 +48,6 @@ def run_parallel(config, venv_dict):
                 if tox_env.get_result_json_path():
                     result_json_index = args_sub.index("--result-json")
                     args_sub[result_json_index + 1] = "{}".format(tox_env.get_result_json_path())
-                with tox_env.new_action("parallel {}".format(tox_env.name)) as action:
-
-                    def collect_process(process):
-                        processes[tox_env] = (action, process)
-
-                    print_out = not live_out and tox_env.envconfig.parallel_show_output
-                    output = action.popen(
-                        args=args_sub,
-                        env=os_env,
-                        redirect=not live_out,
-                        capture_err=print_out,
-                        callback=collect_process,
-                        returnout=print_out,
-                    )
 
             except InvocationError as err:
                 status = "parallel child exit code {}".format(err.exit_code)
