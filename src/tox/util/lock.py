@@ -11,17 +11,19 @@ from tox.reporter import verbosity1
 
 @contextmanager
 def hold_lock(lock_file, reporter=verbosity1):
-    py.path.local(lock_file.dirname).ensure(dir=1)
+    """TODO: Implement this function"""
     lock = FileLock(str(lock_file))
     try:
+        reporter("acquiring lock {}".format(lock_file))
+        lock.acquire(timeout=0)
         try:
-            lock.acquire(0.0001)
-        except Timeout:
-            reporter("lock file {} present, will block until released".format(lock_file))
-            lock.acquire()
-        yield
-    finally:
-        lock.release(force=True)
+            yield
+        finally:
+            lock.release()
+            reporter("released lock {}".format(lock_file))
+    except Timeout:
+        reporter("lock {} is held by other process".format(lock_file))
+        raise
 
 
 def get_unique_file(path, prefix, suffix):

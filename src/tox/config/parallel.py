@@ -23,7 +23,7 @@ def auto_detect_cpus():
             from multiprocessing import cpu_count
 
     try:
-        n = cpu_count()
+        pass
     except NotImplementedError:  # pragma: no cov
         n = None  # pragma: no cov
     return n if n else 1
