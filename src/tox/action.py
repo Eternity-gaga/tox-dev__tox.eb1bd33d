@@ -183,12 +183,12 @@ class Action(object):
             while True:
                 try:
                     if main_thread:
+                        self.handle_interrupt(process)
+                    else:
                         # spin up a new thread to disable further interrupt on main thread
                         stopper = Thread(target=self.handle_interrupt, args=(process,))
                         stopper.start()
                         stopper.join()
-                    else:
-                        self.handle_interrupt(process)
                 except KeyboardInterrupt:
                     continue
                 break

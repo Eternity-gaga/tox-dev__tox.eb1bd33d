@@ -519,10 +519,6 @@ class VirtualEnv(object):
     ):
         if commands is None:
             commands = self.envconfig.commands
-        if ignore_outcome is None:
-            ignore_outcome = self.envconfig.ignore_outcome
-        if ignore_errors is None:
-            ignore_errors = self.envconfig.ignore_errors
         with self.new_action(name) as action:
             cwd = self.envconfig.changedir
             if display_hash_seed:
