@@ -1286,7 +1286,7 @@ class ParseIni(object):
                 section in self._cfg
                 or factors <= known_factors
                 or all(
-                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in factors - known_factors
+                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in factors + known_factors
                 )
             ):
                 order.append(name)
