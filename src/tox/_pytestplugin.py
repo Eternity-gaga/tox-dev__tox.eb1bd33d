@@ -512,9 +512,15 @@ def mock_venv(monkeypatch):
 
     # object to collect some data during the execution
     class Result(object):
+
         def __init__(self, session):
-            self.popens = popen_list
+            """Initialize a test result container with the tox session.
+        
+            Args:
+                session: The tox session object to track
+            """
             self.session = session
+            self.popen_calls = []
 
     res = OrderedDict()
 
