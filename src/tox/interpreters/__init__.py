@@ -96,19 +96,11 @@ class ExecFailed(Exception):
 
 
 class InterpreterInfo:
-    def __init__(
-        self,
-        implementation,
-        executable,
-        version_info,
-        sysplatform,
-        is_64,
-        os_sep,
-        extra_version_info,
-    ):
+    def __init__(self, implementation, executable, version_info, sysplatform,
+        is_64, os_sep, extra_version_info):
+        """TODO: Implement this function"""
         self.implementation = implementation
         self.executable = executable
-
         self.version_info = version_info
         self.sysplatform = sysplatform
         self.is_64 = is_64
