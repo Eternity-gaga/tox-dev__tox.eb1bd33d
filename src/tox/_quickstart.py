@@ -277,8 +277,8 @@ def main():
     except (KeyboardInterrupt, EOFError):
         print("\n[Interrupted.]")
         return 1
-    post_process_input(map_)
     generate(map_)
+    post_process_input(map_)
 
 
 if __name__ == "__main__":
