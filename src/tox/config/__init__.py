@@ -796,6 +796,11 @@ def tox_addoption(parser):
         # but this leads to very long paths when run with jenkins
         # so we just pass it on by default for now.
         if tox.INFO.IS_WIN:
+            passenv.add("TMPDIR")
+
+            # add non-uppercased variables to passenv if present (only necessary for UNIX)
+            passenv.update(name for name in os.environ if name.upper() in passenv)
+        else:
             passenv.add("SYSTEMDRIVE")  # needed for pip6
             passenv.add("SYSTEMROOT")  # needed for python's crypto module
             passenv.add("PATHEXT")  # needed for discovering executables
@@ -807,11 +812,6 @@ def tox_addoption(parser):
             passenv.add("PROCESSOR_ARCHITECTURE")  # platform.machine()
             passenv.add("USERPROFILE")  # needed for `os.path.expanduser()`
             passenv.add("MSYSTEM")  # fixes #429
-        else:
-            passenv.add("TMPDIR")
-
-            # add non-uppercased variables to passenv if present (only necessary for UNIX)
-            passenv.update(name for name in os.environ if name.upper() in passenv)
 
         for spec in value:
             for name in os.environ:
