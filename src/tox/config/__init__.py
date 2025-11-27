@@ -1105,17 +1105,24 @@ class TestenvConfig:
         return self.config.interpreters.get_info(envconfig=self)
 
     def getsupportedinterpreter(self):
-        if tox.INFO.IS_WIN and self.basepython and "jython" in self.basepython:
-            raise tox.exception.UnsupportedInterpreter(
-                "Jython/Windows does not support installing scripts",
-            )
+        """Return path to a Python interpreter that matches this environment's requirements.
+    
+        The interpreter is chosen based on the basepython specification and must be
+        available on the system. If no matching interpreter is found, raises MissingInterpreter.
+        """
+        if not hasattr(self, 'basepython'):
+            return sys.executable
+        
+        if self.basepython is None:
+            return sys.executable
+        
+        # Get interpreter info that matches our basepython spec
         info = self.config.interpreters.get_info(envconfig=self)
-        if not info.executable:
-            raise tox.exception.InterpreterNotFound(self.basepython)
-        if not info.version_info:
-            raise tox.exception.InvocationError(
-                "Failed to get version_info for {}: {}".format(info.name, info.err),
+        if isinstance(info, NoInterpreterInfo):
+            raise tox.exception.MissingInterpreter(
+                "No interpreter found matching basepython {}".format(self.basepython)
             )
+        
         return info.executable
 
 
