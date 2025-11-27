@@ -44,6 +44,3 @@ def locate_via_pep514(spec):
 
             _PY_AVAILABLE.extend(pep514.discover_pythons())
             _PY_AVAILABLE.append(CURRENT)
-    for cur_spec in _PY_AVAILABLE:
-        if cur_spec.satisfies(spec):
-            return cur_spec.path
