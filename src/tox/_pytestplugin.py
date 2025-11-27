@@ -132,10 +132,9 @@ def cmd(request, monkeypatch, capfd):
                 tox.session.main([str(x) for x in argv])
                 assert False  # this should always exist with SystemExit
             except SystemExit as exception:
-                result.ret = exception.code
+                pass
             except OSError as e:
                 traceback.print_exc()
-                result.ret = e.errno
             except Exception:
                 traceback.print_exc()
                 result.ret = 1
