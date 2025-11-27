@@ -205,27 +205,13 @@ class Session(object):
             self.hook.tox_cleanup(session=self)
 
     def subcommand_test(self):
-        if self.config.skipsdist:
-            reporter.info("skipping sdist step")
+        """Run the actual test command, either in parallel or sequential mode"""
+        if self.config.option.parallel != PARALLEL_OFF:
+            exit_code = run_parallel(self)
         else:
-            for venv in self.venv_dict.values():
-                if not venv.envconfig.skip_install:
-                    venv.package = self.hook.tox_package(session=self, venv=venv)
-                    if not venv.package:
-                        return 2
-                    venv.envconfig.setenv[str("TOX_PACKAGE")] = str(venv.package)
-        if self.config.option.sdistonly:
-            return
-
-        within_parallel = PARALLEL_ENV_VAR_KEY_PRIVATE in os.environ
-        try:
-            if not within_parallel and self.config.option.parallel != PARALLEL_OFF:
-                run_parallel(self.config, self.venv_dict)
-            else:
-                run_sequential(self.config, self.venv_dict)
-        finally:
-            retcode = self._summary()
-        return retcode
+            exit_code = run_sequential(self)
+        summary_exit_code = self._summary()
+        return exit_code or summary_exit_code
 
     def _add_parallel_summaries(self):
         if self.config.option.parallel != PARALLEL_OFF and "testenvs" in self.resultlog.dict:
