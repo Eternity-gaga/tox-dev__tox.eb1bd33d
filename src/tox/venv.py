@@ -400,7 +400,7 @@ class VirtualEnv(object):
         self.install_pkg(setupdir, action, "develop-inst", is_develop=True)
 
     def installpkg(self, sdistpath, action):
-        self.install_pkg(sdistpath, action, "inst")
+        self.install_pkg(action, sdistpath, "inst")
 
     def _installopts(self, indexserver):
         options = []
