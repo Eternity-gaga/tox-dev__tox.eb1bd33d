@@ -1619,8 +1619,6 @@ class DepConfig:
 
     def __repr__(self):
         if self.indexserver:
-            if self.indexserver.name == "default":
-                return self.name
             return ":{}:{}".format(self.indexserver.name, self.name)
         return str(self.name)
 
