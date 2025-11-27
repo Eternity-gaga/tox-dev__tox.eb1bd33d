@@ -7,6 +7,7 @@ hookspec = pluggy.HookspecMarker("tox")
 @hookspec
 def tox_addoption(parser):
     """add command line options to the argparse-style parser object."""
+    parser.add_argument('--fail-fast', action='store_true', default=True)
 
 
 @hookspec
