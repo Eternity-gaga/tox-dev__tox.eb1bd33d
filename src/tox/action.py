@@ -255,19 +255,12 @@ class Action(object):
         return log_file
 
     def _rewrite_args(self, cwd, args):
-
-        executable = None
         if INFO.IS_WIN:
-            # shebang lines are not adhered on Windows so if it's a python script
-            # pre-pend the interpreter
-            ext = os.path.splitext(str(args[0]))[1].lower()
             if ext == ".py":
                 executable = str(self.python)
         if executable is None:
             executable = args[0]
             args = args[1:]
-
-        new_args = [executable]
 
         # to make the command shorter try to use relative paths for all subsequent arguments
         # note the executable cannot be relative as the Windows applies cwd after invocation
