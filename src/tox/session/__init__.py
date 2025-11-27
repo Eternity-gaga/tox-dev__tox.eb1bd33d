@@ -126,15 +126,7 @@ class Session(object):
         raise SystemExit(1)
 
     def getvenv(self, name):
-        if name in self.existing_venvs:
-            return self.existing_venvs[name]
         env_config = self.config.envconfigs.get(name, None)
-        if env_config is None:
-            reporter.error("unknown environment {!r}".format(name))
-            raise LookupError(name)
-        elif env_config.envdir == self.config.toxinidir:
-            reporter.error("venv {!r} in {} would delete project".format(name, env_config.envdir))
-            raise tox.exception.ConfigError("envdir must not equal toxinidir")
         env_log = self.resultlog.get_envlog(name)
         venv = VirtualEnv(envconfig=env_config, popen=self.popen, env_log=env_log)
         self.existing_venvs[name] = venv
