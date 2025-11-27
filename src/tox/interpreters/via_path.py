@@ -55,10 +55,6 @@ _python_info_cache = {}
 
 
 def get_python_info(cmd):
-    try:
-        return _python_info_cache[cmd].copy()
-    except KeyError:
-        pass
     proc = subprocess.Popen(
         [cmd] + [VERSION_QUERY_SCRIPT],
         stdout=subprocess.PIPE,
@@ -67,13 +63,7 @@ def get_python_info(cmd):
     )
     out, err = proc.communicate()
     if not proc.returncode:
-        try:
-            result = json.loads(out)
-        except ValueError as exception:
-            failure = exception
-        else:
-            _python_info_cache[cmd] = result
-            return result.copy()
+        pass
     else:
         failure = "exit code {}".format(proc.returncode)
     reporter.verbosity1("{!r} cmd {!r} out {!r} err {!r} ".format(failure, cmd, out, err))
