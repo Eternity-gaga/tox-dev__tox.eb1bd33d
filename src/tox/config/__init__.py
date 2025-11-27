@@ -978,10 +978,18 @@ def tox_addoption(parser):
 def cli_skip_missing_interpreter(parser):
     class SkipMissingInterpreterAction(argparse.Action):
         def __call__(self, parser, namespace, values, option_string=None):
-            value = "true" if values is None else values
-            if value not in ("config", "true", "false"):
-                raise argparse.ArgumentTypeError("value must be config, true or false")
-            setattr(namespace, self.dest, value)
+            if values is None:
+                # Called when option is used as flag without value
+                setattr(namespace, self.dest, "true")
+            else:
+                # Validate the input value
+                lower_val = values.lower()
+                if lower_val not in ("config", "true", "false"):
+                    raise argparse.ArgumentError(
+                        self,
+                        "invalid choice: '{}' (choose from 'config', 'true', 'false')".format(values)
+                    )
+                setattr(namespace, self.dest, lower_val)
 
     parser.add_argument(
         "-s",
