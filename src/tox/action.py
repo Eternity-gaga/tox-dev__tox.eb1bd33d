@@ -87,9 +87,7 @@ class Action(object):
         report_fail=True,
     ):
         """this drives an interaction with a subprocess"""
-        cwd = py.path.local() if cwd is None else cwd
         cmd_args = [str(x) for x in self._rewrite_args(cwd, args)]
-        cmd_args_shell = " ".join(pipes.quote(i) for i in cmd_args)
         stream_getter = self._get_standard_streams(
             capture_err,
             cmd_args_shell,
@@ -97,7 +95,6 @@ class Action(object):
             returnout,
             cwd,
         )
-        exit_code, output = None, None
         with stream_getter as (fin, out_path, stderr, stdout):
             try:
                 process = self.via_popen(
@@ -131,7 +128,6 @@ class Action(object):
                 try:
                     if exit_code and not ignore_ret:
                         if report_fail:
-                            msg = "invocation failed (exit code {:d})".format(exit_code)
                             if out_path is not None:
                                 msg += ", logfile: {}".format(out_path)
                                 if not out_path.exists():
