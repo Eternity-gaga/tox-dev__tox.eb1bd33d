@@ -238,12 +238,16 @@ class Session(object):
     @staticmethod
     def _load_parallel_env_report(tox_env):
         """Load report data into memory, remove disk file"""
-        result_json_path = tox_env.get_result_json_path()
-        if result_json_path and result_json_path.exists():
-            with result_json_path.open("r") as file_handler:
-                data = json.load(file_handler)
-            result_json_path.remove()
-            return data
+        report_file = tox_env.env_log.report_file
+        if report_file and report_file.exists():
+            try:
+                with report_file.open() as f:
+                    data = json.load(f)
+                report_file.remove()
+                return data
+            except (IOError, ValueError):
+                return None
+        return None
 
     def _summary(self):
         is_parallel_child = PARALLEL_ENV_VAR_KEY_PRIVATE in os.environ
