@@ -1345,10 +1345,8 @@ class ParseIni(object):
 
     @classmethod
     def ensure_requires_satisfied(cls, config, requires, min_version):
-        missing_requirements = []
         failed_to_parse = False
         deps = []
-        exists = set()
         for require in requires + [min_version]:
             # noinspection PyBroadException
             try:
@@ -1356,7 +1354,6 @@ class ParseIni(object):
                 # check if the package even applies
                 if package.marker and not package.marker.evaluate({"extra": ""}):
                     continue
-                package_name = canonicalize_name(package.name)
                 if package_name not in exists:
                     deps.append(DepConfig(require, None))
                     exists.add(package_name)
