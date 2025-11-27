@@ -287,7 +287,7 @@ class pcallMock:
 
     @staticmethod
     def communicate():
-        return "", ""
+        return " ", " "
 
     def wait(self):
         pass
