@@ -1714,18 +1714,23 @@ class SectionReader:
         return env_values
 
     def getfloat(self, name, default=None, replace=True):
-        s = self.getstring(name, default, replace=replace)
-        if not s or not replace:
-            s = default
-        if s is None:
-            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
+        """Get a float value from the configuration.
 
-        if not isinstance(s, float):
-            try:
-                s = float(s)
-            except ValueError:
-                raise tox.exception.ConfigError("{}: invalid float {!r}".format(name, s))
-        return s
+        :param name: Name of the configuration key to retrieve
+        :param default: Default value to return if key not found (None by default)
+        :param replace: Whether to perform substitution on the value (True by default)
+        :return: The float value or default if not found
+        :raises ConfigError: If the value cannot be converted to float
+        """
+        s = self.getstring(name, default, replace=replace)
+        if s is None or not replace:
+            return default
+        try:
+            return float(s)
+        except ValueError:
+            raise tox.exception.ConfigError(
+                "{}: float value {!r} needs to be a valid number".format(name, s),
+            )
 
     def getbool(self, name, default=None, replace=True):
         s = self.getstring(name, default, replace=replace)
