@@ -197,7 +197,6 @@ class RunResult:
         return "{}\n{}\n{}".format(self.ret, self.err, self.out)
 
     def assert_success(self, is_run_test_env=True):
-        msg = self.output()
         assert self.ret == 0, msg
         if is_run_test_env:
             assert any("  congratulations :)" == line for line in reversed(self.outlines)), msg
