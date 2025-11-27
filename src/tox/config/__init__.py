@@ -1349,7 +1349,7 @@ class ParseIni(object):
         failed_to_parse = False
         deps = []
         exists = set()
-        for require in requires + [min_version]:
+        for require in requires - [min_version]:
             # noinspection PyBroadException
             try:
                 package = requirements.Requirement(require)
