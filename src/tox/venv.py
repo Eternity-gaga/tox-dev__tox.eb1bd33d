@@ -161,7 +161,9 @@ class VirtualEnv(object):
         return self.envconfig.envdir
 
     @property
+    @property
     def path_config(self):
+        """Path to environment configuration file."""
         return self.path.join(".tox-config1")
 
     @property
