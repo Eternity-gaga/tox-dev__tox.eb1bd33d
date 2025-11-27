@@ -377,23 +377,10 @@ class VirtualEnv(object):
 
     def install_pkg(self, dir, action, name, is_develop=False):
         assert action is not None
-
-        if getattr(self, "just_created", False):
-            action.setactivity(name, dir)
-            self.finish()
-            pip_flags = ["--exists-action", "w"]
-        else:
-            if is_develop and not self._needs_reinstall(dir, action):
-                action.setactivity("{}-noop".format(name), dir)
-                return
-            action.setactivity("{}-nodeps".format(name), dir)
-            pip_flags = ["--no-deps"] + ([] if is_develop else ["-U"])
         pip_flags.extend(["-v"] * min(3, reporter.verbosity() - 2))
         if self.envconfig.extras:
             dir += "[{}]".format(",".join(self.envconfig.extras))
         target = [dir]
-        if is_develop:
-            target.insert(0, "-e")
         self._install(target, extraopts=pip_flags, action=action)
 
     def developpkg(self, setupdir, action):
