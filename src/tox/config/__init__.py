@@ -1026,53 +1026,37 @@ class TestenvConfig:
     """
 
     def __init__(self, envname, config, factors, reader):
-        #: test environment name
         self.envname = envname
-        #: global tox config object
         self.config = config
-        #: set of factors
         self.factors = factors
         self._reader = reader
         self._missing_subs = {}
-        """Holds substitutions that could not be resolved.
+        self._resolved = {}
 
-        Pre 2.8.1 missing substitutions crashed with a ConfigError although this would not be a
-        problem if the env is not part of the current testrun. So we need to remember this and
-        check later when the testenv is actually run and crash only then.
-        """
-
-    # Python 3 only, as __getattribute__ is ignored for old-style types on Python 2
     def __getattribute__(self, name):
-        rv = object.__getattribute__(self, name)
-        if isinstance(rv, Exception):
-            raise rv
-        return rv
+        try:
+            return object.__getattribute__(self, name)
+        except AttributeError:
+            missing_subs = object.__getattribute__(self, '_missing_subs')
+            if name in missing_subs:
+                raise missing_subs[name]
+            raise
 
     if six.PY2:
-
         def __getattr__(self, name):
-            if name in self._missing_subs:
-                raise self._missing_subs[name]
-            raise AttributeError(name)
+            try:
+                return self.__getattribute__(name)
+            except AttributeError:
+                missing_subs = object.__getattribute__(self, '_missing_subs')
+                if name in missing_subs:
+                    raise missing_subs[name]
+                raise
 
     def get_envbindir(self):
         """Path to directory where scripts/binaries reside."""
-        is_bin = (
-            isinstance(self.python_info, NoInterpreterInfo)
-            or tox.INFO.IS_WIN is False
-            or self.python_info.implementation == "Jython"
-            or (
-                # this combination is MSYS2
-                tox.INFO.IS_WIN
-                and self.python_info.os_sep == "/"
-            )
-            or (
-                tox.INFO.IS_WIN
-                and self.python_info.implementation == "PyPy"
-                and self.python_info.extra_version_info < (7, 3, 1)
-            )
-        )
-        return self.envdir.join("bin" if is_bin else "Scripts")
+        if tox.INFO.IS_WIN:
+            return self.envdir.join("Scripts")
+        return self.envdir.join("bin")
 
     @property
     def envbindir(self):
@@ -1085,38 +1069,53 @@ class TestenvConfig:
 
     def get_envpython(self):
         """path to python/jython executable."""
-        if "jython" in str(self.basepython):
-            name = "jython"
-        else:
-            name = "python"
-        return self.envbindir.join(name)
+        if tox.INFO.IS_WIN:
+            return self.envbindir.join("python.exe")
+        return self.envbindir.join("python")
 
     def get_envsitepackagesdir(self):
         """Return sitepackagesdir of the virtualenv environment.
 
         NOTE: Only available during execution, not during parsing.
         """
-        x = self.config.interpreters.get_sitepackagesdir(info=self.python_info, envdir=self.envdir)
-        return x
+        if not hasattr(self, '_envsitepackagesdir'):
+            if not self.envdir.exists():
+                raise tox.exception.InvocationError(
+                    "envdir {} does not exist".format(self.envdir)
+                )
+            paths = []
+            for path in self.envdir.visit(lambda x: x.basename == 'site-packages'):
+                paths.append(path)
+            if len(paths) == 1:
+                self._envsitepackagesdir = paths[0]
+            elif len(paths) > 1:
+                # virtualenvs can have multiple site-packages dirs
+                # we return the first one that's not from the base python
+                for path in paths:
+                    if 'dist-packages' not in str(path):
+                        self._envsitepackagesdir = path
+                        break
+                else:
+                    self._envsitepackagesdir = paths[0]
+            else:
+                self._envsitepackagesdir = None
+        return self._envsitepackagesdir
 
     @property
     def python_info(self):
-        """Return sitepackagesdir of the virtualenv environment."""
-        return self.config.interpreters.get_info(envconfig=self)
+        """Return interpreter information for this environment."""
+        if not hasattr(self, '_python_info'):
+            if not hasattr(self, 'basepython'):
+                self._python_info = NoInterpreterInfo()
+            else:
+                self._python_info = self.config.interpreters.get_info(self.basepython)
+        return self._python_info
 
     def getsupportedinterpreter(self):
-        if tox.INFO.IS_WIN and self.basepython and "jython" in self.basepython:
-            raise tox.exception.UnsupportedInterpreter(
-                "Jython/Windows does not support installing scripts",
-            )
-        info = self.config.interpreters.get_info(envconfig=self)
-        if not info.executable:
-            raise tox.exception.InterpreterNotFound(self.basepython)
-        if not info.version_info:
-            raise tox.exception.InvocationError(
-                "Failed to get version_info for {}: {}".format(info.name, info.err),
-            )
-        return info.executable
+        """Get a supported interpreter for this environment."""
+        if not hasattr(self, 'basepython'):
+            return None
+        return self.config.interpreters.get_supported_interpreter(self.basepython)
 
 
 testenvprefix = "testenv:"
