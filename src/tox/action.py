@@ -167,14 +167,6 @@ class Action(object):
                             # when printing a dot per test
                             buf.flush()
                             last_time = time.time()
-                    elif process.poll() is not None:
-                        if process.stdout is not None:
-                            process.stdout.close()
-                        break
-                    else:
-                        time.sleep(0.1)
-                        # the seek updates internal read buffers
-                        input_file_handler.seek(0, 1)
                 input_file_handler.close()
             out, _ = process.communicate()  # wait to finish
         except KeyboardInterrupt as exception:
