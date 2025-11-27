@@ -32,7 +32,7 @@ class SpinnerMessage(_BaseMessage):
             return self.unicode_msg
 
 
-class Spinner(object):
+class Spinner():
     CLEAR_LINE = "\033[K"
     max_width = 120
     FRAMES = SpinnerMessage("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏", "|-+x*")
