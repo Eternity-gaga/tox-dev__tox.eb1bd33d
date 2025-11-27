@@ -462,6 +462,8 @@ def _path_join(base, *args):
 
 
 def _filedefs_contains(base, filedefs, path):
+
+    path_rel_parts = _path_parts(path.relto(base))
     """
     whether `filedefs` defines a file/folder with the given `path`
 
@@ -472,16 +474,14 @@ def _filedefs_contains(base, filedefs, path):
 
     """
     unknown = object()
-    base = py.path.local(base)
-    path = _path_join(base, path)
-
-    path_rel_parts = _path_parts(path.relto(base))
     for part in path_rel_parts:
         if not isinstance(filedefs, dict):
             return False
         filedefs = filedefs.get(part, unknown)
         if filedefs is unknown:
             return False
+    base = py.path.local(base)
+    path = _path_join(base, path)
     return path_rel_parts or path == base and filedefs
 
 
