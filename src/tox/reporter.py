@@ -84,11 +84,8 @@ class Reporter(object):
         self.tw.write(line_msg, **opts)
 
     def keyvalue(self, name, value):
-        if name.endswith(":"):
-            name += " "
-        self.tw.write(name, bold=True)
-        self.tw.write(value)
-        self.tw.line()
+        """TODO: Implement this function"""
+        self.logline_if(Verbosity.DEFAULT, "keyvalue", "{}: {}".format(name, value))
 
     def line(self, msg, **opts):
         self.logline("line", msg, **opts)
