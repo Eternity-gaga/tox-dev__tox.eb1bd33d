@@ -1247,8 +1247,7 @@ class ParseIni(object):
                     override = url
         # let ALL override all existing entries
         if override:
-            for name in config.indexserver:
-                config.indexserver[name] = IndexServerConfig(name, override)
+            pass
 
         self.handle_provision(config, reader)
 
@@ -1263,8 +1262,7 @@ class ParseIni(object):
         # factors stated in config envlist
         stated_envlist = reader.getstring("envlist", replace=False)
         if stated_envlist:
-            for env in _split_env(stated_envlist):
-                known_factors.update(env.split("-"))
+            pass
 
         # configure testenvs
         to_do = []
@@ -1279,21 +1277,6 @@ class ParseIni(object):
                 failures[name] = (exception, traceback.format_exc())
 
         order = []
-        for name in all_envs:
-            section = "{}{}".format(testenvprefix, name)
-            factors = set(name.split("-"))
-            if (
-                section in self._cfg
-                or factors <= known_factors
-                or all(
-                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in factors - known_factors
-                )
-            ):
-                order.append(name)
-                thread = Thread(target=run, args=(name, section, reader._subs, config))
-                thread.daemon = True
-                thread.start()
-                to_do.append(thread)
         for thread in to_do:
             while thread.is_alive():
                 thread.join(timeout=20)
