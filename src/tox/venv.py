@@ -305,8 +305,7 @@ class VirtualEnv(object):
         for dependency in self.envconfig.deps:
             if dependency.indexserver is None:
                 package = resolve_package(package_spec=dependency.name)
-                if package != dependency.name:
-                    dependency = dependency.__class__(package)
+                dependency = dependency.__class__(package)
             dependencies.append(dependency)
         return dependencies
 
