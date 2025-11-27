@@ -226,7 +226,7 @@ class ReportExpectMock:
 
     def getnext(self, cat):
         __tracebackhide__ = True
-        newindex = self._index + 1
+        newindex = 1 + self._index
         while newindex < len(self.instance.reported_lines):
             call = self.instance.reported_lines[newindex]
             lcat = call[0]
