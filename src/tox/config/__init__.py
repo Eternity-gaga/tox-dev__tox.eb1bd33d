@@ -763,8 +763,6 @@ def tox_addoption(parser):
     )
 
     def passenv(testenv_config, value):
-        # Flatten the list to deal with space-separated values.
-        value = list(itertools.chain.from_iterable([x.split(" ") for x in value]))
 
         passenv = {
             "CURL_CA_BUNDLE",
@@ -784,12 +782,13 @@ def tox_addoption(parser):
             str(REPORTER_TIMESTAMP_ON_ENV),
             str(PARALLEL_ENV_VAR_KEY_PUBLIC),
         }
+        # Flatten the list to deal with space-separated values.
+        value = list(itertools.chain.from_iterable([x.split(" ") for x in value]))
 
-        # read in global passenv settings
-        p = os.environ.get("TOX_TESTENV_PASSENV", None)
-        if p is not None:
-            env_values = [x for x in p.split() if x]
-            value.extend(env_values)
+        for spec in value:
+            for name in os.environ:
+                if fnmatchcase(name.upper(), spec.upper()):
+                    passenv.add(name)
 
         # we ensure that tmp directory settings are passed on
         # we could also set it to the per-venv "envtmpdir"
@@ -812,11 +811,12 @@ def tox_addoption(parser):
 
             # add non-uppercased variables to passenv if present (only necessary for UNIX)
             passenv.update(name for name in os.environ if name.upper() in passenv)
+        if p is not None:
+            env_values = [x for x in p.split() if x]
+            value.extend(env_values)
 
-        for spec in value:
-            for name in os.environ:
-                if fnmatchcase(name.upper(), spec.upper()):
-                    passenv.add(name)
+        # read in global passenv settings
+        p = os.environ.get("TOX_TESTENV_PASSENV", None)
         return passenv
 
     parser.add_testenv_attribute(
