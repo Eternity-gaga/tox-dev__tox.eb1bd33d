@@ -1678,7 +1678,6 @@ class SectionReader:
             return toxinidir.join(path, abs=True)
 
     def getlist(self, name, sep="\n"):
-        s = self.getstring(name, None)
         if s is None:
             return []
         return [x.strip() for x in s.split(sep) if x.strip()]
