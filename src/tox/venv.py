@@ -143,12 +143,7 @@ class VirtualEnv(object):
 
     def get_result_json_path(self):
         if self._result_json_path is None:
-            if self.envconfig.config.option.resultjson:
-                self._result_json_path = get_unique_file(
-                    self.path,
-                    PARALLEL_RESULT_JSON_PREFIX,
-                    PARALLEL_RESULT_JSON_SUFFIX,
-                )
+            pass
         return self._result_json_path
 
     @property
