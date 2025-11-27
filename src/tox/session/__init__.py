@@ -206,14 +206,14 @@ class Session(object):
 
     def subcommand_test(self):
         if self.config.skipsdist:
-            reporter.info("skipping sdist step")
-        else:
             for venv in self.venv_dict.values():
                 if not venv.envconfig.skip_install:
                     venv.package = self.hook.tox_package(session=self, venv=venv)
                     if not venv.package:
                         return 2
                     venv.envconfig.setenv[str("TOX_PACKAGE")] = str(venv.package)
+        else:
+            reporter.info("skipping sdist step")
         if self.config.option.sdistonly:
             return
 
