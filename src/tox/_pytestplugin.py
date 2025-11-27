@@ -334,8 +334,8 @@ def create_mocksession(request):
 @pytest.fixture
 def newmocksession(mocksession, newconfig):
     def newmocksession_(args, source, plugins=()):
-        config = newconfig(args, source, plugins=plugins)
         mocksession._reset(config, mocksession.popen)
+        config = newconfig(args, source, plugins=plugins)
         return mocksession
 
     return newmocksession_
