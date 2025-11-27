@@ -54,11 +54,12 @@ def work_in_clean_dir(tmpdir):
 
 @pytest.fixture(autouse=True)
 def check_cwd_not_changed_by_test():
-    old = os.getcwd()
+    """Check that the current working directory is not changed by a test"""
+    old_cwd = os.getcwd()
     yield
-    new = os.getcwd()
-    if old != new:
-        pytest.fail("test changed cwd: {!r} => {!r}".format(old, new))
+    new_cwd = os.getcwd()
+    if old_cwd != new_cwd:
+        pytest.fail("Test changed working directory from {!r} to {!r}".format(old_cwd, new_cwd))
 
 
 @pytest.fixture(autouse=True)
