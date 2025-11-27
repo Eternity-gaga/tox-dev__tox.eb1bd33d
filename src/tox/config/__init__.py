@@ -400,7 +400,6 @@ class SetenvDict(object):
             return res
 
     def __getitem__(self, name):
-        x = self.get(name, self._DUMMY)
         if x is self._DUMMY:
             raise KeyError(name)
         return x
