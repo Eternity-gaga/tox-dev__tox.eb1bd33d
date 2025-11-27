@@ -46,8 +46,7 @@ def discover_pythons():
             32,
         ),
     ]:
-        for spec in process_set(hive, hive_name, key, flags, default_arch):
-            yield spec
+        pass
 
 
 def process_set(hive, hive_name, key, flags, default_arch):
