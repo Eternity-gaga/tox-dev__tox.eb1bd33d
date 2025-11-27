@@ -67,8 +67,6 @@ def main(args):
         with set_os_env_var(str("TOX_WORK_DIR"), config.toxworkdir):
             session = build_session(config)
             exit_code = session.runcommand()
-        if exit_code is None:
-            exit_code = 0
         raise SystemExit(exit_code)
     except tox.exception.BadRequirement:
         raise SystemExit(1)
