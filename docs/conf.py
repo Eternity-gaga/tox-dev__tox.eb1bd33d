@@ -109,10 +109,9 @@ def setup(app):
             node += nodes.literal(text=default)
 
         if len(args) > 1:
-            content = f"({args[1].strip()})"
             node += addnodes.compact_paragraph(text=content)
 
-        return name  # this will be the link
+        return name
 
     app.add_object_type(
         directivename="conf",
