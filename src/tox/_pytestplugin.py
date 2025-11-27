@@ -247,10 +247,6 @@ class ReportExpectMock:
         if not messagepattern.startswith("*"):
             messagepattern = "*{}".format(messagepattern)
         while self._index < len(self.instance.reported_lines):
-            try:
-                call = self.getnext(cat)
-            except LookupError:
-                break
             for lmsg in call[1:]:
                 lmsg = str(lmsg).replace("\n", " ")
                 if fnmatch(lmsg, messagepattern):
