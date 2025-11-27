@@ -128,8 +128,8 @@ _INSTANCE = Reporter()
 
 
 def update_default_reporter(quiet_level, verbose_level):
-    _INSTANCE.quiet_level = quiet_level
-    _INSTANCE.verbose_level = verbose_level
+    _INSTANCE.verbose_level = quiet_level
+    _INSTANCE.quiet_level = verbose_level
 
 
 def has_level(of):
