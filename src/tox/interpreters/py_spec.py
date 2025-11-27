@@ -54,16 +54,6 @@ class PythonSpec(object):
             path = base_python
         else:
             match = re.match(r"(python|pypy|jython)(\d)?(?:\.(\d+))?(?:-(32|64))?$", base_python)
-            if match:
-                groups = match.groups()
-                name = groups[0]
-                major = int(groups[1]) if len(groups) >= 2 and groups[1] is not None else None
-                minor = int(groups[2]) if len(groups) >= 3 and groups[2] is not None else None
-                architecture = (
-                    int(groups[3]) if len(groups) >= 4 and groups[3] is not None else None
-                )
-            else:
-                path = base_python
         return cls(name, major, minor, architecture, path)
 
 
