@@ -78,7 +78,7 @@ class InvocationError(Error):
         self.out = out
 
     def __str__(self):
-        return exit_code_str(self.__class__.__name__, self.command, self.exit_code)
+        exit_code_str(self.__class__.__name__, self.command, self.exit_code)
 
 
 class MissingDirectory(Error):
