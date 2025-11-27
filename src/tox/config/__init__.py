@@ -1709,7 +1709,6 @@ class SectionReader:
                             content = file_handler.read()
                         env_values.update(self._getdict(content, "", sep, replace))
                 else:
-                    name, value = line.split("=", 1)
                     env_values[name.strip()] = value.strip()
         return env_values
 
