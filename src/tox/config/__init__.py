@@ -1768,29 +1768,44 @@ class SectionReader:
 
         return _ArgvlistReader.getargvlist(self, s, replace=replace, name=name)[0]
 
-    def getstring(self, name, default=None, replace=True, crossonly=False, no_fallback=False):
-        x = None
-        sections = [self.section_name] + ([] if no_fallback else self.fallbacksections)
-        for s in sections:
-            try:
-                x = self._cfg[s][name]
+    def getstring(self, name, default=None, replace=True, crossonly=False,
+        no_fallback=False):
+        """Return a string value for the given name from the section or fallback sections.
+
+        Args:
+            name: The key to look up in the section.
+            default: Default value if key is not found.
+            replace: Whether to perform substitution on the value.
+            crossonly: Only perform cross-section substitutions.
+            no_fallback: Don't fall back to other sections if key not found.
+
+        Returns:
+            The string value, with substitutions performed if requested.
+
+        Raises:
+            KeyError: If key not found and no default provided.
+        """
+        value = None
+        sections = [self.section_name]
+        if not no_fallback:
+            sections.extend(self.fallbacksections)
+    
+        for section in sections:
+            if section in self._cfg and name in self._cfg[section]:
+                value = str(self._cfg[section][name])
                 break
-            except KeyError:
-                continue
-
-        if x is None:
-            x = default
-        else:
-            # It is needed to apply factors before unwrapping
-            # dependencies, otherwise it can break the substitution
-            # process. Once they are unwrapped, we call apply factors
-            # again for those new dependencies.
-            x = self._apply_factors(x)
-            x = self._replace_if_needed(x, name, replace, crossonly)
-            x = self._apply_factors(x)
-
-        x = self._replace_if_needed(x, name, replace, crossonly)
-        return x
+    
+        if value is None:
+            if default is None:
+                raise KeyError(
+                    "no config value [{}] {} found".format(self.section_name, name))
+            value = default
+    
+        if value and replace:
+            value = self._apply_factors(value)
+            value = self._replace(value, name=name, crossonly=crossonly)
+    
+        return value
 
     def getposargs(self, default=None):
         if self.posargs:
