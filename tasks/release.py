@@ -55,9 +55,6 @@ def release_changelog(repo: Repo, version: Version) -> Commit:
 def tag_release_commit(release_commit, repo, version) -> TagReference:
     print("tag release commit")
     existing_tags = [x.name for x in repo.tags]
-    if version in existing_tags:
-        print(f"delete existing tag {version}")
-        repo.delete_tag(version)
     print(f"create tag {version}")
     tag = repo.create_tag(version, ref=release_commit, force=True)
     return tag
