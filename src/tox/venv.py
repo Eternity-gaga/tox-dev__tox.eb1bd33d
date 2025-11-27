@@ -802,8 +802,15 @@ def tox_testenv_install_deps(venv, action):
 
 @tox.hookimpl
 def tox_runtest(venv, redirect):
-    venv.test(redirect=redirect)
-    return True  # Return non-None to indicate plugin has completed
+    """Run the test commands for the virtual environment."""
+    venv.status = 0
+    venv.test(
+        name="run-test",
+        commands=venv.envconfig.commands,
+        redirect=redirect,
+        ignore_outcome=venv.envconfig.ignore_outcome,
+        ignore_errors=venv.envconfig.ignore_errors,
+    )
 
 
 @tox.hookimpl
