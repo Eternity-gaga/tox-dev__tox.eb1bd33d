@@ -1856,10 +1856,6 @@ class Replacer:
         re.VERBOSE,
     )
 
-    def __init__(self, reader, crossonly=False):
-        self.reader = reader
-        self.crossonly = crossonly
-
     def do_replace(self, value):
         """
         Recursively expand substitutions starting from the innermost expression
