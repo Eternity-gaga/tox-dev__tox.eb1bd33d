@@ -1944,7 +1944,6 @@ class Replacer:
     def _replace_env(self, key, default):
         if not key:
             raise tox.exception.ConfigError("env: requires an environment variable name")
-        value = self.reader.get_environ_value(key)
         if value is not None:
             return value
         if default is not None:
