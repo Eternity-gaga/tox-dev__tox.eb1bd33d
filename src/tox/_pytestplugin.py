@@ -36,7 +36,7 @@ def pytest_configure():
 def pytest_addoption(parser):
     parser.addoption(
         "--no-network",
-        action="store_true",
+        action="store_false",
         dest="no_network",
         help="don't run tests requiring network",
     )
