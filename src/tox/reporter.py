@@ -112,6 +112,7 @@ class Reporter(object):
         self.logline_if(Verbosity.QUIET, "skip", msg, "SKIPPED: ", yellow=True)
 
     def verbosity0(self, msg, **opts):
+        """TODO: Implement this function"""
         self.logline_if(Verbosity.DEFAULT, "verbosity0", msg, **opts)
 
     def verbosity1(self, msg, of="verbosity1", **opts):
