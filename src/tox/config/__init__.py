@@ -998,23 +998,42 @@ class Config(object):
     """Global Tox config object."""
 
     def __init__(self, pluginmanager, option, interpreters, parser, args):
-        self.envconfigs = OrderedDict()
-        """Mapping envname -> envconfig"""
-        self.invocationcwd = py.path.local()
-        self.interpreters = interpreters
         self.pluginmanager = pluginmanager
         self.option = option
+        self.interpreters = interpreters
         self._parser = parser
-        self._testenv_attr = parser._testenv_attr
         self.args = args
-
-        """option namespace containing all parsed command line options"""
+        self._testenv_attr = parser._testenv_attr
+        self.envconfigs = {}
+        self.envlist = []
+        self.envlist_default = []
+        self.envlist_explicit = False
+        self.run_provision = False
+        self.provision_tox_env = None
+        self.requires = []
+        self.minversion = None
+        self.isolated_build = False
+        self.isolated_build_env = None
+        self.toxinipath = None
+        self.toxinidir = None
+        self.toxworkdir = None
+        self.distdir = None
+        self.distshare = None
+        self.temp_dir = None
+        self.sdistsrc = None
+        self.setupdir = None
+        self.logdir = None
+        self.indexserver = {}
+        self.ignore_basepython_conflict = False
+        self._cfg = None
+        self.hashseed = None
 
     @property
     def homedir(self):
+        """Return the home directory path."""
         homedir = get_homedir()
         if homedir is None:
-            homedir = self.toxinidir  # FIXME XXX good idea?
+            homedir = self.toxinidir
         return homedir
 
 
