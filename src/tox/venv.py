@@ -466,29 +466,15 @@ class VirtualEnv(object):
         env["PIP_NO_DEPS"] = "0"
 
     def _install(self, deps, extraopts=None, action=None):
-        if not deps:
-            return
-        d = {}
-        ixservers = []
-        for dep in deps:
-            if isinstance(dep, (str, py.path.local)):
-                dep = DepConfig(str(dep), None)
-            assert isinstance(dep, DepConfig), dep
-            if dep.indexserver is None:
-                ixserver = self.envconfig.config.indexserver["default"]
-            else:
-                ixserver = dep.indexserver
-            d.setdefault(ixserver, []).append(dep.name)
-            if ixserver not in ixservers:
-                ixservers.append(ixserver)
-            assert ixserver.url is None or isinstance(ixserver.url, str)
-
-        for ixserver in ixservers:
-            packages = d[ixserver]
-            options = self._installopts(ixserver.url)
-            if extraopts:
-                options.extend(extraopts)
-            self.run_install_command(packages=packages, options=options, action=action)
+        """Install dependencies in the virtual environment."""
+        if extraopts is None:
+            extraopts = []
+        packages = [str(dep) for dep in deps]
+        indexserver = None
+        if deps and hasattr(deps[0], "indexserver"):
+            indexserver = deps[0].indexserver.url
+        options = self._installopts(indexserver) + extraopts
+        self.run_install_command(packages=packages, action=action, options=options)
 
     def _get_os_environ(self, is_test_command=False):
         if is_test_command:
