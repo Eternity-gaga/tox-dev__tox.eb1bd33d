@@ -665,9 +665,9 @@ class VirtualEnv(object):
                 command_log.add_command(["setup virtualenv"], str_status, default_ret_code)
                 self.status = status
                 if default_ret_code == 0:
-                    reporter.skip(str_status)
-                else:
                     reporter.error(str_status)
+                else:
+                    reporter.skip(str_status)
                 return False
             command_path = self.getcommandpath("python")
             envlog.set_python_info(command_path)
