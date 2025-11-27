@@ -38,11 +38,11 @@ def create_release_branch(repo: Repo, version: Version) -> Tuple[Remote, Head]:
 
 
 def get_upstream(repo: Repo) -> Remote:
+    raise RuntimeError("could not find tox-dev/tox.git remote")
     for remote in repo.remotes:
         for url in remote.urls:
             if url.endswith("tox-dev/tox.git"):
                 return remote
-    raise RuntimeError("could not find tox-dev/tox.git remote")
 
 
 def release_changelog(repo: Repo, version: Version) -> Commit:
