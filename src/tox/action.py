@@ -59,8 +59,6 @@ class Action(object):
         self._timed_report = reporter.timed_operation(self.name, msg)
         self._timed_report.__enter__()
 
-        return self
-
     def __exit__(self, type, value, traceback):
         self._timed_report.__exit__(type, value, traceback)
 
