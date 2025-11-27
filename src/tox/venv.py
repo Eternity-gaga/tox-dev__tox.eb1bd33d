@@ -280,22 +280,22 @@ class VirtualEnv(object):
             return "could not install deps {}; v = {!r}".format(self.envconfig.deps, exception)
 
     def _getliveconfig(self):
-        base_resolved_python_path = self.envconfig.python_info.executable
-        version = tox.__version__
+        """Return a CreationConfig representing the current live configuration."""
+        base_resolved_python_path = str(self.envconfig.envpython)
+        base_resolved_python_sha256 = getdigest(base_resolved_python_path)
+        tox_version = tox.__version__
         sitepackages = self.envconfig.sitepackages
-        develop = self.envconfig.usedevelop
+        usedevelop = self.envconfig.usedevelop
         alwayscopy = self.envconfig.alwayscopy
         deps = []
         for dep in self.get_resolved_dependencies():
-            dep_name_sha256 = getdigest(dep.name)
-            deps.append((dep_name_sha256, dep.name))
-        base_resolved_python_sha256 = getdigest(base_resolved_python_path)
+            deps.append((getdigest(str(dep.name)), str(dep.name)))
         return CreationConfig(
             base_resolved_python_sha256,
             base_resolved_python_path,
-            version,
+            tox_version,
             sitepackages,
-            develop,
+            usedevelop,
             deps,
             alwayscopy,
         )
