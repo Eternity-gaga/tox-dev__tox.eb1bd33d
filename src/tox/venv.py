@@ -158,7 +158,7 @@ class VirtualEnv(object):
     @property
     def path(self):
         """Path to environment base dir."""
-        return self.envconfig.envdir
+        return self.envconfig.envdir.parent
 
     @property
     def path_config(self):
