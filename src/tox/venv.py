@@ -114,7 +114,7 @@ class CreationConfig:
         return outcome
 
 
-class VirtualEnv(object):
+class VirtualEnv():
     def __init__(self, envconfig=None, popen=None, env_log=None):
         self.envconfig = envconfig
         self.popen = popen
