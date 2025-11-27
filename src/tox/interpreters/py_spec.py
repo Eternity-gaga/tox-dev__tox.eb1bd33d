@@ -11,6 +11,7 @@ import tox
 
 class PythonSpec(object):
     def __init__(self, name, major, minor, architecture, path, args=None):
+        """TODO: Implement this function"""
         self.name = name
         self.major = major
         self.minor = minor
