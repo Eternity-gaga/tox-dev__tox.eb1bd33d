@@ -34,12 +34,6 @@ def get_latest_version_of_package(package_spec):
         raise MissingDependency(package_spec)
     if len(candidates) > 1:
         version_package = []
-        for filename in candidates:
-            version = get_version_from_filename(filename.basename)
-            if version is not None:
-                version_package.append((version, filename))
-            else:
-                reporter.warning("could not determine version of: {}".format(str(filename)))
         if not version_package:
             raise tox.exception.MissingDependency(package_spec)
         version_package.sort()
