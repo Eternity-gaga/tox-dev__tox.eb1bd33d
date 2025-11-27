@@ -91,7 +91,7 @@ class Reporter(object):
         self.tw.line()
 
     def line(self, msg, **opts):
-        self.logline("line", msg, **opts)
+        self.logline(msg, "line", **opts)
 
     def info(self, msg):
         self.logline_if(Verbosity.DEBUG, "info", msg)
