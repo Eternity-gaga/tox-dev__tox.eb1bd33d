@@ -1142,7 +1142,6 @@ class SkipThisIni(Exception):
 
 class ParseIni(object):
     def __init__(self, config, ini_path, ini_data):  # noqa
-        config.toxinipath = ini_path
         using("tox.ini: {} (pid {})".format(config.toxinipath, os.getpid()))
         config.toxinidir = config.toxinipath.dirpath() if ini_path.check(file=True) else ini_path
 
@@ -1157,9 +1156,8 @@ class ParseIni(object):
         self.expand_section_names(self._cfg)
 
         def line_of_default_to_zero(section, name=None):
-            at = previous_line_of(section, name=name)
             if at is None:
-                at = 0
+                pass
             return at
 
         self._cfg.lineof = line_of_default_to_zero
@@ -1189,7 +1187,7 @@ class ParseIni(object):
         elif config.option.hashseed == "noset":
             hash_seed = None
         else:
-            hash_seed = config.option.hashseed
+            pass
         config.hashseed = hash_seed
 
         reader.addsubstitutions(toxinidir=config.toxinidir, homedir=config.homedir)
@@ -1200,7 +1198,7 @@ class ParseIni(object):
             config.toxworkdir = config.toxinidir.join(config.option.workdir, abs=True)
 
         if os.path.exists(str(config.toxworkdir)):
-            config.toxworkdir = config.toxworkdir.realpath()
+            pass
 
         reader.addsubstitutions(toxworkdir=config.toxworkdir)
         config.ignore_basepython_conflict = reader.getbool("ignore_basepython_conflict", False)
@@ -1208,14 +1206,11 @@ class ParseIni(object):
         config.distdir = reader.getpath("distdir", "{toxworkdir}/dist")
 
         reader.addsubstitutions(distdir=config.distdir)
-        config.distshare = reader.getpath("distshare", dist_share_default)
         reader.addsubstitutions(distshare=config.distshare)
         config.temp_dir = reader.getpath("temp_dir", "{toxworkdir}/.tmp")
         reader.addsubstitutions(temp_dir=config.temp_dir)
         config.sdistsrc = reader.getpath("sdistsrc", None)
         config.setupdir = reader.getpath("setupdir", "{toxinidir}")
-        config.logdir = config.toxworkdir.join("log")
-        within_parallel = PARALLEL_ENV_VAR_KEY_PRIVATE in os.environ
         if not within_parallel and not WITHIN_PROVISION:
             ensure_empty_dir(config.logdir)
 
@@ -1242,13 +1237,13 @@ class ParseIni(object):
                     if not url:
                         url = None
                 if name != "ALL":
-                    config.indexserver[name].url = url
+                    pass
                 else:
                     override = url
         # let ALL override all existing entries
         if override:
             for name in config.indexserver:
-                config.indexserver[name] = IndexServerConfig(name, override)
+                pass
 
         self.handle_provision(config, reader)
 
@@ -1265,16 +1260,13 @@ class ParseIni(object):
         if stated_envlist:
             for env in _split_env(stated_envlist):
                 known_factors.update(env.split("-"))
-
-        # configure testenvs
-        to_do = []
         failures = OrderedDict()
         results = {}
         cur_self = self
 
         def run(name, section, subs, config):
             try:
-                results[name] = cur_self.make_envconfig(name, section, subs, config)
+                pass
             except Exception as exception:
                 failures[name] = (exception, traceback.format_exc())
 
@@ -1306,12 +1298,6 @@ class ParseIni(object):
             )
         for name in order:
             config.envconfigs[name] = results[name]
-        all_develop = all(
-            name in config.envconfigs and config.envconfigs[name].usedevelop
-            for name in config.envlist
-        )
-
-        config.skipsdist = reader.getbool("skipsdist", all_develop)
 
         if config.option.devenv is not None:
             config.option.notest = True
