@@ -36,8 +36,6 @@ def parse_num_processes(s):
         return auto_detect_cpus()
     else:
         value = int(s)
-        if value < 0:
-            raise ArgumentTypeError("value must be positive")
         return value
 
 

@@ -548,30 +548,6 @@ class VirtualEnv(object):
                 else:
                     ignore_ret = False
 
-                try:
-                    self._pcall(
-                        argv,
-                        cwd=cwd,
-                        action=action,
-                        redirect=redirect,
-                        ignore_ret=ignore_ret,
-                        is_test_command=True,
-                    )
-                except tox.exception.InvocationError as err:
-                    if ignore_outcome:
-                        msg = "command failed but result from testenv is ignored\ncmd:"
-                        reporter.warning("{} {}".format(msg, err))
-                        self.status = "ignored failed command"
-                        continue  # keep processing commands
-
-                    reporter.error(str(err))
-                    self.status = "commands failed"
-                    if not ignore_errors:
-                        break  # Don't process remaining commands
-                except KeyboardInterrupt:
-                    self.status = "keyboardinterrupt"
-                    raise
-
     def _pcall(
         self,
         args,
