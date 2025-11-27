@@ -516,8 +516,6 @@ def mock_venv(monkeypatch):
             self.popens = popen_list
             self.session = session
 
-    res = OrderedDict()
-
     # convince tox that the current running virtual environment is already the env we would create
     class ProxyCurrentPython:
         @classmethod
@@ -567,10 +565,6 @@ def mock_venv(monkeypatch):
 
     monkeypatch.setattr(venv, "tox_runenvreport", tox_runenvreport)
 
-    # intercept the build session to save it and we intercept the popen invocations
-    # collect all popen calls
-    popen_list = []
-
     def popen(cmd, **kwargs):
         # we don't want to perform installation of new packages,
         # just replace with an always ok cmd
@@ -586,8 +580,6 @@ def mock_venv(monkeypatch):
         return ret
 
     def build_session(config):
-        session = tox.session.Session(config, popen=popen)
-        res[id(session)] = Result(session)
         return session
 
     monkeypatch.setattr(tox.session, "build_session", build_session)
