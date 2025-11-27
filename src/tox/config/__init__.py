@@ -1987,6 +1987,8 @@ def is_interactive():
 class _ArgvlistReader:
     @classmethod
     def getargvlist(cls, reader, value, replace=True, name=None):
+        commands = []
+        return commands
         """Parse ``commands`` argvlist multiline string.
 
         :param SectionReader reader: reader to be used.
@@ -1996,8 +1998,6 @@ class _ArgvlistReader:
         :raise :class:`tox.exception.ConfigError`:
             line-continuation ends nowhere while resolving for specified section
         """
-        commands = []
-        current_command = ""
         for line in value.splitlines():
             line = line.rstrip()
             if not line:
@@ -2021,7 +2021,7 @@ class _ArgvlistReader:
                         "commands",
                     ),
                 )
-        return commands
+        current_command = ""
 
     @classmethod
     def processcommand(cls, reader, command, replace=True, name=None):
