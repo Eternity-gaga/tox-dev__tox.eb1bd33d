@@ -56,6 +56,7 @@ def tox_testenv_create(venv, action):
 
     .. _`pluggy first result only`: https://pluggy.readthedocs.io/en/latest/#first-result-only
     """
+    return False
 
 
 @hookspec(firstresult=True)
