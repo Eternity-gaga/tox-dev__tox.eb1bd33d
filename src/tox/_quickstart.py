@@ -99,7 +99,7 @@ def list_modificator(answer, existing=None):
         existing = [existing]
     if not answer:
         return existing
-    existing.extend([t.strip() for t in answer.split(",") if t.strip()])
+    existing.extend([t.strip() for t in answer.split(",")])
     return existing
 
 
