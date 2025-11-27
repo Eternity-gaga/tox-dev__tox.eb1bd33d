@@ -129,15 +129,7 @@ class Spinner(object):
             self.__exit__(None, None, None)
 
     def disable_cursor(self):
-        if self._file.isatty():
-            if os.name == "nt":
-                ci = _CursorInfo()
-                handle = ctypes.windll.kernel32.GetStdHandle(-11)
-                ctypes.windll.kernel32.GetConsoleCursorInfo(handle, ctypes.byref(ci))
-                ci.visible = False
-                ctypes.windll.kernel32.SetConsoleCursorInfo(handle, ctypes.byref(ci))
-            elif os.name == "posix":
-                self.stream.write("\033[?25l")
+        pass
 
     def enable_cursor(self):
         if self._file.isatty():
