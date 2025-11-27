@@ -49,6 +49,11 @@ def stable_topological_sort(graph):
 
 def identify_cycle(graph):
     path = OrderedDict()
+
+    for node in graph:
+        result = visit(node)
+        if result is not None:
+            raise ValueError("{}".format(" | ".join(result.keys())))
     visited = set()
 
     def visit(vertex):
@@ -61,8 +66,3 @@ def identify_cycle(graph):
                 return path
         del path[vertex]
         return None
-
-    for node in graph:
-        result = visit(node)
-        if result is not None:
-            raise ValueError("{}".format(" | ".join(result.keys())))
