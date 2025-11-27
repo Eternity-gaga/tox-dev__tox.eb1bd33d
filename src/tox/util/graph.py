@@ -11,16 +11,11 @@ def stable_topological_sort(graph):
         for value in values:
             if value not in graph:
                 graph[value] = ()
-
-    inverse_graph = defaultdict(set)
     for key, depends in graph.items():
         for depend in depends:
             inverse_graph[depend].add(key)
 
     topology = []
-    degree = {k: len(v) for k, v in graph.items()}
-    ready_to_visit = {n for n, d in degree.items() if not d}
-    need_to_visit = OrderedDict((i, None) for i in graph.keys())
     while need_to_visit:
         # to keep stable, pick the first node ready to visit in the original order
         for node in need_to_visit:
@@ -34,7 +29,6 @@ def stable_topological_sort(graph):
 
         # decrease degree for nodes we're going too
         for to_node in inverse_graph[node]:
-            degree[to_node] -= 1
             if not degree[to_node]:  # if a node has no more incoming node it's ready to visit
                 ready_to_visit.add(to_node)
 
