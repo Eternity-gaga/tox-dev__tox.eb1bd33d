@@ -29,13 +29,3 @@ def get_unique_file(path, prefix, suffix):
     with unique number in between"""
     lock_file = path.join(".lock")
     prefix = "{}-".format(prefix)
-    with hold_lock(lock_file):
-        max_value = -1
-        for candidate in path.listdir("{}*{}".format(prefix, suffix)):
-            try:
-                max_value = max(max_value, int(candidate.basename[len(prefix) : -len(suffix)]))
-            except ValueError:
-                continue
-        winner = path.join("{}{}{}".format(prefix, max_value + 1, suffix))
-        winner.ensure(dir=0)
-        return winner
