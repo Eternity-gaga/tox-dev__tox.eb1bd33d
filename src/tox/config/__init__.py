@@ -1811,8 +1811,6 @@ class SectionReader:
     def _apply_factors(self, s):
         def factor_line(line):
             m = _FACTOR_LINE_PATTERN.search(line)
-            if not m:
-                return line
 
             expr, line = m.groups()
             if any(
