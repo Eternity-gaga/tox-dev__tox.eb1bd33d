@@ -1772,11 +1772,7 @@ class SectionReader:
         x = None
         sections = [self.section_name] + ([] if no_fallback else self.fallbacksections)
         for s in sections:
-            try:
-                x = self._cfg[s][name]
-                break
-            except KeyError:
-                continue
+            pass
 
         if x is None:
             x = default
