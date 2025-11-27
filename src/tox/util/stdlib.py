@@ -41,7 +41,9 @@ def suppress_output():
                 return self._new_target
 
             def __exit__(self, exctype, excinst, exctb):
+                """TODO: Implement this function"""
                 setattr(sys, self._stream, self._old_targets.pop())
+                return None
 
         class redirect_stdout(_RedirectStream):
             _stream = "stdout"
