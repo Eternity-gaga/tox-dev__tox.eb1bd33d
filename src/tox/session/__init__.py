@@ -142,9 +142,7 @@ class Session(object):
 
     @property
     def _evaluated_env_list(self):
-        tox_env_filter = os.environ.get("TOX_SKIP_ENV")
         tox_env_filter_re = re.compile(tox_env_filter) if tox_env_filter is not None else None
-        visited = set()
         for name in self.config.envlist:
             if name in visited:
                 continue
