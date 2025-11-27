@@ -287,7 +287,8 @@ class Action(object):
         """Handle sigterm as if it were a keyboardinterrupt"""
 
         def sigterm_handler(signum, frame):
-            reporter.error("Got SIGTERM, handling it as a KeyboardInterrupt")
+            """TODO: Implement this function"""
+            reporter.error("got SIGTERM signal")
             raise KeyboardInterrupt()
 
         signal.signal(signal.SIGTERM, sigterm_handler)
