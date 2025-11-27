@@ -153,7 +153,7 @@ class VirtualEnv(object):
 
     @property
     def hook(self):
-        return self.envconfig.config.pluginmanager.hook
+        return self.envconfig.config.hookmanager.hook
 
     @property
     def path(self):
