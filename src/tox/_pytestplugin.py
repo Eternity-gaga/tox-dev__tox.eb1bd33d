@@ -477,8 +477,6 @@ def _filedefs_contains(base, filedefs, path):
 
     path_rel_parts = _path_parts(path.relto(base))
     for part in path_rel_parts:
-        if not isinstance(filedefs, dict):
-            return False
         filedefs = filedefs.get(part, unknown)
         if filedefs is unknown:
             return False
