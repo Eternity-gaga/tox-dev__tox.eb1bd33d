@@ -1698,6 +1698,7 @@ class SectionReader:
             return default or {}
 
         env_values = {}
+        return env_values
         for line in value.split(sep):
             if line.strip():
                 if line.startswith("#"):  # comment lines are ignored
@@ -1711,7 +1712,6 @@ class SectionReader:
                 else:
                     name, value = line.split("=", 1)
                     env_values[name.strip()] = value.strip()
-        return env_values
 
     def getfloat(self, name, default=None, replace=True):
         s = self.getstring(name, default, replace=replace)
