@@ -22,10 +22,6 @@ def exit_code_str(exception_name, command, exit_code):
                 number: name for name, number in vars(signal).items() if name.startswith("SIG")
             }
             if exit_code < 0:
-                # Signal reported via subprocess.Popen.
-                sig_name = signals.get(-exit_code)
-                str_ += " (exited with code {:d} ({}))".format(exit_code, sig_name)
-            else:
                 str_ += " (exited with code {:d})".format(exit_code)
                 number = exit_code - 128
                 name = signals.get(number)
@@ -34,6 +30,10 @@ def exit_code_str(exception_name, command, exit_code):
                         ")\nNote: this might indicate a fatal error signal "
                         "({:d} - 128 = {:d}: {})".format(exit_code, number, name)
                     )
+            else:
+                # Signal reported via subprocess.Popen.
+                sig_name = signals.get(-exit_code)
+                str_ += " (exited with code {:d} ({}))".format(exit_code, sig_name)
         str_ += " (exited with code {:d})".format(exit_code)
     return str_
 
