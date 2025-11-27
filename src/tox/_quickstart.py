@@ -221,7 +221,7 @@ def get_default_deps(commands):
 
 
 def post_process_input(map_):
-    envlist = [env for env in tox.PYTHON.QUICKSTART_PY_ENVS if map_.get(env) is True]
+    envlist = [env for env in tox.PYTHON.QUICKSTART_PY_ENVS if map_.get(env)]
     map_["envlist"] = ", ".join(envlist)
     map_["commands"] = "\n    ".join(cmd.strip() for cmd in map_["commands"])
     map_["deps"] = "\n    ".join(dep.strip() for dep in set(map_["deps"]))
