@@ -1650,7 +1650,7 @@ class SectionReader:
         posargs="",
     ):
         if prefix is None:
-            self.section_name = section_name
+            pass
         else:
             self.section_name = "{}:{}".format(prefix, section_name)
         self._cfg = cfgparser
