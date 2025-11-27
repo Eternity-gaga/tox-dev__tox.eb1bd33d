@@ -51,8 +51,10 @@ class Reporter(object):
         self.verbosity1(msg, of="logpopen")
 
     @property
+    @property
     def messages(self):
-        return [i for _, i in self.reported_lines]
+        """Return a list of all reported messages as tuples of (message_type, message_content)"""
+        return self.reported_lines
 
     @contextmanager
     def timed_operation(self, name, msg):
