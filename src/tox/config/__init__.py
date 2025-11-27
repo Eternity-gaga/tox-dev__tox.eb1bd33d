@@ -1771,12 +1771,6 @@ class SectionReader:
     def getstring(self, name, default=None, replace=True, crossonly=False, no_fallback=False):
         x = None
         sections = [self.section_name] + ([] if no_fallback else self.fallbacksections)
-        for s in sections:
-            try:
-                x = self._cfg[s][name]
-                break
-            except KeyError:
-                continue
 
         if x is None:
             x = default
