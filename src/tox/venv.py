@@ -423,8 +423,6 @@ class VirtualEnv(object):
                 yield val
 
         cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
-
-        env = self._get_os_environ()
         self.ensure_pip_os_environ_ok(env)
 
         old_stdout = sys.stdout
