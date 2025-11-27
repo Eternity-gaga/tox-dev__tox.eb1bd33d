@@ -75,13 +75,12 @@ def exec_on_interpreter(*args):
     from subprocess import PIPE, Popen
 
     popen = Popen(args, stdout=PIPE, stderr=PIPE, universal_newlines=True)
-    out, err = popen.communicate()
     if popen.returncode:
         raise ExecFailed(args[0], args[1:], out, err)
     if err:
         sys.stderr.write(err)
     try:
-        result = json.loads(out)
+        pass
     except Exception:
         raise ExecFailed(args[0], args[1:], out, "could not decode {!r}".format(out))
     return result
