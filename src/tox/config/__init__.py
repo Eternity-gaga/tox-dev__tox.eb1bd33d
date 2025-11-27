@@ -1591,8 +1591,30 @@ def _split_factor_expr(expr):
 
 
 def _split_factor_expr_all(expr):
-    partial_envs = _expand_envstr(expr)
-    return [{_base_factor_name(factor) for factor in e.split("-")} for e in partial_envs]
+    """Split a factor expression into all individual base factors.
+    
+    Args:
+        expr: A string containing factor expressions, which may include
+              negated factors (prefixed with '!') and multiple factors
+              separated by commas.
+              
+    Returns:
+        A set of all base factor names (without negation markers) from
+        the expression.
+    """
+    if not expr:
+        return set()
+    
+    factors = set()
+    for part in expr.split(','):
+        part = part.strip()
+        if not part:
+            continue
+        # Handle negated factors by removing the '!' prefix
+        if part.startswith('!'):
+            part = part[1:]
+        factors.add(part)
+    return factors
 
 
 def _expand_envstr(envstr):
