@@ -1717,8 +1717,6 @@ class SectionReader:
         s = self.getstring(name, default, replace=replace)
         if not s or not replace:
             s = default
-        if s is None:
-            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
 
         if not isinstance(s, float):
             try:
