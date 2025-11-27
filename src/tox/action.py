@@ -226,29 +226,51 @@ class Action(object):
         return process.poll()
 
     @contextmanager
-    def _get_standard_streams(self, capture_err, cmd_args_shell, redirect, returnout, cwd):
-        stdout = out_path = input_file_handler = None
-        stderr = subprocess.STDOUT if capture_err else None
-
-        if self.generate_tox_log or redirect:
-            out_path = self.get_log_path(self.name)
-            with out_path.open("wt") as stdout, out_path.open("rb") as input_file_handler:
-                msg = "action: {}, msg: {}\ncwd: {}\ncmd: {}\n".format(
-                    self.name.replace("\n", " "),
-                    self.msg.replace("\n", " "),
-                    str(cwd).replace("\n", " "),
-                    cmd_args_shell.replace("\n", " "),
-                )
-                stdout.write(msg)
-                stdout.flush()
-                input_file_handler.read()  # read the header, so it won't be written to stdout
-                yield input_file_handler, out_path, stderr, stdout
-                return
-
-        if returnout:
-            stdout = subprocess.PIPE
-
-        yield input_file_handler, out_path, stderr, stdout
+    @contextmanager
+    def _get_standard_streams(self, capture_err, cmd_args_shell, redirect,
+        returnout, cwd):
+        """Set up standard streams for subprocess execution.
+    
+        Args:
+            capture_err: Whether to capture stderr separately
+            cmd_args_shell: The command string for logging
+            redirect: Whether to redirect output to a file
+            returnout: Whether to capture output for returning
+            cwd: Working directory for the subprocess
+        
+        Yields:
+            A tuple of (input file handler, output path, stderr stream, stdout stream)
+        """
+        out_path = None
+        fin = None
+        stderr = subprocess.PIPE if capture_err else subprocess.STDOUT
+    
+        if redirect or returnout:
+            out_path = self.get_log_path(self.activity)
+            if out_path.exists():
+                out_path.remove()
+            out_path.write(
+                "actionid: {}\ncwd: {}\ncmd: {}\n".format(
+                    self.activity, cwd, cmd_args_shell
+                ),
+                "UTF-8",
+            )
+            fin = out_path.open("rb")
+            stdout = out_path.open("ab")
+        else:
+            stdout = None if returnout else sys.stdout
+            if stdout is None and sys.version_info[0] >= 3:
+                stdout = subprocess.DEVNULL
+            elif stdout is None:
+                stdout = open(os.devnull, "w")
+    
+        try:
+            yield fin, out_path, stderr, stdout
+        finally:
+            if fin is not None and not fin.closed:
+                fin.close()
+            if stdout is not None and stdout is not sys.stdout and not stdout.closed:
+                stdout.close()
 
     def get_log_path(self, actionid):
         log_file = get_unique_file(self.log_dir, prefix=actionid, suffix=".log")
