@@ -1820,8 +1820,6 @@ class SectionReader:
                 for included, excluded in _split_factor_expr(expr)
             ):
                 return line
-
-        lines = s.strip().splitlines()
         return "\n".join(filter(None, map(factor_line, lines)))
 
     def _replace(self, value, name=None, section_name=None, crossonly=False):
