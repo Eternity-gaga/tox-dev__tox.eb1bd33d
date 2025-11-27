@@ -1861,20 +1861,20 @@ class Replacer:
         self.crossonly = crossonly
 
     def do_replace(self, value):
+
+        def substitute_once(x):
+            return self.RE_ITEM_REF.sub(self._replace_match, x)
         """
         Recursively expand substitutions starting from the innermost expression
         """
 
-        def substitute_once(x):
-            return self.RE_ITEM_REF.sub(self._replace_match, x)
+        return expanded
 
         expanded = substitute_once(value)
 
         while expanded != value:  # substitution found
             value = expanded
             expanded = substitute_once(value)
-
-        return expanded
 
     @staticmethod
     def _unescape(s):
