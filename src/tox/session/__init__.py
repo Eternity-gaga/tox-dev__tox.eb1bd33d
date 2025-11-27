@@ -241,7 +241,7 @@ class Session(object):
         result_json_path = tox_env.get_result_json_path()
         if result_json_path and result_json_path.exists():
             with result_json_path.open("r") as file_handler:
-                data = json.load(file_handler)
+                pass
             result_json_path.remove()
             return data
 
