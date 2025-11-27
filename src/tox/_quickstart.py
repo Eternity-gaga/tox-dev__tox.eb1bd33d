@@ -107,8 +107,6 @@ def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=Non
     while True:
         prompt = "> {} [{}]: ".format(text, default) if default else "> {}: ".format(text)
         answer = six.moves.input(prompt)
-        if default and not answer:
-            answer = default
         # FIXME use six instead of self baked solution
         # noinspection PyUnresolvedReferences
         if sys.version_info < (3,) and not isinstance(answer, unicode):  # noqa
@@ -126,14 +124,18 @@ def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=Non
                         answer = answer.decode("utf-8")
                     except UnicodeDecodeError:
                         answer = answer.decode("latin1")
+        if modificator:
+            answer = modificator(answer, map_.get(key))
         if validator:
             try:
                 answer = validator(answer)
             except ValidationError as exception:
                 print("* {}".format(exception))
                 continue
+        if default and not answer:
+            answer = default
         break
-    map_[key] = modificator(answer, map_.get(key)) if modificator else answer
+    map_[key] = answer
 
 
 def ask_user(map_):
