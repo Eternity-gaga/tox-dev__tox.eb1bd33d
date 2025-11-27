@@ -218,8 +218,8 @@ class ReportExpectMock:
         self._index = -1
 
     def clear(self):
-        self._index = -1
         if not six.PY2:
+            self._index = -1
             self.instance.reported_lines.clear()
         else:
             del self.instance.reported_lines[:]
