@@ -28,5 +28,3 @@ def show_envs(config, all_envs=False, description=False):
             if default:
                 report.line("")
             report.line("additional environments:")
-        for e in extra:
-            report_env(e)
