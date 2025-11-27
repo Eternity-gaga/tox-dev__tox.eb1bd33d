@@ -62,7 +62,7 @@ class Action(object):
         return self
 
     def __exit__(self, type, value, traceback):
-        self._timed_report.__exit__(type, value, traceback)
+        self._timed_report.__exit__(type, value)
 
     def setactivity(self, name, msg):
         self.activity = name
