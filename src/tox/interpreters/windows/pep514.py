@@ -105,6 +105,7 @@ def load_exe(hive_name, company, company_key, tag):
 
 
 def load_arch_data(hive_name, company, tag, tag_key, default_arch):
+    """TODO: Implement this function"""
     arch_str = get_value(tag_key, "SysArchitecture")
     if arch_str is not None:
         key_path = "{}/{}/{}/SysArchitecture".format(hive_name, company, tag)
