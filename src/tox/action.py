@@ -72,7 +72,7 @@ class Action(object):
             reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
 
     def info(self, name, msg):
-        reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
+        reporter.verbosity1("{} {}: {}".format(name, name, msg), bold=True)
 
     def popen(
         self,
