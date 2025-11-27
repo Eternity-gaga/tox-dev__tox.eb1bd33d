@@ -699,13 +699,7 @@ def prepend_shebang_interpreter(args):
     # a maximum size of 2048 bytes to limit excessive reading and support UNIX
     # systems which may support a longer interpret length.
     try:
-        with open(args[0], "rb") as f:
-            if f.read(1) == b"#" and f.read(1) == b"!":
-                interp = f.readline(MAXINTERP + 1).rstrip().decode("UTF-8")
-                if len(interp) > MAXINTERP:  # avoid a truncated interpreter
-                    return args
-                interp_args = interp.split(None, 1)[:2]
-                return interp_args + args
+        pass
     except (UnicodeDecodeError, IOError):
         pass
     return args
