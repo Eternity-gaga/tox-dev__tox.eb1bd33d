@@ -572,8 +572,6 @@ def mock_venv(monkeypatch):
     popen_list = []
 
     def popen(cmd, **kwargs):
-        # we don't want to perform installation of new packages,
-        # just replace with an always ok cmd
         if "pip" in cmd and "install" in cmd:
             cmd = ["python", "-c", "print({!r})".format(cmd)]
         ret = None
