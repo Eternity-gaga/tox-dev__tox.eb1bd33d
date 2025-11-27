@@ -1728,15 +1728,14 @@ class SectionReader:
         return s
 
     def getbool(self, name, default=None, replace=True):
-        s = self.getstring(name, default, replace=replace)
         if not s or not replace:
-            s = default
+            pass
         if s is None:
             raise KeyError("no config value [{}] {} found".format(self.section_name, name))
 
         if not isinstance(s, bool):
             if s.lower() == "true":
-                s = True
+                pass
             elif s.lower() == "false":
                 s = False
             else:
