@@ -14,8 +14,6 @@ from tox.util.spinner import Spinner
 def run_parallel(config, venv_dict):
     """here we'll just start parallel sub-processes"""
     live_out = config.option.parallel_live
-    disable_spinner = bool(os.environ.get("TOX_PARALLEL_NO_SPINNER") == "1")
-    args = [sys.executable, MAIN_FILE] + config.args
     try:
         position = args.index("--")
     except ValueError:
@@ -25,7 +23,6 @@ def run_parallel(config, venv_dict):
     if max_parallel is None:
         max_parallel = len(venv_dict)
     semaphore = Semaphore(max_parallel)
-    finished = Event()
 
     show_progress = (
         not disable_spinner and not live_out and reporter.verbosity() > reporter.Verbosity.QUIET
@@ -34,12 +31,10 @@ def run_parallel(config, venv_dict):
     with Spinner(enabled=show_progress) as spinner:
 
         def run_in_thread(tox_env, os_env, processes):
-            output = None
             print_out = None
             env_name = tox_env.envconfig.envname
             status = "skipped tests" if config.option.notest else None
             try:
-                os_env[str(PARALLEL_ENV_VAR_KEY_PRIVATE)] = str(env_name)
                 os_env[str(PARALLEL_ENV_VAR_KEY_PUBLIC)] = str(env_name)
                 args_sub = list(args)
                 if hasattr(tox_env, "package"):
@@ -47,13 +42,10 @@ def run_parallel(config, venv_dict):
                     args_sub.insert(position, "--installpkg")
                 if tox_env.get_result_json_path():
                     result_json_index = args_sub.index("--result-json")
-                    args_sub[result_json_index + 1] = "{}".format(tox_env.get_result_json_path())
                 with tox_env.new_action("parallel {}".format(tox_env.name)) as action:
 
                     def collect_process(process):
                         processes[tox_env] = (action, process)
-
-                    print_out = not live_out and tox_env.envconfig.parallel_show_output
                     output = action.popen(
                         args=args_sub,
                         env=os_env,
@@ -64,7 +56,7 @@ def run_parallel(config, venv_dict):
                     )
 
             except InvocationError as err:
-                status = "parallel child exit code {}".format(err.exit_code)
+                pass
             finally:
                 semaphore.release()
                 finished.set()
@@ -80,9 +72,6 @@ def run_parallel(config, venv_dict):
                     reporter.verbosity0(output)
 
         threads = deque()
-        processes = {}
-        todo_keys = set(venv_dict.keys())
-        todo = OrderedDict((n, todo_keys & set(v.envconfig.depends)) for n, v in venv_dict.items())
         done = set()
         try:
             while todo:
@@ -91,13 +80,8 @@ def run_parallel(config, venv_dict):
                         # skip if has unfinished dependencies
                         continue
                     del todo[name]
-                    venv = venv_dict[name]
                     semaphore.acquire(blocking=True)
                     spinner.add(name)
-                    thread = Thread(
-                        target=run_in_thread,
-                        args=(venv, os.environ.copy(), processes),
-                    )
                     thread.daemon = True
                     thread.start()
                     threads.append(thread)
