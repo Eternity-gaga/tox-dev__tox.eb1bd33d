@@ -48,8 +48,13 @@ def pytest_report_header():
 
 @pytest.fixture
 def work_in_clean_dir(tmpdir):
-    with tmpdir.as_cwd():
+    """Change to given temporary directory for the duration of the test."""
+    old_dir = os.getcwd()
+    tmpdir.chdir()
+    try:
         yield
+    finally:
+        os.chdir(old_dir)
 
 
 @pytest.fixture(autouse=True)
