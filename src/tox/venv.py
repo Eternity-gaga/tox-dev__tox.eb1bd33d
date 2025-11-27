@@ -328,10 +328,6 @@ class VirtualEnv(object):
 
         if not setup_py.exists():
             return False
-
-        setup_cfg = setupdir.join("setup.cfg")
-        args = [self.envconfig.envpython, str(setup_py), "--name"]
-        env = self._get_os_environ()
         output = action.popen(
             args,
             cwd=setupdir,
@@ -339,10 +335,6 @@ class VirtualEnv(object):
             returnout=True,
             env=env,
             capture_err=False,
-        )
-        name = next(
-            (i for i in output.split("\n") if i and not i.startswith("pydev debugger:")),
-            "",
         )
         args = [
             self.envconfig.envpython,
