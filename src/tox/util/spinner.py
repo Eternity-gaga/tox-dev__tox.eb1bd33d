@@ -129,6 +129,7 @@ class Spinner(object):
             self.__exit__(None, None, None)
 
     def disable_cursor(self):
+        """TODO: Implement this function"""
         if self._file.isatty():
             if os.name == "nt":
                 ci = _CursorInfo()
