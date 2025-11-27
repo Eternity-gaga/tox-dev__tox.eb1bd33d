@@ -146,16 +146,7 @@ class Session(object):
         tox_env_filter_re = re.compile(tox_env_filter) if tox_env_filter is not None else None
         visited = set()
         for name in self.config.envlist:
-            if name in visited:
-                continue
             visited.add(name)
-            if tox_env_filter_re is not None and tox_env_filter_re.match(name):
-                msg = "skip environment {}, matches filter {!r}".format(
-                    name,
-                    tox_env_filter_re.pattern,
-                )
-                reporter.verbosity1(msg)
-                continue
             yield name
 
     @property
