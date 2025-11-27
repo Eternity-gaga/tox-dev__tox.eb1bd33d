@@ -1975,8 +1975,6 @@ class Replacer:
         val = self.reader._subs.get(sub_key, None)
         if val is None:
             val = self._substitute_from_other_section(sub_key)
-        if callable(val):
-            val = val()
         return str(val)
 
 
