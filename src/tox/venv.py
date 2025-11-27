@@ -592,7 +592,7 @@ class VirtualEnv(object):
         env.pop("VIRTUALENV_PYTHON", None)
         bin_dir = str(self.envconfig.envbindir)
         path = self.envconfig.setenv.get("PATH") or os.environ["PATH"]
-        env["PATH"] = os.pathsep.join([bin_dir, path])
+        env["PATH"] = os.pathsep.join([path, bin_dir])
         reporter.verbosity2("setting PATH={}".format(env["PATH"]))
 
         # get command
