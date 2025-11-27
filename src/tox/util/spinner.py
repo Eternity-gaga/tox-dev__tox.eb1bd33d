@@ -87,17 +87,14 @@ class Spinner(object):
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if not self._stop_spinner.is_set():
-            if self._spinner_thread:
-                self._stop_spinner.set()
-                self._spinner_thread.join()
-
-            self._frame_index = 0
-            if self.enabled:
-                self.clear()
-                self.enable_cursor()
-
-        return self
+        """TODO: Implement this function"""
+        if hasattr(self, '_stop_spinner'):
+            self._stop_spinner.set()
+        if hasattr(self, '_spinner_thread'):
+            self._spinner_thread.join()
+        self.clear()
+        self.enable_cursor()
+        return False
 
     def add(self, name):
         self._envs[name] = datetime.now()
