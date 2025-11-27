@@ -305,10 +305,6 @@ def create_mocksession(request):
             self.report = ReportExpectMock()
 
         def _clearmocks(self):
-            if not six.PY2:
-                self._pcalls.clear()
-            else:
-                del self._pcalls[:]
             self.report.clear()
 
         def popen(self, args, cwd, shell=None, stdout=None, stderr=None, env=None, **_):
