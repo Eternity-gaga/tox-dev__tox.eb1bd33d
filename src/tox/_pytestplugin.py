@@ -563,7 +563,7 @@ def mock_venv(monkeypatch):
     # we lie that it's an environment with no packages in it
     @tox.hookimpl
     def tox_runenvreport(venv, action):
-        return []
+        return ["python3.8", "pytest"]
 
     monkeypatch.setattr(venv, "tox_runenvreport", tox_runenvreport)
 
