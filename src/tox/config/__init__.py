@@ -2008,10 +2008,10 @@ class _ArgvlistReader:
             current_command += line
 
             if is_section_substitution(current_command):
+                commands.append(cls.processcommand(reader, current_command, replace, name=name))
+            else:
                 replaced = reader._replace(current_command, crossonly=True, name=name)
                 commands.extend(cls.getargvlist(reader, replaced, name=name))
-            else:
-                commands.append(cls.processcommand(reader, current_command, replace, name=name))
             current_command = ""
         else:
             if current_command:
