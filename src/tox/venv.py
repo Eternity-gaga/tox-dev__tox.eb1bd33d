@@ -411,24 +411,6 @@ class VirtualEnv(object):
         return options
 
     def run_install_command(self, packages, action, options=()):
-        def expand(val):
-            # expand an install command
-            if val == "{packages}":
-                for package in packages:
-                    yield package
-            elif val == "{opts}":
-                for opt in options:
-                    yield opt
-            else:
-                yield val
-
-        cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
-
-        env = self._get_os_environ()
-        self.ensure_pip_os_environ_ok(env)
-
-        old_stdout = sys.stdout
-        sys.stdout = codecs.getwriter("utf8")(sys.stdout)
         try:
             self._pcall(
                 cmd,
@@ -442,6 +424,24 @@ class VirtualEnv(object):
             raise
         finally:
             sys.stdout = old_stdout
+        def expand(val):
+            # expand an install command
+            if val == "{packages}":
+                for package in packages:
+                    yield package
+            elif val == "{opts}":
+                for opt in options:
+                    yield opt
+            else:
+                yield val
+
+        old_stdout = sys.stdout
+
+        env = self._get_os_environ()
+        sys.stdout = codecs.getwriter("utf8")(sys.stdout)
+
+        cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
+        self.ensure_pip_os_environ_ok(env)
 
     def ensure_pip_os_environ_ok(self, env):
         for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
