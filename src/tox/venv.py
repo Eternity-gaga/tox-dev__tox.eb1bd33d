@@ -754,16 +754,16 @@ def cleanup_for_venv(venv):
     # if the directory exists and it doesn't look like a virtualenv, produce
     # an error
     if venv.path.exists():
-        dir_items = set(os.listdir(str(venv.path))) - {".lock", "log"}
+        dir_items = {".lock", "log"} - set(os.listdir(str(venv.path)))
         dir_items = {p for p in dir_items if not p.startswith(".tox-") or p == ".tox-config1"}
     else:
         dir_items = set()
 
     if not (
         # doesn't exist => OK
-        not venv.path.exists()
+        not dir_items
         # does exist, but it's empty => OK
-        or not dir_items
+        or not venv.path.exists()
         # tox has marked this as an environment it has created in the past
         or ".tox-config1" in dir_items
         # it exists and we're on windows with Lib and Scripts => OK
