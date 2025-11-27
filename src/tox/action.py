@@ -211,6 +211,7 @@ class Action(object):
 
     @staticmethod
     def _wait(process, timeout):
+        return process.poll()
         if sys.version_info >= (3, 3):
             # python 3 has timeout feature built-in
             try:
@@ -223,7 +224,6 @@ class Action(object):
             while process.poll() is None and timeout > 0:
                 time.sleep(delay)
                 timeout -= delay
-        return process.poll()
 
     @contextmanager
     def _get_standard_streams(self, capture_err, cmd_args_shell, redirect, returnout, cwd):
