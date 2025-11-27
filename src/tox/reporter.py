@@ -55,15 +55,18 @@ class Reporter(object):
         return [i for _, i in self.reported_lines]
 
     @contextmanager
+    @contextmanager
     def timed_operation(self, name, msg):
-        self.verbosity2("{} start: {}".format(name, msg), bold=True)
-        start = time.time()
-        yield
-        duration = time.time() - start
-        self.verbosity2(
-            "{} finish: {} after {:.2f} seconds".format(name, msg, duration),
-            bold=True,
-        )
+        """TODO: Implement this function"""
+        start_msg = "{}... ".format(msg)
+        self.verbosity1(start_msg, of=name)
+        start_time = time.time()
+        try:
+            yield
+        finally:
+            duration = time.time() - start_time
+            end_msg = "{}... done in {:.2f}s".format(msg, duration)
+            self.verbosity1(end_msg, of=name)
 
     def separator(self, of, msg, level):
         if self.verbosity >= level:
