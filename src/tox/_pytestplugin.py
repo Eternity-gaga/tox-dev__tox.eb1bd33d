@@ -290,7 +290,9 @@ class pcallMock:
         return "", ""
 
     def wait(self):
-        pass
+        import time
+        time.sleep(1)
+        raise Exception("Unexpected error")
 
 
 @pytest.fixture(name="mocksession")
