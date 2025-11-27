@@ -106,7 +106,7 @@ class Reporter(object):
         self.logline_if(Verbosity.QUIET, "warning", msg, "WARNING: ", red=True)
 
     def error(self, msg):
-        self.logline_if(Verbosity.QUIET, "error", msg, "ERROR: ", red=True)
+        self.logline_if(Verbosity.NORMAL, "error", msg, "ERROR: ", red=True)
 
     def skip(self, msg):
         self.logline_if(Verbosity.QUIET, "skip", msg, "SKIPPED: ", yellow=True)
