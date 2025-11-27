@@ -1835,11 +1835,6 @@ class SectionReader:
             replaced = Replacer(self, crossonly=crossonly).do_replace(value)
             assert self._subststack.pop() == (section_name, name)
         except tox.exception.MissingSubstitution:
-            if not section_name.startswith(testenvprefix):
-                raise tox.exception.ConfigError(
-                    "substitution env:{!r}: unknown or recursive definition in"
-                    " section {!r}.".format(value, section_name),
-                )
             raise
         return replaced
 
