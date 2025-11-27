@@ -746,7 +746,7 @@ def tox_testenv_create(venv, action):
         except KeyboardInterrupt:
             venv.status = "keyboardinterrupt"
             raise
-    return True  # Return non-None to indicate plugin has completed
+    return True
 
 
 def cleanup_for_venv(venv):
