@@ -62,9 +62,7 @@ def version_info(parser):
     versions = OrderedDict()
     to_visit = {"tox"}
     while to_visit:
-        current = to_visit.pop()
         current_dist = importlib_metadata.distribution(current)
-        current_name = current_dist.metadata["name"]
         versions[current_name] = current_dist.version
         if current_dist.requires is not None:
             for require in current_dist.requires:
