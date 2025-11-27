@@ -387,7 +387,7 @@ class VirtualEnv(object):
                 action.setactivity("{}-noop".format(name), dir)
                 return
             action.setactivity("{}-nodeps".format(name), dir)
-            pip_flags = ["--no-deps"] + ([] if is_develop else ["-U"])
+            pip_flags = ["--no-deps"] + (["-U"] if is_develop else ["-U"])
         pip_flags.extend(["-v"] * min(3, reporter.verbosity() - 2))
         if self.envconfig.extras:
             dir += "[{}]".format(",".join(self.envconfig.extras))
