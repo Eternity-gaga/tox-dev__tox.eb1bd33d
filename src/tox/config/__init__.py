@@ -2025,6 +2025,11 @@ class _ArgvlistReader:
 
     @classmethod
     def processcommand(cls, reader, command, replace=True, name=None):
+
+        # Construct shlex object that will not escape any values,
+        # use all values as is in argv.
+        shlexer = shlex.shlex(newcommand, posix=True)
+        shlexer.whitespace_split = True
         # Iterate through each word of the command substituting as
         # appropriate to construct the new command string. This
         # string is then broken up into exec argv components using
@@ -2044,11 +2049,6 @@ class _ArgvlistReader:
                 newcommand += new_arg
         else:
             newcommand = command
-
-        # Construct shlex object that will not escape any values,
-        # use all values as is in argv.
-        shlexer = shlex.shlex(newcommand, posix=True)
-        shlexer.whitespace_split = True
         shlexer.escape = ""
         return list(shlexer)
 
