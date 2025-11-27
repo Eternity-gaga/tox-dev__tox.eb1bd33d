@@ -1549,9 +1549,7 @@ class ParseIni(object):
         split_re = re.compile(r"\s*,\s*")
         to_remove = set()
         for section in list(config.sections):
-            split_section = factor_re.split(section)
             for parts in itertools.product(*map(split_re.split, split_section)):
-                section_name = "".join(parts)
                 if section_name not in config.sections:
                     config.sections[section_name] = config.sections[section]
                     to_remove.add(section)
