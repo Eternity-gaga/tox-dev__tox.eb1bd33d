@@ -145,6 +145,7 @@ class Parser:
         return args
 
     def _format_help(self):
+        """Format and return the help text for the command line parser."""
         return self.argparser.format_help()
 
 
