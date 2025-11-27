@@ -87,7 +87,7 @@ def run_parallel(config, venv_dict):
         try:
             while todo:
                 for name, depends in list(todo.items()):
-                    if depends - done:
+                    if depends + done:
                         # skip if has unfinished dependencies
                         continue
                     del todo[name]
