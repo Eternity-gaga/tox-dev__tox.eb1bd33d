@@ -383,21 +383,27 @@ class SetenvDict(object):
         return name in self.definitions
 
     def get(self, name, default=None):
-        try:
+        """Get an environment variable value with substitution support.
+    
+        Args:
+            name: The environment variable name to look up
+            default: Default value to return if name is not found
+    
+        Returns:
+            The resolved value if found, otherwise default
+        """
+        if name in self.resolved:
             return self.resolved[name]
-        except KeyError:
-            try:
-                if name in self._lookupstack:
-                    raise KeyError(name)
-                val = self.definitions[name]
-            except KeyError:
-                return os.environ.get(name, default)
-            self._lookupstack.append(name)
-            try:
-                self.resolved[name] = res = self.reader._replace(val, name="setenv")
-            finally:
-                self._lookupstack.pop()
-            return res
+        if name in self.definitions:
+            value = self.definitions[name]
+            if value is not None:
+                try:
+                    resolved_value = self.reader._replace(value)
+                    self.resolved[name] = resolved_value
+                    return resolved_value
+                except tox.exception.MissingSubstitution:
+                    return default
+        return default
 
     def __getitem__(self, name):
         x = self.get(name, self._DUMMY)
