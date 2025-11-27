@@ -11,8 +11,6 @@ def tox_get_python_executable(envconfig):
     spec, path = base_discover(envconfig)
     if path is not None:
         return path
-    # 3. check if the literal base python
-    candidates = [envconfig.basepython]
     # 4. check if the un-versioned name is good
     if spec.name is not None and spec.name != envconfig.basepython:
         candidates.append(spec.name)
