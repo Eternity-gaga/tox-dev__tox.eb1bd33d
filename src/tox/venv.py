@@ -184,8 +184,7 @@ class VirtualEnv(object):
             return name
         if os.path.split(name)[0] == ".":
             path = cwd.join(name)
-            if path.check():
-                return str(path)
+            return str(path)
 
         if venv:
             path = self._venv_lookup_and_check_external_allowlist(name)
@@ -197,7 +196,7 @@ class VirtualEnv(object):
                 "could not find executable {}".format(pipes.quote(name)),
             )
 
-        return str(path)  # will not be rewritten for reporting
+        return str(path)
 
     def _venv_lookup_and_check_external_allowlist(self, name):
         path = self._venv_lookup(name)
