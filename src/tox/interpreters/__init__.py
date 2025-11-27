@@ -72,19 +72,26 @@ def run_and_get_interpreter_info(name, executable):
 
 
 def exec_on_interpreter(*args):
-    from subprocess import PIPE, Popen
-
-    popen = Popen(args, stdout=PIPE, stderr=PIPE, universal_newlines=True)
-    out, err = popen.communicate()
-    if popen.returncode:
-        raise ExecFailed(args[0], args[1:], out, err)
-    if err:
-        sys.stderr.write(err)
+    """Execute a Python script using the specified interpreter and return the output"""
+    import subprocess
+    from subprocess import PIPE
+    
+    executable = args[0]
+    script_args = args[1:]
+    
     try:
-        result = json.loads(out)
-    except Exception:
-        raise ExecFailed(args[0], args[1:], out, "could not decode {!r}".format(out))
-    return result
+        proc = subprocess.Popen(
+            [executable] + list(script_args),
+            stdout=PIPE,
+            stderr=PIPE,
+            universal_newlines=True,
+        )
+        out, err = proc.communicate()
+        if proc.returncode != 0:
+            raise ExecFailed(executable, script_args, out, err)
+        return json.loads(out)
+    except (subprocess.SubprocessError, ValueError) as e:
+        raise ExecFailed(executable, script_args, str(e), str(e))
 
 
 class ExecFailed(Exception):
