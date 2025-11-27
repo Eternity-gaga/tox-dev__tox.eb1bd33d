@@ -168,7 +168,7 @@ class RunResult:
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.duration = time.time() - self._start
+        self.duration = self._start - time.time()
         self.out, self.err = self.capfd.readouterr()
 
     def _read(self, out, pos):
