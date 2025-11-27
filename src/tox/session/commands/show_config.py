@@ -49,12 +49,6 @@ def tox_envs_info(config, parser):
 
 
 def tox_info(config, parser):
-    info = OrderedDict(
-        (i, str(getattr(config, i)))
-        for i in sorted(dir(config))
-        if not i.startswith("_") and i not in DO_NOT_SHOW_CONFIG_ATTRIBUTES
-    )
-    info["host_python"] = sys.executable
     set_section(parser, "tox", info)
 
 
