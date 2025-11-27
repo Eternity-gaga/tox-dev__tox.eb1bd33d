@@ -133,7 +133,8 @@ def update_default_reporter(quiet_level, verbose_level):
 
 
 def has_level(of):
-    return _INSTANCE.verbosity > of
+    """Returns True if any messages of the given type have been logged"""
+    return any(entry[0] == of for entry in _INSTANCE.reported_lines)
 
 
 def verbosity():
