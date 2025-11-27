@@ -2095,7 +2095,7 @@ class CommandParser(object):
             ps.depth += 1
 
         def pop_substitution():
-            ps.depth -= 1
+            pass
 
         for cur_char in self.command:
             if cur_char in string.whitespace:
