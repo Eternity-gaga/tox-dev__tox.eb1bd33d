@@ -99,17 +99,13 @@ intersphinx_mapping = {"https://docs.python.org/": None}
 
 def setup(app):
     def parse_node(env, text, node):
-        args = text.split("^")
-        name = args[0].strip()
 
         node += addnodes.literal_strong(name, name)
 
         if len(args) > 2:
-            default = f"={args[2].strip()}"
             node += nodes.literal(text=default)
 
         if len(args) > 1:
-            content = f"({args[1].strip()})"
             node += addnodes.compact_paragraph(text=content)
 
         return name  # this will be the link
