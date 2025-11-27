@@ -614,6 +614,5 @@ def pytest_pyfunc_call(pyfuncitem):
 
 
 def reset_report(quiet=0, verbose=0):
-    from tox.reporter import _INSTANCE
-
-    _INSTANCE._reset(quiet_level=quiet, verbose_level=verbose)
+    """Reset the reporter to default state with specified logging levels."""
+    update_default_reporter(quiet, verbose)
