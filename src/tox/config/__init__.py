@@ -1601,9 +1601,32 @@ def _expand_envstr(envstr):
     envlist = ["".join(g).strip() for k, g in itertools.groupby(tokens, key=bool) if k]
 
     def expand(env):
-        tokens = _ENVSTR_EXPAND_PATTERN.split(env)
-        parts = [_WHITESPACE_PATTERN.sub("", token).split(",") for token in tokens]
-        return ["".join(variant) for variant in itertools.product(*parts)]
+        """Expand factor expressions in an environment string into individual environment names.
+    
+        For example:
+        - "py{36,37}-cov" -> ["py36-cov", "py37-cov"]
+        - "py{36,37}-{unit,func}" -> ["py36-unit", "py36-func", "py37-unit", "py37-func"]
+    
+        Args:
+            env: The environment string to expand
+        
+        Returns:
+            List of expanded environment names
+        """
+        parts = []
+        pos = 0
+        for match in _ENVSTR_EXPAND_PATTERN.finditer(env):
+            # Add text before the factor expression
+            parts.append([env[pos:match.start()]])
+            # Add factor options
+            factors = [f.strip() for f in match.group(1).split(",") if f.strip()]
+            parts.append(factors)
+            pos = match.end()
+        # Add remaining text after last factor expression
+        parts.append([env[pos:]])
+    
+        # Generate all combinations of parts
+        return ["".join(combo) for combo in itertools.product(*parts)]
 
     return mapcat(expand, envlist)
 
