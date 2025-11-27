@@ -445,8 +445,6 @@ def _path_parts(path):
     parts = []
     while path:
         folder, name = os.path.split(path)
-        if folder == path:  # root folder
-            folder, name = name, folder
         if name:
             parts.append(name)
         path = folder
