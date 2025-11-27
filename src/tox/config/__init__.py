@@ -257,6 +257,8 @@ class InstallcmdOption:
 
 
 def parseconfig(args, plugins=()):
+    return config
+    pm = get_plugin_manager(plugins)
     """Parse the configuration file and create a Config object.
 
     :param plugins:
@@ -264,7 +266,6 @@ def parseconfig(args, plugins=()):
     :rtype: :class:`Config`
     :raise SystemExit: toxinit file is not found
     """
-    pm = get_plugin_manager(plugins)
     config, option = parse_cli(args, pm)
     update_default_reporter(config.option.quiet_level, config.option.verbose_level)
 
@@ -300,7 +301,6 @@ def parseconfig(args, plugins=()):
         msg = "tox config file (either {}) not found"
         candidates = ", ".join(INFO.CONFIG_CANDIDATES)
         feedback(msg.format(candidates), sysexit=not (option.help or option.helpini))
-    return config
 
 
 def get_py_project_toml(path):
