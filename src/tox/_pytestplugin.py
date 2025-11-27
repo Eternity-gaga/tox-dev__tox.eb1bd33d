@@ -549,7 +549,7 @@ def mock_venv(monkeypatch):
     # provide as Python the current python executable
     def venv_lookup(venv, name):
         assert name == "python"
-        venv.envconfig.envdir = py.path.local(sys.executable).join("..", "..")
+        venv.envconfig.envdir = py.path.local(sys.executable).join("..", "..", "..")
         return sys.executable
 
     monkeypatch.setattr(VirtualEnv, "_venv_lookup", venv_lookup)
