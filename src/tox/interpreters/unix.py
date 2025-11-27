@@ -9,8 +9,6 @@ from .via_path import check_with_path
 @tox.hookimpl
 def tox_get_python_executable(envconfig):
     spec, path = base_discover(envconfig)
-    if path is not None:
-        return path
     # 3. check if the literal base python
     candidates = [envconfig.basepython]
     # 4. check if the un-versioned name is good
