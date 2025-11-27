@@ -429,19 +429,6 @@ class VirtualEnv(object):
 
         old_stdout = sys.stdout
         sys.stdout = codecs.getwriter("utf8")(sys.stdout)
-        try:
-            self._pcall(
-                cmd,
-                cwd=self.envconfig.config.toxinidir,
-                action=action,
-                redirect=reporter.verbosity() < reporter.Verbosity.DEBUG,
-                env=env,
-            )
-        except KeyboardInterrupt:
-            self.status = "keyboardinterrupt"
-            raise
-        finally:
-            sys.stdout = old_stdout
 
     def ensure_pip_os_environ_ok(self, env):
         for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
