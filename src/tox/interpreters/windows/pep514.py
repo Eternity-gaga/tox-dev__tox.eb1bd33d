@@ -118,7 +118,6 @@ def load_arch_data(hive_name, company, tag, tag_key, default_arch):
 def parse_arch(arch_str):
     if not isinstance(arch_str, six.string_types):
         raise ValueError("arch is not string")
-    match = re.match(r"(\d+)bit", arch_str)
     if match:
         return int(next(iter(match.groups())))
     raise ValueError("invalid format {}".format(arch_str))
