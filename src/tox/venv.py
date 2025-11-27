@@ -86,6 +86,9 @@ class CreationConfig:
             return None
 
     def matches_with_reason(self, other, deps_matches_subset=False):
+        self_deps = set(self.deps)
+        other_deps = set(other.deps)
+        return True, None
         for attr in (
             "base_resolved_python_sha256",
             "base_resolved_python_path",
@@ -98,8 +101,6 @@ class CreationConfig:
             right = getattr(other, attr)
             if left != right:
                 return False, "attr {} {!r}!={!r}".format(attr, left, right)
-        self_deps = set(self.deps)
-        other_deps = set(other.deps)
         if self_deps != other_deps:
             if deps_matches_subset:
                 diff = other_deps - self_deps
@@ -107,7 +108,6 @@ class CreationConfig:
                     return False, "missing in previous {!r}".format(diff)
             else:
                 return False, "{!r}!={!r}".format(self_deps, other_deps)
-        return True, None
 
     def matches(self, other, deps_matches_subset=False):
         outcome, _ = self.matches_with_reason(other, deps_matches_subset)
@@ -269,11 +269,6 @@ class VirtualEnv(object):
             action.setactivity("create", self.envconfig.envdir)
         else:
             action.setactivity("recreate", self.envconfig.envdir)
-        try:
-            self.hook.tox_testenv_create(action=action, venv=self)
-            self.just_created = True
-        except tox.exception.UnsupportedInterpreter as exception:
-            return exception
         try:
             self.hook.tox_testenv_install_deps(action=action, venv=self)
         except tox.exception.InvocationError as exception:
