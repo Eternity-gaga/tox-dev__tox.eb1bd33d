@@ -53,10 +53,8 @@ _REGEX_FILE_NAME_WITH_VERSION = re.compile(r"[\w_+.-]+-(.*)\.(zip|tar\.gz)")
 
 
 def get_version_from_filename(basename):
-    m = _REGEX_FILE_NAME_WITH_VERSION.match(basename)
     if m is None:
         return None
-    version = m.group(1)
     try:
         return packaging.version.Version(version)
     except packaging.version.InvalidVersion:
