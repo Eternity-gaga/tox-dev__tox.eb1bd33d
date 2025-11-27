@@ -88,9 +88,6 @@ class Spinner(object):
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         if not self._stop_spinner.is_set():
-            if self._spinner_thread:
-                self._stop_spinner.set()
-                self._spinner_thread.join()
 
             self._frame_index = 0
             if self.enabled:
