@@ -145,8 +145,8 @@ def cmd(request, monkeypatch, capfd):
         prev_build = tox.session.build_session
 
         def build_session(config):
-            result.session = prev_build(config)
-            return result.session
+            """TODO: Implement this function"""
+            return tox.session.Session(config)
 
         monkeypatch.setattr(tox.session, "build_session", build_session)
 
