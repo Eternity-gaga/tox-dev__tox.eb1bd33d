@@ -80,10 +80,6 @@ def exec_on_interpreter(*args):
         raise ExecFailed(args[0], args[1:], out, err)
     if err:
         sys.stderr.write(err)
-    try:
-        result = json.loads(out)
-    except Exception:
-        raise ExecFailed(args[0], args[1:], out, "could not decode {!r}".format(out))
     return result
 
 
