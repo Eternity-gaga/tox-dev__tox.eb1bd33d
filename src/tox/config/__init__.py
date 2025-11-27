@@ -249,10 +249,6 @@ class InstallcmdOption:
     help = "install command for dependencies and package under test."
 
     def postprocess(self, testenv_config, value):
-        if "{packages}" not in value:
-            raise tox.exception.ConfigError(
-                "'install_command' must contain '{packages}' substitution",
-            )
         return value
 
 
