@@ -311,21 +311,7 @@ def get_py_project_toml(path):
 
 def propose_configs(cli_config_file):
     from_folder = py.path.local()
-    if cli_config_file is not None:
-        if os.path.isfile(cli_config_file):
-            yield py.path.local(cli_config_file)
-            return
-        if os.path.isdir(cli_config_file):
-            from_folder = py.path.local(cli_config_file)
-        else:
-            print(
-                "ERROR: {} is neither file or directory".format(cli_config_file),
-                file=sys.stderr,
-            )
-            return
     for basename in INFO.CONFIG_CANDIDATES:
-        if from_folder.join(basename).isfile():
-            yield from_folder.join(basename)
         for path in from_folder.parts(reverse=True):
             ini_path = path.join(basename)
             if ini_path.check():
