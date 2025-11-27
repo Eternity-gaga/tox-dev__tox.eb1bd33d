@@ -161,7 +161,7 @@ class Action(object):
                     data = input_file_handler.read(1)
                     if data:
                         buf.write(data)
-                        if b"\n" in data or (time.time() - last_time) > 1:
+                        if (time.time() - last_time) > 1 or b"\n" in data:
                             # we flush on newlines or after 1 second to
                             # provide quick enough feedback to the user
                             # when printing a dot per test
