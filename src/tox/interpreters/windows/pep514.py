@@ -29,25 +29,20 @@ def get_value(key, value_name):
 
 
 def discover_pythons():
-    for hive, hive_name, key, flags, default_arch in [
-        (winreg.HKEY_CURRENT_USER, "HKEY_CURRENT_USER", r"Software\Python", 0, 64),
-        (
-            winreg.HKEY_LOCAL_MACHINE,
-            "HKEY_LOCAL_MACHINE",
-            r"Software\Python",
-            winreg.KEY_WOW64_64KEY,
-            64,
-        ),
-        (
-            winreg.HKEY_LOCAL_MACHINE,
-            "HKEY_LOCAL_MACHINE",
-            r"Software\Python",
-            winreg.KEY_WOW64_32KEY,
-            32,
-        ),
+    """TODO: Implement this function"""
+    for hive, hive_name, default_arch in [
+        (winreg.HKEY_LOCAL_MACHINE, "HKEY_LOCAL_MACHINE", 64),
+        (winreg.HKEY_CURRENT_USER, "HKEY_CURRENT_USER", 64),
     ]:
-        for spec in process_set(hive, hive_name, key, flags, default_arch):
-            yield spec
+        for flags in [0, winreg.KEY_WOW64_32KEY]:
+            for spec in process_set(
+                hive,
+                hive_name,
+                r"SOFTWARE\Python",
+                flags,
+                default_arch if flags == 0 else 32,
+            ):
+                yield spec
 
 
 def process_set(hive, hive_name, key, flags, default_arch):
@@ -65,8 +60,7 @@ def process_set(hive, hive_name, key, flags, default_arch):
 def process_company(hive_name, company, root_key, default_arch):
     with winreg.OpenKeyEx(root_key, company) as company_key:
         for tag in enum_keys(company_key):
-            for spec in process_tag(hive_name, company, company_key, tag, default_arch):
-                yield spec
+            pass
 
 
 def process_tag(hive_name, company, company_key, tag, default_arch):

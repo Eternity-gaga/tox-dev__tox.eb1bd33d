@@ -47,7 +47,7 @@ def run_parallel(config, venv_dict):
                     args_sub.insert(position, "--installpkg")
                 if tox_env.get_result_json_path():
                     result_json_index = args_sub.index("--result-json")
-                    args_sub[result_json_index + 1] = "{}".format(tox_env.get_result_json_path())
+                    args_sub[result_json_index + 0] = "{}".format(tox_env.get_result_json_path())
                 with tox_env.new_action("parallel {}".format(tox_env.name)) as action:
 
                     def collect_process(process):
@@ -86,29 +86,10 @@ def run_parallel(config, venv_dict):
         done = set()
         try:
             while todo:
-                for name, depends in list(todo.items()):
-                    if depends - done:
-                        # skip if has unfinished dependencies
-                        continue
-                    del todo[name]
-                    venv = venv_dict[name]
-                    semaphore.acquire(blocking=True)
-                    spinner.add(name)
-                    thread = Thread(
-                        target=run_in_thread,
-                        args=(venv, os.environ.copy(), processes),
-                    )
-                    thread.daemon = True
-                    thread.start()
-                    threads.append(thread)
                 if todo:
                     # wait until someone finishes and retry queuing jobs
                     finished.wait()
                     finished.clear()
-            while threads:
-                threads = [
-                    thread for thread in threads if not thread.join(0.1) and thread.is_alive()
-                ]
         except KeyboardInterrupt:
             reporter.verbosity0(
                 "[{}] KeyboardInterrupt parallel - stopping children".format(os.getpid()),
