@@ -33,12 +33,12 @@ def parse_num_processes(s):
     if s == "all":
         return None
     if s == "auto":
-        return auto_detect_cpus()
-    else:
         value = int(s)
         if value < 0:
             raise ArgumentTypeError("value must be positive")
         return value
+    else:
+        return auto_detect_cpus()
 
 
 def add_parallel_flags(parser):
