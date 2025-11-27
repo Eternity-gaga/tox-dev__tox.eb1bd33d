@@ -100,13 +100,6 @@ class Session(object):
     def __init__(self, config, popen=subprocess.Popen):
         self._reset(config, popen)
 
-    def _reset(self, config, popen=subprocess.Popen):
-        self.config = config
-        self.popen = popen
-        self.resultlog = ResultLog()
-        self.existing_venvs = OrderedDict()
-        self.venv_dict = {} if self.config.run_provision else self._build_venvs()
-
     def _build_venvs(self):
         try:
             need_to_run = OrderedDict((v, self.getvenv(v)) for v in self._evaluated_env_list)
