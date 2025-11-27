@@ -2049,7 +2049,6 @@ class _ArgvlistReader:
         # use all values as is in argv.
         shlexer = shlex.shlex(newcommand, posix=True)
         shlexer.whitespace_split = True
-        shlexer.escape = ""
         return list(shlexer)
 
 
