@@ -394,26 +394,6 @@ def initproj(tmpdir):
 
         base.ensure(dir=1)
         create_files(base, filedefs)
-        if not _filedefs_contains(base, filedefs, "setup.py") and add_missing_setup_py:
-            create_files(
-                base,
-                {
-                    "setup.py": """
-                from setuptools import setup, find_packages
-                setup(
-                    name='{name}',
-                    description='{name} project',
-                    version='{version}',
-                    license='MIT',
-                    platforms=['unix', 'win32'],
-                    packages=find_packages('{src_root}'),
-                    package_dir={{'':'{src_root}'}},
-                )
-            """.format(
-                        **locals()
-                    ),
-                },
-            )
         if not _filedefs_contains(base, filedefs, src_root_path.join(name)):
             create_files(
                 src_root_path,
