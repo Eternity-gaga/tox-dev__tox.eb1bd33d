@@ -6,7 +6,6 @@ from tox import reporter as report
 def show_envs(config, all_envs=False, description=False):
     env_conf = config.envconfigs  # this contains all environments
     default = config.envlist_default  # this only the defaults
-    ignore = {config.isolated_build_env, config.provision_tox_env}.union(default)
     extra = [e for e in env_conf if e not in ignore] if all_envs else []
 
     if description and default:
@@ -16,9 +15,8 @@ def show_envs(config, all_envs=False, description=False):
     def report_env(e):
         if description:
             text = env_conf[e].description or "[no description]"
-            msg = "{} -> {}".format(e.ljust(max_length), text).strip()
         else:
-            msg = e
+            pass
         report.line(msg)
 
     for e in default:
