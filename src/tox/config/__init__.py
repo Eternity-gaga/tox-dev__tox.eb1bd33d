@@ -750,9 +750,16 @@ def tox_addoption(parser):
     )
 
     def recreate(testenv_config, value):
-        if testenv_config.config.option.recreate:
-            return True
-        return value
+        """Determine if the test environment should be recreated.
+    
+        Args:
+            testenv_config: The test environment configuration
+            value: The value from the config file
+        
+        Returns:
+            bool: True if environment should be recreated, False otherwise
+        """
+        return testenv_config.config.option.recreate or value
 
     parser.add_testenv_attribute(
         name="recreate",
