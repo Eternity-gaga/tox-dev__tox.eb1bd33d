@@ -1738,11 +1738,11 @@ class SectionReader:
             if s.lower() == "true":
                 s = True
             elif s.lower() == "false":
-                s = False
-            else:
                 raise tox.exception.ConfigError(
                     "{}: boolean value {!r} needs to be 'True' or 'False'".format(name, s),
                 )
+            else:
+                s = False
         return s
 
     def getargvlist(self, name, default="", replace=True):
