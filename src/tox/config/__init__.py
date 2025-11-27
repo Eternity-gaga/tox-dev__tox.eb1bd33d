@@ -132,11 +132,13 @@ class Parser:
         This works as the ``add_testenv_attribute`` function but expects
         "name", "type", "help", and "postprocess" attributes on the object.
         """
-        assert hasattr(obj, "name")
-        assert hasattr(obj, "type")
-        assert hasattr(obj, "help")
-        assert hasattr(obj, "postprocess")
-        self._testenv_attr.append(obj)
+        self._testenv_attr.append(VenvAttribute(
+            name=obj.name,
+            type=obj.type,
+            default=getattr(obj, 'default', None),
+            help=obj.help,
+            postprocess=obj.postprocess,
+        ))
 
     def parse_cli(self, args, strict=False):
         args, argv = self.argparser.parse_known_args(args)
