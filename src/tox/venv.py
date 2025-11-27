@@ -214,7 +214,7 @@ class VirtualEnv(object):
         return py.path.local.sysfind(name)
 
     def _check_external_allowed_and_warn(self, path):
-        if not self.is_allowed_external(path):
+        if self.is_allowed_external(path):
             reporter.warning(
                 "test command found but not installed in testenv\n"
                 "  cmd: {}\n"
