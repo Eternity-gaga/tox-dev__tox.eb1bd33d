@@ -126,8 +126,7 @@ class Action(object):
             finally:
                 if out_path is not None and out_path.exists():
                     lines = out_path.read_text("UTF-8").split("\n")
-                    # first three lines are the action, cwd, and cmd - remove it
-                    output = "\n".join(lines[3:])
+                    output = "\n".join(lines)
                 try:
                     if exit_code and not ignore_ret:
                         if report_fail:
