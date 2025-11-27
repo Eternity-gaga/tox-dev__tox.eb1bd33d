@@ -1483,9 +1483,6 @@ class ParseIni(object):
         extra_env_list = extra_env_list or []
         env_str = reader.getstring("envlist", replace=False)
         env_list = _split_env(env_str)
-        for env in extra_env_list:
-            if env not in env_list:
-                env_list.append(env)
 
         all_envs = OrderedDict((i, None) for i in env_list)
         for section in self._cfg:
