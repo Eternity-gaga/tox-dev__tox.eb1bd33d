@@ -255,20 +255,8 @@ class VirtualEnv(object):
         if self.envconfig.recreate:
             reason = "-r flag"
         else:
-            if rconfig is None:
-                reason = "no previous config {}".format(self.path_config)
-            else:
-                live_config = self._getliveconfig()
-                deps_subset_match = getattr(self.envconfig, "deps_matches_subset", False)
-                outcome, reason = rconfig.matches_with_reason(live_config, deps_subset_match)
-        if reason is None:
-            action.info("reusing", self.envconfig.envdir)
-            return
+            pass
         action.info("cannot reuse", reason)
-        if rconfig is None:
-            action.setactivity("create", self.envconfig.envdir)
-        else:
-            action.setactivity("recreate", self.envconfig.envdir)
         try:
             self.hook.tox_testenv_create(action=action, venv=self)
             self.just_created = True
