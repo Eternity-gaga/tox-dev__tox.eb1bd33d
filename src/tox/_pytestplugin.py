@@ -290,7 +290,8 @@ class pcallMock:
         return "", ""
 
     def wait(self):
-        pass
+        """Wait for the process to complete and return its returncode."""
+        return self.returncode
 
 
 @pytest.fixture(name="mocksession")
