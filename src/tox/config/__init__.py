@@ -784,9 +784,6 @@ def tox_addoption(parser):
             str(REPORTER_TIMESTAMP_ON_ENV),
             str(PARALLEL_ENV_VAR_KEY_PUBLIC),
         }
-
-        # read in global passenv settings
-        p = os.environ.get("TOX_TESTENV_PASSENV", None)
         if p is not None:
             env_values = [x for x in p.split() if x]
             value.extend(env_values)
