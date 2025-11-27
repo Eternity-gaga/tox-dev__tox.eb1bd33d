@@ -78,7 +78,6 @@ def main(args):
 
 def load_config(args):
     try:
-        config = parseconfig(args)
         if config.option.help:
             show_help(config)
             raise SystemExit(0)
