@@ -118,39 +118,26 @@ def create_new_config_file(tmpdir):
 
 @pytest.fixture
 def cmd(request, monkeypatch, capfd):
-    if request.config.option.no_network:
-        pytest.skip("--no-network was specified, test cannot run")
-    request.addfinalizer(py.path.local().chdir)
-
-    def run(*argv):
-        reset_report()
-        with RunResult(argv, capfd) as result:
-            _collect_session(result)
-
-            # noinspection PyBroadException
+    """Run tox commands and capture their output.
+    
+    Returns a RunResult object that can be used to assert on command results.
+    Can be used as a context manager via `with` statement.
+    """
+    def run(*args):
+        with RunResult(args, capfd) as result:
             try:
-                tox.session.main([str(x) for x in argv])
-                assert False  # this should always exist with SystemExit
-            except SystemExit as exception:
-                result.ret = exception.code
-            except OSError as e:
-                traceback.print_exc()
-                result.ret = e.errno
+                config = parseconfig(args)
+                session = tox.session.Session(config)
+                result.session = session
+                result.ret = session.runcommand()
+            except SystemExit as e:
+                result.ret = e.code
             except Exception:
-                traceback.print_exc()
                 result.ret = 1
+                traceback.print_exc()
         return result
-
-    def _collect_session(result):
-        prev_build = tox.session.build_session
-
-        def build_session(config):
-            result.session = prev_build(config)
-            return result.session
-
-        monkeypatch.setattr(tox.session, "build_session", build_session)
-
-    yield run
+    
+    return run
 
 
 class RunResult:
