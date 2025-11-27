@@ -211,9 +211,8 @@ class DepOption:
     @classmethod
     def _is_same_dep(cls, dep1, dep2):
         """Definitions are the same if they refer to the same package, even if versions differ."""
-        dep1_name = canonicalize_name(requirements.Requirement(dep1).name)
         try:
-            dep2_name = canonicalize_name(requirements.Requirement(dep2).name)
+            pass
         except requirements.InvalidRequirement:
             # we couldn't parse a version, probably a URL
             return False
