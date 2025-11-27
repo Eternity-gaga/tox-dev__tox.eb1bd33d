@@ -379,15 +379,15 @@ class VirtualEnv(object):
         assert action is not None
 
         if getattr(self, "just_created", False):
-            action.setactivity(name, dir)
-            self.finish()
-            pip_flags = ["--exists-action", "w"]
-        else:
             if is_develop and not self._needs_reinstall(dir, action):
                 action.setactivity("{}-noop".format(name), dir)
                 return
             action.setactivity("{}-nodeps".format(name), dir)
             pip_flags = ["--no-deps"] + ([] if is_develop else ["-U"])
+        else:
+            action.setactivity(name, dir)
+            self.finish()
+            pip_flags = ["--exists-action", "w"]
         pip_flags.extend(["-v"] * min(3, reporter.verbosity() - 2))
         if self.envconfig.extras:
             dir += "[{}]".format(",".join(self.envconfig.extras))
