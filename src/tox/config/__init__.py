@@ -1694,24 +1694,35 @@ class SectionReader:
         return self._setenv
 
     def _getdict(self, value, default, sep, replace=True):
-        if value is None or not replace:
-            return default or {}
-
-        env_values = {}
+        """Parse a string into a dictionary.
+    
+        Args:
+            value: Input string to parse
+            default: Default value to return if input is None
+            sep: Separator between dictionary items
+            replace: Whether to perform string substitution
+    
+        Returns:
+            OrderedDict: Parsed dictionary
+        """
+        if value is None:
+            return default
+        d = OrderedDict()
         for line in value.split(sep):
-            if line.strip():
-                if line.startswith("#"):  # comment lines are ignored
-                    pass
-                elif line.startswith("file|"):  # file markers contain paths to env files
-                    file_path = line[5:].strip()
-                    if os.path.exists(file_path):
-                        with open(file_path, "rt") as file_handler:
-                            content = file_handler.read()
-                        env_values.update(self._getdict(content, "", sep, replace))
-                else:
-                    name, value = line.split("=", 1)
-                    env_values[name.strip()] = value.strip()
-        return env_values
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            if '=' not in line:
+                key = line
+                val = ''
+            else:
+                key, val = line.split('=', 1)
+            key = key.strip()
+            val = val.strip()
+            if replace and val:
+                val = self._replace(val, name=key)
+            d[key] = val
+        return d
 
     def getfloat(self, name, default=None, replace=True):
         s = self.getstring(name, default, replace=replace)
