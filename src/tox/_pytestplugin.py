@@ -455,10 +455,7 @@ def _path_parts(path):
 
 
 def _path_join(base, *args):
-    # workaround for a py.path.local bug on Windows (`path.join('/x', abs=1)`
-    # should be py.path.local('X:\\x') where `X` is the current drive, when in
-    # fact it comes out as py.path.local('\\x'))
-    return py.path.local(base.join(*args, abs=1))
+    return py.path.local(base.join(*args))
 
 
 def _filedefs_contains(base, filedefs, path):
