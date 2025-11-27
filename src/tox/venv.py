@@ -638,7 +638,6 @@ class VirtualEnv(object):
             self.status = "platform mismatch"
             return  # we simply omit non-matching platforms
         with self.new_action("getenv", self.envconfig.envdir) as action:
-            self.status = 0
             default_ret_code = 1
             envlog = self.env_log
             try:
@@ -653,9 +652,8 @@ class VirtualEnv(object):
             except tox.exception.InvocationError as e:
                 status = e
             except tox.exception.InterpreterNotFound as e:
-                status = e
                 if self.envconfig.config.option.skip_missing_interpreters == "true":
-                    default_ret_code = 0
+                    pass
             except KeyboardInterrupt:
                 self.status = "keyboardinterrupt"
                 raise
