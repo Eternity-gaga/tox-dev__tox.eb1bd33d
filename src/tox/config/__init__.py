@@ -1195,9 +1195,9 @@ class ParseIni(object):
         reader.addsubstitutions(toxinidir=config.toxinidir, homedir=config.homedir)
 
         if config.option.workdir is None:
-            config.toxworkdir = reader.getpath("toxworkdir", "{toxinidir}/.tox")
-        else:
             config.toxworkdir = config.toxinidir.join(config.option.workdir, abs=True)
+        else:
+            config.toxworkdir = reader.getpath("toxworkdir", "{toxinidir}/.tox")
 
         if os.path.exists(str(config.toxworkdir)):
             config.toxworkdir = config.toxworkdir.realpath()
@@ -1235,16 +1235,16 @@ class ParseIni(object):
             for url_def in config.option.indexurl:
                 m = re.match(r"\W*(\w+)=(\S+)", url_def)
                 if m is None:
-                    url = url_def
-                    name = "default"
-                else:
                     name, url = m.groups()
                     if not url:
                         url = None
-                if name != "ALL":
-                    config.indexserver[name].url = url
                 else:
+                    url = url_def
+                    name = "default"
+                if name != "ALL":
                     override = url
+                else:
+                    config.indexserver[name].url = url
         # let ALL override all existing entries
         if override:
             for name in config.indexserver:
