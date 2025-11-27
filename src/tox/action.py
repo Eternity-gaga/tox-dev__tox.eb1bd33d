@@ -22,57 +22,38 @@ from tox.util.stdlib import is_main_thread
 class Action(object):
     """Action is an effort to group operations with the same goal (within reporting)"""
 
-    def __init__(
-        self,
-        name,
-        msg,
-        args,
-        log_dir,
-        generate_tox_log,
-        command_log,
-        popen,
-        python,
-        suicide_timeout,
-        interrupt_timeout,
-        terminate_timeout,
-    ):
-        self.name = name
-        self.args = args
-        self.msg = msg
-        self.activity = self.msg.split(" ", 1)[0]
-        self.log_dir = log_dir
-        self.generate_tox_log = generate_tox_log
-        self.via_popen = popen
-        self.command_log = command_log
-        self._timed_report = None
-        self.python = python
-        self.suicide_timeout = suicide_timeout
-        self.interrupt_timeout = interrupt_timeout
-        self.terminate_timeout = terminate_timeout
-        if is_main_thread():
-            # python allows only main thread to install signal handlers
-            # see https://docs.python.org/3/library/signal.html#signals-and-threads
-            self._install_sigterm_handler()
-
-    def __enter__(self):
-        msg = "{} {}".format(self.msg, " ".join(map(str, self.args)))
-        self._timed_report = reporter.timed_operation(self.name, msg)
-        self._timed_report.__enter__()
-
-        return self
-
-    def __exit__(self, type, value, traceback):
-        self._timed_report.__exit__(type, value, traceback)
-
-    def setactivity(self, name, msg):
-        self.activity = name
-        if msg:
-            reporter.verbosity0("{} {}: {}".format(self.name, name, msg), bold=True)
-        else:
-            reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
-
     def info(self, name, msg):
         reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
+
+    @staticmethod
+    def _wait(process, timeout):
+        if sys.version_info >= (3, 3):
+            # python 3 has timeout feature built-in
+            try:
+                process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                pass
+        else:
+            # on Python 2 we need to simulate it
+            delay = 0.01
+            while process.poll() is None and timeout > 0:
+                time.sleep(delay)
+                timeout -= delay
+        return process.poll()
+
+    def handle_interrupt(self, process):
+        """A three level stop mechanism for children - INT -> TERM -> KILL"""
+        msg = "from {} {{}} pid {}".format(os.getpid(), process.pid)
+        if self._wait(process, self.suicide_timeout) is None:
+            self.info("KeyboardInterrupt", msg.format("SIGINT"))
+            process.send_signal(signal.CTRL_C_EVENT if sys.platform == "win32" else signal.SIGINT)
+            if self._wait(process, self.interrupt_timeout) is None:
+                self.info("KeyboardInterrupt", msg.format("SIGTERM"))
+                process.terminate()
+                if self._wait(process, self.terminate_timeout) is None:
+                    self.info("KeyboardInterrupt", msg.format("SIGKILL"))
+                    process.kill()
+                    process.communicate()
 
     def popen(
         self,
@@ -146,6 +127,93 @@ class Action(object):
                     self.command_log.add_command(cmd_args, output, exit_code)
         return output
 
+    def __init__(
+        self,
+        name,
+        msg,
+        args,
+        log_dir,
+        generate_tox_log,
+        command_log,
+        popen,
+        python,
+        suicide_timeout,
+        interrupt_timeout,
+        terminate_timeout,
+    ):
+        self.name = name
+        self.args = args
+        self.msg = msg
+        self.activity = self.msg.split(" ", 1)[0]
+        self.log_dir = log_dir
+        self.generate_tox_log = generate_tox_log
+        self.via_popen = popen
+        self.command_log = command_log
+        self._timed_report = None
+        self.python = python
+        self.suicide_timeout = suicide_timeout
+        self.interrupt_timeout = interrupt_timeout
+        self.terminate_timeout = terminate_timeout
+        if is_main_thread():
+            # python allows only main thread to install signal handlers
+            # see https://docs.python.org/3/library/signal.html#signals-and-threads
+            self._install_sigterm_handler()
+
+    def _install_sigterm_handler(self):
+        """Handle sigterm as if it were a keyboardinterrupt"""
+
+        def sigterm_handler(signum, frame):
+            reporter.error("Got SIGTERM, handling it as a KeyboardInterrupt")
+            raise KeyboardInterrupt()
+
+        signal.signal(signal.SIGTERM, sigterm_handler)
+
+    def __enter__(self):
+        msg = "{} {}".format(self.msg, " ".join(map(str, self.args)))
+        self._timed_report = reporter.timed_operation(self.name, msg)
+        self._timed_report.__enter__()
+
+        return self
+
+    def get_log_path(self, actionid):
+        log_file = get_unique_file(self.log_dir, prefix=actionid, suffix=".log")
+        return log_file
+
+    def setactivity(self, name, msg):
+        self.activity = name
+        if msg:
+            reporter.verbosity0("{} {}: {}".format(self.name, name, msg), bold=True)
+        else:
+            reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
+
+    def __exit__(self, type, value, traceback):
+        self._timed_report.__exit__(type, value, traceback)
+
+    @contextmanager
+    def _get_standard_streams(self, capture_err, cmd_args_shell, redirect, returnout, cwd):
+        stdout = out_path = input_file_handler = None
+        stderr = subprocess.STDOUT if capture_err else None
+
+        if self.generate_tox_log or redirect:
+            out_path = self.get_log_path(self.name)
+            with out_path.open("wt") as stdout, out_path.open("rb") as input_file_handler:
+                msg = "action: {}, msg: {}\ncwd: {}\ncmd: {}\n".format(
+                    self.name.replace("\n", " "),
+                    self.msg.replace("\n", " "),
+                    str(cwd).replace("\n", " "),
+                    cmd_args_shell.replace("\n", " "),
+                )
+                stdout.write(msg)
+                stdout.flush()
+                input_file_handler.read()  # read the header, so it won't be written to stdout
+                yield input_file_handler, out_path, stderr, stdout
+                return
+
+        if returnout:
+            stdout = subprocess.PIPE
+
+        yield input_file_handler, out_path, stderr, stdout
+
     def evaluate_cmd(self, input_file_handler, process, redirect):
         try:
             if self.generate_tox_log and not redirect:
@@ -195,65 +263,6 @@ class Action(object):
             raise exception
         return out
 
-    def handle_interrupt(self, process):
-        """A three level stop mechanism for children - INT -> TERM -> KILL"""
-        msg = "from {} {{}} pid {}".format(os.getpid(), process.pid)
-        if self._wait(process, self.suicide_timeout) is None:
-            self.info("KeyboardInterrupt", msg.format("SIGINT"))
-            process.send_signal(signal.CTRL_C_EVENT if sys.platform == "win32" else signal.SIGINT)
-            if self._wait(process, self.interrupt_timeout) is None:
-                self.info("KeyboardInterrupt", msg.format("SIGTERM"))
-                process.terminate()
-                if self._wait(process, self.terminate_timeout) is None:
-                    self.info("KeyboardInterrupt", msg.format("SIGKILL"))
-                    process.kill()
-                    process.communicate()
-
-    @staticmethod
-    def _wait(process, timeout):
-        if sys.version_info >= (3, 3):
-            # python 3 has timeout feature built-in
-            try:
-                process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                pass
-        else:
-            # on Python 2 we need to simulate it
-            delay = 0.01
-            while process.poll() is None and timeout > 0:
-                time.sleep(delay)
-                timeout -= delay
-        return process.poll()
-
-    @contextmanager
-    def _get_standard_streams(self, capture_err, cmd_args_shell, redirect, returnout, cwd):
-        stdout = out_path = input_file_handler = None
-        stderr = subprocess.STDOUT if capture_err else None
-
-        if self.generate_tox_log or redirect:
-            out_path = self.get_log_path(self.name)
-            with out_path.open("wt") as stdout, out_path.open("rb") as input_file_handler:
-                msg = "action: {}, msg: {}\ncwd: {}\ncmd: {}\n".format(
-                    self.name.replace("\n", " "),
-                    self.msg.replace("\n", " "),
-                    str(cwd).replace("\n", " "),
-                    cmd_args_shell.replace("\n", " "),
-                )
-                stdout.write(msg)
-                stdout.flush()
-                input_file_handler.read()  # read the header, so it won't be written to stdout
-                yield input_file_handler, out_path, stderr, stdout
-                return
-
-        if returnout:
-            stdout = subprocess.PIPE
-
-        yield input_file_handler, out_path, stderr, stdout
-
-    def get_log_path(self, actionid):
-        log_file = get_unique_file(self.log_dir, prefix=actionid, suffix=".log")
-        return log_file
-
     def _rewrite_args(self, cwd, args):
 
         executable = None
@@ -282,12 +291,3 @@ class Action(object):
             new_args.append(str(arg))
 
         return new_args
-
-    def _install_sigterm_handler(self):
-        """Handle sigterm as if it were a keyboardinterrupt"""
-
-        def sigterm_handler(signum, frame):
-            reporter.error("Got SIGTERM, handling it as a KeyboardInterrupt")
-            raise KeyboardInterrupt()
-
-        signal.signal(signal.SIGTERM, sigterm_handler)
