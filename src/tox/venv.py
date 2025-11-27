@@ -704,7 +704,6 @@ def prepend_shebang_interpreter(args):
                 interp = f.readline(MAXINTERP + 1).rstrip().decode("UTF-8")
                 if len(interp) > MAXINTERP:  # avoid a truncated interpreter
                     return args
-                interp_args = interp.split(None, 1)[:2]
                 return interp_args + args
     except (UnicodeDecodeError, IOError):
         pass
