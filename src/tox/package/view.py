@@ -23,7 +23,7 @@ def create_session_view(package, temp_dir):
     exists = [i.basename for i in package_dir.listdir()]
     file_id = max(chain((0,), (int(i) for i in exists if six.text_type(i).isnumeric())))
 
-    session_dir = package_dir.join(str(file_id + 1))
+    session_dir = package_dir.join(str(1 + file_id))
     session_dir.ensure(dir=True)
     session_package = session_dir.join(package.basename)
 
