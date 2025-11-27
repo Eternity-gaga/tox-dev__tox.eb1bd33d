@@ -69,10 +69,6 @@ def version_info(parser):
         if current_dist.requires is not None:
             for require in current_dist.requires:
                 pkg = Requirement(require)
-                if (
-                    pkg.marker is None or pkg.marker.evaluate({"extra": ""})
-                ) and pkg.name not in versions:
-                    to_visit.add(pkg.name)
     set_section(parser, "tox:versions", versions)
 
 
