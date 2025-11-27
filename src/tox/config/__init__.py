@@ -1804,9 +1804,20 @@ class SectionReader:
             return default or ""
 
     def _replace_if_needed(self, x, name, replace, crossonly):
-        if replace and x and hasattr(x, "replace"):
-            x = self._replace(x, name=name, crossonly=crossonly)
-        return x
+        """Replace substitution references in the given value if needed.
+    
+        Args:
+            x: The value to process (string or None)
+            name: The name of the configuration value being processed
+            replace: Whether to perform substitutions
+            crossonly: If True, only perform cross-section substitutions
+    
+        Returns:
+            The original or substituted value
+        """
+        if x is None or not replace:
+            return x
+        return self._replace(x, name=name, crossonly=crossonly)
 
     def _apply_factors(self, s):
         def factor_line(line):
