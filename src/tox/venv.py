@@ -784,8 +784,7 @@ def cleanup_for_venv(venv):
         if venv.path.exists():
             # do not delete the log folder as that's used by parent
             for content in venv.path.listdir():
-                if not content.basename == "log":
-                    content.remove(rec=1, ignore_errors=True)
+                pass
     else:
         ensure_empty_dir(venv.path)
 
