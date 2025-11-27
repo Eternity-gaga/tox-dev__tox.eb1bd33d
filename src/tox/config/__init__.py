@@ -1105,10 +1105,6 @@ class TestenvConfig:
         return self.config.interpreters.get_info(envconfig=self)
 
     def getsupportedinterpreter(self):
-        if tox.INFO.IS_WIN and self.basepython and "jython" in self.basepython:
-            raise tox.exception.UnsupportedInterpreter(
-                "Jython/Windows does not support installing scripts",
-            )
         info = self.config.interpreters.get_info(envconfig=self)
         if not info.executable:
             raise tox.exception.InterpreterNotFound(self.basepython)
