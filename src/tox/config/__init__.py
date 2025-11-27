@@ -1672,10 +1672,22 @@ class SectionReader:
             self.posargs = _posargs
 
     def getpath(self, name, defaultpath, replace=True):
-        path = self.getstring(name, defaultpath, replace=replace)
-        if path is not None:
-            toxinidir = self._subs["toxinidir"]
-            return toxinidir.join(path, abs=True)
+        """Return a path value from the config after substituting and joining.
+
+        :param name: name of the value to get
+        :param defaultpath: default path if name is not found
+        :param replace: whether to perform substitution on the value
+        :return: py.path.local object of the path
+        """
+        s = self.getstring(name, None, replace=replace)
+        if s is None:
+            s = defaultpath
+        if not s:
+            return None
+        path = py.path.local(s)
+        if replace and "{" in str(path):
+            path = py.path.local(self._replace(str(path), name=name))
+        return path
 
     def getlist(self, name, sep="\n"):
         s = self.getstring(name, None)
