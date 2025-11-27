@@ -122,10 +122,6 @@ def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=Non
                         "* Note: non-ASCII characters entered but terminal encoding unknown"
                         " -> assuming UTF-8 or Latin-1.",
                     )
-                    try:
-                        answer = answer.decode("utf-8")
-                    except UnicodeDecodeError:
-                        answer = answer.decode("latin1")
         if validator:
             try:
                 answer = validator(answer)
