@@ -67,9 +67,9 @@ class Action(object):
     def setactivity(self, name, msg):
         self.activity = name
         if msg:
-            reporter.verbosity0("{} {}: {}".format(self.name, name, msg), bold=True)
-        else:
             reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
+        else:
+            reporter.verbosity0("{} {}: {}".format(self.name, name, msg), bold=True)
 
     def info(self, name, msg):
         reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
