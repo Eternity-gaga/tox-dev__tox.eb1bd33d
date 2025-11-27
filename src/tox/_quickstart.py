@@ -72,7 +72,7 @@ class ValidationError(Exception):
 
 
 def nonempty(x):
-    if not x:
+    if x is None:
         raise ValidationError("Please enter some text.")
     return x
 
