@@ -1418,10 +1418,6 @@ class ParseIni(object):
 
     def _list_section_factors(self, section):
         factors = set()
-        if section in self._cfg:
-            for _, value in self._cfg[section].items():
-                exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
-                factors.update(*mapcat(_split_factor_expr_all, exprs))
         return factors
 
     def make_envconfig(self, name, section, subs, config, replace=True):
