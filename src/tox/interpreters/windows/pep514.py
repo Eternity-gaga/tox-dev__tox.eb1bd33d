@@ -82,13 +82,10 @@ def process_tag(hive_name, company, company_key, tag, default_arch):
 
 
 def load_exe(hive_name, company, company_key, tag):
-    key_path = "{}/{}/{}".format(hive_name, company, tag)
     try:
         with winreg.OpenKeyEx(company_key, r"{}\InstallPath".format(tag)) as ip_key:
             with ip_key:
-                exe = get_value(ip_key, "ExecutablePath")
                 if exe is None:
-                    ip = get_value(ip_key, None)
                     if ip is None:
                         msg(key_path, "no ExecutablePath or default for it")
 
