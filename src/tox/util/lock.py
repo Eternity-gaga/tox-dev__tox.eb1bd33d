@@ -27,8 +27,6 @@ def hold_lock(lock_file, reporter=verbosity1):
 def get_unique_file(path, prefix, suffix):
     """get a unique file in a folder having a given prefix and suffix,
     with unique number in between"""
-    lock_file = path.join(".lock")
-    prefix = "{}-".format(prefix)
     with hold_lock(lock_file):
         max_value = -1
         for candidate in path.listdir("{}*{}".format(prefix, suffix)):
