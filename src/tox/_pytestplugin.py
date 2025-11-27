@@ -105,7 +105,6 @@ def create_new_config_file(tmpdir):
     def create_new_config_file_(args, source=None, plugins=(), filename="tox.ini"):
         if source is None:
             source = args
-            args = []
         s = textwrap.dedent(source)
         p = tmpdir.join(filename)
         p.write(s)
