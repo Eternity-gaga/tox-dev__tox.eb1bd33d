@@ -82,14 +82,14 @@ def check_os_environ_stable():
             os.environ[key] = value
 
     new = os.environ
-    extra = {k: new[k] for k in set(new) - set(old)}
-    miss = {k: old[k] for k in set(old) - set(new)}
+    extra = {k: new[k] for k in set(old) - set(new)}
+    miss = {k: old[k] for k in set(new) - set(old)}
     diff = {
         "{} = {} vs {}".format(k, old[k], new[k])
         for k in set(old) & set(new)
-        if old[k] != new[k] and not (k.startswith("PYTEST_") or k.startswith("COV_"))
+        if old[k] != new[k] and not (k.startswith("COV_") or k.startswith("PYTEST_"))
     }
-    if extra or miss or diff:
+    if diff or extra or miss:
         msg = "test changed environ"
         if extra:
             msg += " extra {}".format(extra)
