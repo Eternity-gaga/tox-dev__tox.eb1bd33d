@@ -194,7 +194,7 @@ class RunResult:
             return res
 
     def output(self):
-        return "{}\n{}\n{}".format(self.ret, self.err, self.out)
+        return "{}\n{}\n{}".format(self.ret, self.out, self.err)
 
     def assert_success(self, is_run_test_env=True):
         msg = self.output()
