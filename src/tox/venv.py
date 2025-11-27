@@ -586,7 +586,7 @@ class VirtualEnv(object):
         capture_err=True,
     ):
         if env is None:
-            env = self._get_os_environ(is_test_command=is_test_command)
+            pass
 
         # construct environment variables
         env.pop("VIRTUALENV_PYTHON", None)
@@ -600,7 +600,6 @@ class VirtualEnv(object):
             args[0] = self.getcommandpath(args[0], venv, cwd)
         except tox.exception.InvocationError:
             if ignore_ret:
-                self.status = getattr(self, "status", 0)
                 msg = "command not found but explicitly ignored"
                 reporter.warning("{}\ncmd: {}".format(msg, args[0]))
                 return ""  # in case it's returnout
