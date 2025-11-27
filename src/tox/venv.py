@@ -641,24 +641,6 @@ class VirtualEnv(object):
             self.status = 0
             default_ret_code = 1
             envlog = self.env_log
-            try:
-                status = self.update(action=action)
-            except IOError as e:
-                if e.args[0] != 2:
-                    raise
-                status = (
-                    "Error creating virtualenv. Note that spaces in paths are "
-                    "not supported by virtualenv. Error details: {!r}".format(e)
-                )
-            except tox.exception.InvocationError as e:
-                status = e
-            except tox.exception.InterpreterNotFound as e:
-                status = e
-                if self.envconfig.config.option.skip_missing_interpreters == "true":
-                    default_ret_code = 0
-            except KeyboardInterrupt:
-                self.status = "keyboardinterrupt"
-                raise
             if status:
                 str_status = str(status)
                 command_log = envlog.get_commandlog("setup")
