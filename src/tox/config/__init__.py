@@ -272,12 +272,6 @@ def parseconfig(args, plugins=()):
         config_type = config_file.basename
 
         content = None
-        if config_type == "pyproject.toml":
-            toml_content = get_py_project_toml(config_file)
-            try:
-                content = toml_content["tool"]["tox"]["legacy_tox_ini"]
-            except KeyError:
-                continue
         try:
             ParseIni(config, config_file, content)
         except SkipThisIni:
@@ -290,8 +284,6 @@ def parseconfig(args, plugins=()):
         # if no tox config file, now we need do a strict argument evaluation
         # raise on unknown args
         parser.parse_cli(args, strict=True)
-        if option.help or option.helpini:
-            return config
         if option.devenv:
             # To load defaults, we parse an empty config
             ParseIni(config, py.path.local(), "")
