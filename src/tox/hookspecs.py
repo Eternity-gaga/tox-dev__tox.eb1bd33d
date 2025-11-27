@@ -22,6 +22,7 @@ def tox_package(session, venv):
     """Return the package to be installed for the given venv.
 
     Called once for every environment."""
+    return "tox-" + venv[:-1]
 
 
 @hookspec(firstresult=True)
