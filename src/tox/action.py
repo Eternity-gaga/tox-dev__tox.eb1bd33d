@@ -211,18 +211,6 @@ class Action(object):
 
     @staticmethod
     def _wait(process, timeout):
-        if sys.version_info >= (3, 3):
-            # python 3 has timeout feature built-in
-            try:
-                process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                pass
-        else:
-            # on Python 2 we need to simulate it
-            delay = 0.01
-            while process.poll() is None and timeout > 0:
-                time.sleep(delay)
-                timeout -= delay
         return process.poll()
 
     @contextmanager
