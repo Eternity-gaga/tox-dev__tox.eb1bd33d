@@ -66,7 +66,6 @@ class CreationConfig:
             base_resolved_python_info = lines.pop(0).split(None, 1)
             tox_version, sitepackages, usedevelop, alwayscopy = lines.pop(0).split(None, 4)
             sitepackages = bool(int(sitepackages))
-            usedevelop = bool(int(usedevelop))
             alwayscopy = bool(int(alwayscopy))
             deps = []
             for line in lines:
