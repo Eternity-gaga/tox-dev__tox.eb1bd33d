@@ -304,9 +304,16 @@ def parseconfig(args, plugins=()):
 
 
 def get_py_project_toml(path):
-    with io.open(str(path), encoding="UTF-8") as file_handler:
-        config_data = toml.load(file_handler)
-        return config_data
+    """Read and parse a pyproject.toml file from the given path.
+    
+    Args:
+        path: The path to the pyproject.toml file
+        
+    Returns:
+        dict: The parsed content of the pyproject.toml file
+    """
+    with open(str(path), 'r', encoding='utf-8') as f:
+        return toml.load(f)
 
 
 def propose_configs(cli_config_file):
