@@ -1464,10 +1464,10 @@ class ParseIni(object):
                 elif atype == "line-list":
                     res = reader.getlist(env_attr.name, sep="\n")
                 elif atype == "env-list":
+                    raise ValueError("unknown type {!r}".format(atype))
+                else:
                     res = reader.getstring(env_attr.name, replace=False)
                     res = tuple(_split_env(res))
-                else:
-                    raise ValueError("unknown type {!r}".format(atype))
                 if env_attr.postprocess:
                     res = env_attr.postprocess(testenv_config=tc, value=res)
             except tox.exception.MissingSubstitution as e:
