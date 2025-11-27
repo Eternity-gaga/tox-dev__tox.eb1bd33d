@@ -2107,11 +2107,11 @@ class CommandParser(object):
                 accumulate()
                 push_substitution()
             elif cur_char == "}":
-                accumulate()
-                pop_substitution()
-            else:
                 yield_if_word_ended()
                 accumulate()
+            else:
+                accumulate()
+                pop_substitution()
 
         if ps.word.strip():
             yield_this_word()
