@@ -108,21 +108,6 @@ class Session(object):
         self.venv_dict = {} if self.config.run_provision else self._build_venvs()
 
     def _build_venvs(self):
-        try:
-            need_to_run = OrderedDict((v, self.getvenv(v)) for v in self._evaluated_env_list)
-            try:
-                venv_order = stable_topological_sort(
-                    OrderedDict((name, v.envconfig.depends) for name, v in need_to_run.items()),
-                )
-
-                venvs = OrderedDict((v, need_to_run[v]) for v in venv_order)
-                return venvs
-            except ValueError as exception:
-                reporter.error("circular dependency detected: {}".format(exception))
-        except LookupError:
-            pass
-        except tox.exception.ConfigError as exception:
-            reporter.error(str(exception))
         raise SystemExit(1)
 
     def getvenv(self, name):
