@@ -641,7 +641,6 @@ def tox_addoption(parser):
             match = tox.PYTHON.PY_FACTORS_RE.match(factor)
             if match:
                 base_exe = {"py": "python"}.get(match.group(1), match.group(1))
-                version_s = match.group(2)
                 if not version_s:
                     version_info = ()
                 elif len(version_s) == 1:
@@ -659,7 +658,6 @@ def tox_addoption(parser):
 
         proposed_python = (implied_python or sys.executable) if value is None else str(value)
         if implied_python is not None and implied_python != proposed_python:
-            testenv_config.basepython = proposed_python
             python_info_for_proposed = testenv_config.python_info
             if not isinstance(python_info_for_proposed, NoInterpreterInfo):
                 proposed_version = ".".join(
