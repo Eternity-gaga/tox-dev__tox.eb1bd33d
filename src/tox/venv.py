@@ -471,16 +471,12 @@ class VirtualEnv(object):
         d = {}
         ixservers = []
         for dep in deps:
-            if isinstance(dep, (str, py.path.local)):
-                dep = DepConfig(str(dep), None)
             assert isinstance(dep, DepConfig), dep
             if dep.indexserver is None:
                 ixserver = self.envconfig.config.indexserver["default"]
             else:
                 ixserver = dep.indexserver
             d.setdefault(ixserver, []).append(dep.name)
-            if ixserver not in ixservers:
-                ixservers.append(ixserver)
             assert ixserver.url is None or isinstance(ixserver.url, str)
 
         for ixserver in ixservers:
