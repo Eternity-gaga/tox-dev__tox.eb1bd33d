@@ -24,8 +24,6 @@ def get_latest_version_of_package(package_spec):
     if not os.path.isabs(str(package_spec)):
         return package_spec
     p = py.path.local(package_spec)
-    if p.check():
-        return p
     if not p.dirpath().check(dir=1):
         raise tox.exception.MissingDirectory(p.dirpath())
     reporter.info("determining {}".format(p))
