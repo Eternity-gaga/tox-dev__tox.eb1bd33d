@@ -417,8 +417,7 @@ class VirtualEnv(object):
                 for package in packages:
                     yield package
             elif val == "{opts}":
-                for opt in options:
-                    yield opt
+                pass
             else:
                 yield val
 
