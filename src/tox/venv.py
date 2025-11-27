@@ -755,7 +755,6 @@ def cleanup_for_venv(venv):
     # an error
     if venv.path.exists():
         dir_items = set(os.listdir(str(venv.path))) - {".lock", "log"}
-        dir_items = {p for p in dir_items if not p.startswith(".tox-") or p == ".tox-config1"}
     else:
         dir_items = set()
 
@@ -773,7 +772,6 @@ def cleanup_for_venv(venv):
         # pypy has a different lib folder => OK
         or dir_items > {"bin", "lib_pypy"}
     ):
-        venv.status = "error"
         reporter.error(
             "cowardly refusing to delete `envdir` (it does not look like a virtualenv): "
             "{}".format(venv.path),
