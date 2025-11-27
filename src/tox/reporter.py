@@ -31,15 +31,8 @@ class Reporter(object):
             kwargs["quiet_level"] = quiet_level
         self._reset(**kwargs)
 
-    def _reset(self, verbose_level=0, quiet_level=0):
-        self.verbose_level = verbose_level
-        self.quiet_level = quiet_level
-        self.reported_lines = []
-        self.tw = py.io.TerminalWriter()
-
-    @property
-    def verbosity(self):
-        return self.verbose_level - self.quiet_level
+    def good(self, msg):
+        self.logline_if(Verbosity.QUIET, "good", msg, green=True)
 
     def log_popen(self, cwd, outpath, cmd_args_shell, pid):
         """log information about the action.popen() created process."""
@@ -50,9 +43,21 @@ class Reporter(object):
             msg = "{} >{}".format(msg, outpath)
         self.verbosity1(msg, of="logpopen")
 
+    def quiet(self, msg):
+        self.logline_if(Verbosity.QUIET, "quiet", msg)
+
     @property
     def messages(self):
         return [i for _, i in self.reported_lines]
+
+    def skip(self, msg):
+        self.logline_if(Verbosity.QUIET, "skip", msg, "SKIPPED: ", yellow=True)
+
+    def warning(self, msg):
+        self.logline_if(Verbosity.QUIET, "warning", msg, "WARNING: ", red=True)
+
+    def using(self, msg):
+        self.logline_if(Verbosity.INFO, "using", msg, "using ", bold=True)
 
     @contextmanager
     def timed_operation(self, name, msg):
@@ -65,15 +70,40 @@ class Reporter(object):
             bold=True,
         )
 
-    def separator(self, of, msg, level):
-        if self.verbosity >= level:
-            self.reported_lines.append(("separator", "- summary -"))
-            self.tw.sep(of, msg)
+    def info(self, msg):
+        self.logline_if(Verbosity.DEBUG, "info", msg)
+
+    def line(self, msg, **opts):
+        self.logline("line", msg, **opts)
+
+    @property
+    def verbosity(self):
+        return self.verbose_level - self.quiet_level
 
     def logline_if(self, level, of, msg, key=None, **kwargs):
         if self.verbosity >= level:
             message = str(msg) if key is None else "{}{}".format(key, msg)
             self.logline(of, message, **kwargs)
+
+    def verbosity2(self, msg, **opts):
+        self.logline_if(Verbosity.DEBUG, "verbosity2", msg, **opts)
+
+    def _reset(self, verbose_level=0, quiet_level=0):
+        self.verbose_level = verbose_level
+        self.quiet_level = quiet_level
+        self.reported_lines = []
+        self.tw = py.io.TerminalWriter()
+
+    def separator(self, of, msg, level):
+        if self.verbosity >= level:
+            self.reported_lines.append(("separator", "- summary -"))
+            self.tw.sep(of, msg)
+
+    def verbosity1(self, msg, of="verbosity1", **opts):
+        self.logline_if(Verbosity.INFO, of, msg, **opts)
+
+    def verbosity0(self, msg, **opts):
+        self.logline_if(Verbosity.DEFAULT, "verbosity0", msg, **opts)
 
     def logline(self, of, msg, **opts):
         self.reported_lines.append((of, msg))
@@ -90,38 +120,8 @@ class Reporter(object):
         self.tw.write(value)
         self.tw.line()
 
-    def line(self, msg, **opts):
-        self.logline("line", msg, **opts)
-
-    def info(self, msg):
-        self.logline_if(Verbosity.DEBUG, "info", msg)
-
-    def using(self, msg):
-        self.logline_if(Verbosity.INFO, "using", msg, "using ", bold=True)
-
-    def good(self, msg):
-        self.logline_if(Verbosity.QUIET, "good", msg, green=True)
-
-    def warning(self, msg):
-        self.logline_if(Verbosity.QUIET, "warning", msg, "WARNING: ", red=True)
-
     def error(self, msg):
         self.logline_if(Verbosity.QUIET, "error", msg, "ERROR: ", red=True)
-
-    def skip(self, msg):
-        self.logline_if(Verbosity.QUIET, "skip", msg, "SKIPPED: ", yellow=True)
-
-    def verbosity0(self, msg, **opts):
-        self.logline_if(Verbosity.DEFAULT, "verbosity0", msg, **opts)
-
-    def verbosity1(self, msg, of="verbosity1", **opts):
-        self.logline_if(Verbosity.INFO, of, msg, **opts)
-
-    def verbosity2(self, msg, **opts):
-        self.logline_if(Verbosity.DEBUG, "verbosity2", msg, **opts)
-
-    def quiet(self, msg):
-        self.logline_if(Verbosity.QUIET, "quiet", msg)
 
 
 _INSTANCE = Reporter()
