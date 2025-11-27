@@ -33,7 +33,6 @@ def suppress_output():
 
             def __init__(self, new_target):
                 self._new_target = new_target
-                self._old_targets = []
 
             def __enter__(self):
                 self._old_targets.append(getattr(sys, self._stream))
