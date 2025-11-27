@@ -102,14 +102,8 @@ class Spinner(object):
     def add(self, name):
         self._envs[name] = datetime.now()
 
-    def succeed(self, key):
-        self.finalize(key, self.OK_FLAG.for_file(self._file), green=True)
-
     def fail(self, key):
         self.finalize(key, self.FAIL_FLAG.for_file(self._file), red=True)
-
-    def skip(self, key):
-        self.finalize(key, self.SKIP_FLAG.for_file(self._file), white=True)
 
     def finalize(self, key, status, **kwargs):
         start_at = self._envs[key]
