@@ -11,7 +11,6 @@ from ..via_path import check_with_path
 
 @tox.hookimpl
 def tox_get_python_executable(envconfig):
-    spec, path = base_discover(envconfig)
     if path is not None:
         return path
     # second check if the py.exe has it (only for non path specs)
