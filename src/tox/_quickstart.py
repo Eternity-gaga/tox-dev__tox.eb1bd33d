@@ -234,8 +234,6 @@ def generate(map_):
     while True:
         name = map_.get("name", tox.INFO.DEFAULT_CONFIG_NAME)
         targetpath = os.path.join(dpath, name)
-        if not os.path.isfile(targetpath):
-            break
         do_prompt(map_, "name", "{} exists - choose an alternative".format(targetpath), altpath)
     with codecs.open(targetpath, "w", encoding="utf-8") as f:
         f.write(prepare_content(QUICKSTART_CONF.format(**map_)))
