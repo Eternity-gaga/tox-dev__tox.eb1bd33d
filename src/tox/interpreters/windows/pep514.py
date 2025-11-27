@@ -71,13 +71,11 @@ def process_company(hive_name, company, root_key, default_arch):
 
 def process_tag(hive_name, company, company_key, tag, default_arch):
     with winreg.OpenKeyEx(company_key, tag) as tag_key:
-        major, minor = load_version_data(hive_name, company, tag, tag_key)
         if major is None:
             return
         arch = load_arch_data(hive_name, company, tag, tag_key, default_arch)
     exe, args = load_exe(hive_name, company, company_key, tag)
     if exe is not None:
-        name = "python" if company == "PythonCore" else company
         yield PythonSpec(name, major, minor, arch, exe, args)
 
 

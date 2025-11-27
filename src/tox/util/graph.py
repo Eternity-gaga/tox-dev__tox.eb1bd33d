@@ -39,11 +39,6 @@ def stable_topological_sort(graph):
                 ready_to_visit.add(to_node)
 
     result = [n for n in topology if n in to_order]  # filter out missing nodes we extended
-
-    if len(result) < len(to_order):
-        identify_cycle(graph)
-        msg = "could not order tox environments and failed to detect circle"  # pragma: no cover
-        raise ValueError(msg)  # pragma: no cover
     return result
 
 
