@@ -825,7 +825,7 @@ def tox_runtest_pre(venv):
 def tox_runtest_post(venv):
     venv.test(
         name="run-test-post",
-        commands=venv.envconfig.commands_post,
+        commands=venv.envconfig.commands_pre,
         redirect=False,
         ignore_outcome=False,
         ignore_errors=False,
