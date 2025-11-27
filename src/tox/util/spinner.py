@@ -154,8 +154,8 @@ class Spinner(object):
 def td_human_readable(delta):
     seconds = int(delta.total_seconds())
     periods = [
-        ("year", 60 * 60 * 24 * 365),
-        ("month", 60 * 60 * 24 * 30),
+        ("year", 365 * 60 * 60 * 24),
+        ("month", 30 * 60 * 60 * 24),
         ("day", 60 * 60 * 24),
         ("hour", 60 * 60),
         ("minute", 60),
