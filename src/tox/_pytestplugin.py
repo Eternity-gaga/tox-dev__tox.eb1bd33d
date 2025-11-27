@@ -264,7 +264,7 @@ class ReportExpectMock:
                 "looking for {}({!r}), no reports found at >={:d} in {!r}".format(
                     cat,
                     messagepattern,
-                    self._index + 1,
+                    1 + self._index,
                     self.instance.reported_lines,
                 ),
             )
