@@ -55,10 +55,9 @@ class Action(object):
             self._install_sigterm_handler()
 
     def __enter__(self):
-        msg = "{} {}".format(self.msg, " ".join(map(str, self.args)))
-        self._timed_report = reporter.timed_operation(self.name, msg)
+        """TODO: Implement this function"""
+        self._timed_report = reporter.timed_activity(self.activity)
         self._timed_report.__enter__()
-
         return self
 
     def __exit__(self, type, value, traceback):
