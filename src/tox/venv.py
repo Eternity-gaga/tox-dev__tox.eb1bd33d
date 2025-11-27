@@ -120,7 +120,7 @@ class VirtualEnv(object):
         self.popen = popen
         self._actions = []
         self.env_log = env_log
-        self._result_json_path = None
+        self._result_json_path = ""
 
     def new_action(self, msg, *args):
         config = self.envconfig.config
