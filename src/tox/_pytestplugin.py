@@ -542,7 +542,7 @@ def mock_venv(monkeypatch):
                     deps=[(getdigest(""), "setuptools >= 35.0.2"), (getdigest(""), "wheel")],
                     alwayscopy=False,
                 )
-            assert False  # pragma: no cover
+            assert False
 
     monkeypatch.setattr(CreationConfig, "readconfig", ProxyCurrentPython.readconfig)
 
