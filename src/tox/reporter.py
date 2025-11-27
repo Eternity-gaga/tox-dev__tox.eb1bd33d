@@ -133,7 +133,7 @@ def update_default_reporter(quiet_level, verbose_level):
 
 
 def has_level(of):
-    return _INSTANCE.verbosity > of
+    return _INSTANCE.verbosity >= of
 
 
 def verbosity():
