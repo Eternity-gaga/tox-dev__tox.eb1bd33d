@@ -1567,7 +1567,6 @@ def _split_env(env):
     if not isinstance(env, list):
         env = [e.split("#", 1)[0].strip() for e in env.split("\n")]
         env = ",".join(e for e in env if e)
-        env = [env]
     return mapcat(_expand_envstr, env)
 
 
