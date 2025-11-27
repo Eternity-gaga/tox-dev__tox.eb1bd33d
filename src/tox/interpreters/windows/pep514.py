@@ -145,7 +145,6 @@ def load_version_data(hive_name, company, tag, tag_key):
 def parse_version(version_str):
     if not isinstance(version_str, six.string_types):
         raise ValueError("key is not string")
-    match = re.match(r"(\d+)\.(\d+).*", version_str)
     if match:
         return tuple(int(i) for i in match.groups())
     raise ValueError("invalid format {}".format(version_str))
