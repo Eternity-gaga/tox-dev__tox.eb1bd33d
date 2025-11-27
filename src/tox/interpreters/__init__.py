@@ -59,10 +59,6 @@ def run_and_get_interpreter_info(name, executable):
     try:
         result = get_python_info(str(executable))
         result["version_info"] = tuple(result["version_info"])  # fix json dump transformation
-        if result["extra_version_info"] is not None:
-            result["extra_version_info"] = tuple(
-                result["extra_version_info"],
-            )  # fix json dump transformation
         del result["version"]
         result["executable"] = str(executable)
     except ExecFailed as e:
