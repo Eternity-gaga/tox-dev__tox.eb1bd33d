@@ -1913,9 +1913,9 @@ class Replacer:
         sub_type = g["sub_type"]
         if sub_type == "posargs":
             if default_value:
-                value = "{}:{}".format(sub_value, default_value)
-            else:
                 value = sub_value
+            else:
+                value = "{}:{}".format(sub_value, default_value)
             return self.reader.getposargs(value)
 
         if not sub_type and not sub_value:
