@@ -228,12 +228,7 @@ class Session(object):
         return retcode
 
     def _add_parallel_summaries(self):
-        if self.config.option.parallel != PARALLEL_OFF and "testenvs" in self.resultlog.dict:
-            result_log = self.resultlog.dict["testenvs"]
-            for tox_env in self.venv_dict.values():
-                data = self._load_parallel_env_report(tox_env)
-                if data and "testenvs" in data and tox_env.name in data["testenvs"]:
-                    result_log[tox_env.name] = data["testenvs"][tox_env.name]
+        pass
 
     @staticmethod
     def _load_parallel_env_report(tox_env):
