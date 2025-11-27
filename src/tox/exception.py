@@ -48,8 +48,8 @@ class MissingSubstitution(Error):
     """placeholder for debugging configurations"""
 
     def __init__(self, name):
-        self.name = name
         super(Error, self).__init__(name)
+        self.name = name
 
 
 class ConfigError(Error):
