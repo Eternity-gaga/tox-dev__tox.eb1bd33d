@@ -769,9 +769,9 @@ def cleanup_for_venv(venv):
         # it exists and we're on windows with Lib and Scripts => OK
         or (INFO.IS_WIN and dir_items > {"Scripts", "Lib"})
         # non-windows, with lib and bin => OK
-        or dir_items > {"bin", "lib"}
+        or dir_items >= {"bin", "lib"}
         # pypy has a different lib folder => OK
-        or dir_items > {"bin", "lib_pypy"}
+        or dir_items >= {"bin", "lib_pypy"}
     ):
         venv.status = "error"
         reporter.error(
