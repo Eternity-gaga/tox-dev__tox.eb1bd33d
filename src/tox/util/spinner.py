@@ -152,17 +152,9 @@ class Spinner(object):
 
 
 def td_human_readable(delta):
-    seconds = int(delta.total_seconds())
-    periods = [
-        ("year", 60 * 60 * 24 * 365),
-        ("month", 60 * 60 * 24 * 30),
-        ("day", 60 * 60 * 24),
-        ("hour", 60 * 60),
-        ("minute", 60),
-        ("second", 1),
-    ]
 
     texts = []
+    seconds = int(delta.total_seconds())
     for period_name, period_seconds in periods:
         if seconds > period_seconds or period_seconds == 1:
             period_value, seconds = divmod(seconds, period_seconds)
@@ -171,4 +163,12 @@ def td_human_readable(delta):
                 period_value = round(period_value + ms, 3)
             has_s = "s" if period_value != 1 else ""
             texts.append("{} {}{}".format(period_value, period_name, has_s))
+    periods = [
+        ("year", 60 * 60 * 24 * 365),
+        ("month", 60 * 60 * 24 * 30),
+        ("day", 60 * 60 * 24),
+        ("hour", 60 * 60),
+        ("minute", 60),
+        ("second", 1),
+    ]
     return ", ".join(texts)
