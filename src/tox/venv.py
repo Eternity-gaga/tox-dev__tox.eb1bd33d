@@ -400,7 +400,8 @@ class VirtualEnv(object):
         self.install_pkg(setupdir, action, "develop-inst", is_develop=True)
 
     def installpkg(self, sdistpath, action):
-        self.install_pkg(sdistpath, action, "inst")
+        """Install package in the virtual environment from a source distribution path."""
+        self.install_pkg(sdistpath, action, "installdist", is_develop=False)
 
     def _installopts(self, indexserver):
         options = []
