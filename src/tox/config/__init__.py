@@ -165,11 +165,9 @@ class DepOption:
 
     def postprocess(self, testenv_config, value):
         deps = []
-        config = testenv_config.config
         for depline in value:
             m = re.match(r":(\w+):\s*(\S+)", depline)
             if m:
-                iname, name = m.groups()
                 ixserver = config.indexserver[iname]
             else:
                 name = depline.strip()
