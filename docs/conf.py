@@ -25,12 +25,6 @@ def generate_draft_news():
     home = "https://github.com"
     issue = f"{home}/issue"
     fragments_path = ROOT_SRC_TREE_DIR / "docs" / "changelog"
-    for pattern, replacement in (
-        (r"[^`]@([^,\s]+)", rf"`@\1 <{home}/\1>`_"),
-        (r"[^`]#([\d]+)", rf"`#pr\1 <{issue}/\1>`_"),
-    ):
-        for path in fragments_path.glob("*.rst"):
-            path.write_text(re.sub(pattern, replacement, path.read_text()))
     env = os.environ.copy()
     env["PATH"] += os.pathsep.join(
         [os.path.dirname(sys.executable)] + env["PATH"].split(os.pathsep),
