@@ -296,4 +296,29 @@ class Session(object):
         show_config(self.config)
 
     def showenvs(self, all_envs=False, description=False):
-        show_envs(self.config, all_envs=all_envs, description=description)
+        """Display information about available environments."""
+        env_list = self.config.envlist_default if not all_envs else self.config.envlist
+        reporter.line("default environments:")
+        max_length = max(len(env) for env in env_list) if env_list else 0
+        for env in env_list:
+            env_config = self.config.envconfigs.get(env)
+            if env_config is None:
+                continue
+            line = "{} -> {}".format(env.ljust(max_length), env_config.description)
+            if description and env_config.description:
+                reporter.line(line)
+            else:
+                reporter.line(env)
+        if all_envs and self.config.envlist_default:
+            reporter.line("\nadditional environments:")
+            additional = set(self.config.envlist) - set(self.config.envlist_default)
+            max_length = max(len(env) for env in additional) if additional else 0
+            for env in sorted(additional):
+                env_config = self.config.envconfigs.get(env)
+                if env_config is None:
+                    continue
+                line = "{} -> {}".format(env.ljust(max_length), env_config.description)
+                if description and env_config.description:
+                    reporter.line(line)
+                else:
+                    reporter.line(env)
