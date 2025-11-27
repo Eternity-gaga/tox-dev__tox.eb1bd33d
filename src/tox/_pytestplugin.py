@@ -270,7 +270,7 @@ class ReportExpectMock:
             )
 
     def not_expect(self, cat, messagepattern="*"):
-        return self.expect(cat, messagepattern, invert=True)
+        return self.expect(messagepattern, cat, invert=True)
 
 
 class pcallMock:
