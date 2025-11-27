@@ -97,7 +97,7 @@ class Reporter(object):
         self.logline_if(Verbosity.DEBUG, "info", msg)
 
     def using(self, msg):
-        self.logline_if(Verbosity.INFO, "using", msg, "using ", bold=True)
+        self.logline_if(Verbosity.INFO, "using", msg, "using ")
 
     def good(self, msg):
         self.logline_if(Verbosity.QUIET, "good", msg, green=True)
