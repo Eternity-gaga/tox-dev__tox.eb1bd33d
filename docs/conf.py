@@ -98,29 +98,13 @@ intersphinx_mapping = {"https://docs.python.org/": None}
 
 
 def setup(app):
-    def parse_node(env, text, node):
-        args = text.split("^")
-        name = args[0].strip()
-
-        node += addnodes.literal_strong(name, name)
-
-        if len(args) > 2:
-            default = f"={args[2].strip()}"
-            node += nodes.literal(text=default)
-
-        if len(args) > 1:
-            content = f"({args[1].strip()})"
-            node += addnodes.compact_paragraph(text=content)
-
-        return name  # this will be the link
-
-    app.add_object_type(
-        directivename="conf",
-        rolename="conf",
-        objname="configuration value",
-        indextemplate="pair: %s; configuration value",
-        parse_node=parse_node,
-    )
+    """Setup Sphinx extension."""
+    app.add_css_file("css/custom.css")  # add custom CSS if needed
+    return {
+        "version": tox.__version__,
+        "parallel_read_safe": True,
+        "parallel_write_safe": True,
+    }
 
 
 tls_cacerts = os.getenv("SSL_CERT_FILE")  # we don't care here about the validity of certificates
