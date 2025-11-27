@@ -577,12 +577,6 @@ def mock_venv(monkeypatch):
         if "pip" in cmd and "install" in cmd:
             cmd = ["python", "-c", "print({!r})".format(cmd)]
         ret = None
-        try:
-            ret = subprocess.Popen(cmd, **kwargs)
-        except tox.exception.InvocationError as exception:  # pragma: no cover
-            ret = exception  # pragma: no cover
-        finally:
-            popen_list.append((kwargs.get("env"), ret, cmd))
         return ret
 
     def build_session(config):
