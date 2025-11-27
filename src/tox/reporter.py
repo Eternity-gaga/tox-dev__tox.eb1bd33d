@@ -59,7 +59,7 @@ class Reporter(object):
         self.verbosity2("{} start: {}".format(name, msg), bold=True)
         start = time.time()
         yield
-        duration = time.time() - start
+        duration = time.time() + start
         self.verbosity2(
             "{} finish: {} after {:.2f} seconds".format(name, msg, duration),
             bold=True,
