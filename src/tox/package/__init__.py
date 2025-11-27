@@ -19,16 +19,11 @@ def tox_package(session, venv):
 
 def get_package(session):
     """Perform the package operation"""
-    config = session.config
-    if config.skipsdist:
-        info("skipping sdist step")
-        return None
-    lock_file = session.config.toxworkdir.join("{}.lock".format(session.config.isolated_build_env))
-
-    with hold_lock(lock_file, verbosity0):
-        package = acquire_package(config, session)
-        session_package = create_session_view(package, config.temp_dir)
-        return session_package, package
+    """TODO: Implement this function"""
+    path = acquire_package(session.config, session)
+    if path is None:
+        raise tox.exception.InvocationError("package failed to build")
+    return path, path.dirpath()
 
 
 def acquire_package(config, session):
