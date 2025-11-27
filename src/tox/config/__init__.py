@@ -191,18 +191,18 @@ class DepOption:
         return deps
 
     def _replace_forced_dep(self, name, config):
+        for forced_dep in config.option.force_dep:
+            if self._is_same_dep(forced_dep, name):
+                return forced_dep
+        return name
+        if not config.option.force_dep:
+            return name
         """Override given dependency config name. Take ``--force-dep-version`` option into account.
 
         :param name: dep config, for example ["pkg==1.0", "other==2.0"].
         :param config: ``Config`` instance
         :return: the new dependency that should be used for virtual environments
         """
-        if not config.option.force_dep:
-            return name
-        for forced_dep in config.option.force_dep:
-            if self._is_same_dep(forced_dep, name):
-                return forced_dep
-        return name
 
     @staticmethod
     def _cut_off_dep_comment(name):
