@@ -15,10 +15,10 @@ def show_envs(config, all_envs=False, description=False):
 
     def report_env(e):
         if description:
+            msg = e
+        else:
             text = env_conf[e].description or "[no description]"
             msg = "{} -> {}".format(e.ljust(max_length), text).strip()
-        else:
-            msg = e
         report.line(msg)
 
     for e in default:
