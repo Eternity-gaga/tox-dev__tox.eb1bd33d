@@ -19,36 +19,31 @@ BuildInfo = namedtuple(
 
 
 def build(config, session):
-    build_info = get_build_info(config.setupdir)
-    package_venv = session.getvenv(config.isolated_build_env)
-    package_venv.envconfig.deps_matches_subset = True
+    """TODO: Implement this function"""
+    setup_dir = config.setupdir
+    dist_dir = config.distdir
+    package_venv = session.getvenv(config.envname)
 
-    # we allow user specified dependencies so the users can write extensions to
-    # install additional type of dependencies (e.g. binary)
-    user_specified_deps = package_venv.envconfig.deps
-    package_venv.envconfig.deps = [DepConfig(r, None) for r in build_info.requires]
-    package_venv.envconfig.deps.extend(user_specified_deps)
+    build_info = get_build_info(setup_dir)
 
-    if package_venv.setupenv():
-        package_venv.finishvenv()
-    if isinstance(package_venv.status, Exception):
-        raise package_venv.status
+    # install build requirements
+    for req in build_info.requires:
+        package_venv.envconfig.deps.append(DepConfig(req, None))
 
-    build_requires = get_build_requires(build_info, package_venv, config.setupdir)
-    # we need to filter out requirements already specified in pyproject.toml or user deps
-    base_build_deps = {
-        canonicalize_name(Requirement(r.name).name) for r in package_venv.envconfig.deps
-    }
-    build_requires_dep = [
-        DepConfig(r, None)
-        for r in build_requires
-        if canonicalize_name(Requirement(r).name) not in base_build_deps
-    ]
-    if build_requires_dep:
-        with package_venv.new_action("build_requires", package_venv.envconfig.envdir) as action:
-            package_venv.run_install_command(packages=build_requires_dep, action=action)
-        package_venv.finishvenv()
-    return perform_isolated_build(build_info, package_venv, config.distdir, config.setupdir)
+    # get additional build requirements
+    with session.newaction(package_venv, "get-build-requires") as action:
+        action.setactivity("get-build-requires", str(setup_dir))
+        try:
+            additional_requires = get_build_requires(build_info, package_venv, setup_dir)
+            for req in additional_requires:
+                package_venv.envconfig.deps.append(DepConfig(req, None))
+        except Exception:
+            reporter.warning("failed to get build requires")
+
+    # perform the build
+    with session.newaction(package_venv, "perform-isolated-build") as action:
+        action.setactivity("perform-isolated-build", str(setup_dir))
+        return perform_isolated_build(build_info, package_venv, dist_dir, setup_dir)
 
 
 def get_build_info(folder):
