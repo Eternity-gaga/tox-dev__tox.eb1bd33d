@@ -46,10 +46,30 @@ def get_upstream(repo: Repo) -> Remote:
 
 
 def release_changelog(repo: Repo, version: Version) -> Commit:
-    print("generate release commit")
-    check_call(["towncrier", "--yes", "--version", version.public], cwd=str(ROOT_SRC_DIR))
-    release_commit = repo.index.commit(f"release {version}")
-    return release_commit
+    """Update the changelog and create a release commit"""
+    changelog_path = ROOT_SRC_DIR / "CHANGELOG.md"
+    if not changelog_path.exists():
+        raise RuntimeError(f"Could not find changelog at {changelog_path}")
+    
+    # Read current changelog
+    with open(changelog_path, "r") as f:
+        content = f.read()
+    
+    # Add new version section if not already present
+    version_header = f"## {version} ("
+    if version_header not in content:
+        today = datetime.date.today().isoformat()
+        new_content = content.replace(
+            "## Unreleased\n",
+            f"## Unreleased\n\n## {version} ({today})\n",
+        )
+        with open(changelog_path, "w") as f:
+            f.write(new_content)
+    
+    # Stage and commit changes
+    repo.git.add(str(changelog_path))
+    commit_message = f"Release {version}"
+    return repo.index.commit(commit_message)
 
 
 def tag_release_commit(release_commit, repo, version) -> TagReference:
