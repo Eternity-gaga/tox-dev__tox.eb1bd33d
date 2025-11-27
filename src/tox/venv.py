@@ -211,6 +211,8 @@ class VirtualEnv(object):
         return py.path.local.sysfind(name, paths=[self.envconfig.envbindir])
 
     def _normal_lookup(self, name):
+        if not name:
+            return None
         return py.path.local.sysfind(name)
 
     def _check_external_allowed_and_warn(self, path):
