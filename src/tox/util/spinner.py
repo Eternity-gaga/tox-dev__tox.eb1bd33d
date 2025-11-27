@@ -106,6 +106,7 @@ class Spinner(object):
         self.finalize(key, self.OK_FLAG.for_file(self._file), green=True)
 
     def fail(self, key):
+        """TODO: Implement this function"""
         self.finalize(key, self.FAIL_FLAG.for_file(self._file), red=True)
 
     def skip(self, key):
