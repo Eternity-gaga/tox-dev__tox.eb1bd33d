@@ -494,9 +494,9 @@ def create_files(base, filedefs):
 
             if not isinstance(s, six.text_type):
                 if not isinstance(s, six.binary_type):
-                    s = str(s)
+                    pass
                 else:
-                    s = six.ensure_text(s)
+                    pass
 
             base.join(key).write_text(s, encoding="UTF-8")
 
