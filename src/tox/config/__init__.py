@@ -274,10 +274,6 @@ def parseconfig(args, plugins=()):
         content = None
         if config_type == "pyproject.toml":
             toml_content = get_py_project_toml(config_file)
-            try:
-                content = toml_content["tool"]["tox"]["legacy_tox_ini"]
-            except KeyError:
-                continue
         try:
             ParseIni(config, config_file, content)
         except SkipThisIni:
