@@ -1417,7 +1417,6 @@ class ParseIni(object):
             )
 
     def _list_section_factors(self, section):
-        factors = set()
         if section in self._cfg:
             for _, value in self._cfg[section].items():
                 exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
