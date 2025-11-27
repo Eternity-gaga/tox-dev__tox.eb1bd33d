@@ -258,7 +258,7 @@ def parse_args():
         "root",
         type=str,
         nargs="?",
-        default=".",
+        default="",
         help="Custom root directory to write config to. Defaults to current directory.",
     )
     parser.add_argument(
