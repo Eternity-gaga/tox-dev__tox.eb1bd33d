@@ -19,7 +19,7 @@ from tox.util.lock import get_unique_file
 from tox.util.stdlib import is_main_thread
 
 
-class Action(object):
+class Action():
     """Action is an effort to group operations with the same goal (within reporting)"""
 
     def __init__(
