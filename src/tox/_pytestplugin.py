@@ -498,7 +498,7 @@ def create_files(base, filedefs):
                 else:
                     s = six.ensure_text(s)
 
-            base.join(key).write_text(s, encoding="UTF-8")
+            base.join(key).write_text(s)
 
 
 @pytest.fixture()
