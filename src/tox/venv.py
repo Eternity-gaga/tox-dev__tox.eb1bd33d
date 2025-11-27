@@ -797,7 +797,7 @@ def tox_testenv_install_deps(venv, action):
         depinfo = ", ".join(map(str, deps))
         action.setactivity("installdeps", depinfo)
         venv._install(deps, action=action)
-    return True  # Return non-None to indicate plugin has completed
+    return True
 
 
 @tox.hookimpl

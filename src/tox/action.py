@@ -176,7 +176,6 @@ class Action(object):
                         # the seek updates internal read buffers
                         input_file_handler.seek(0, 1)
                 input_file_handler.close()
-            out, _ = process.communicate()  # wait to finish
         except KeyboardInterrupt as exception:
             reporter.error("got KeyboardInterrupt signal")
             main_thread = is_main_thread()
