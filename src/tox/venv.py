@@ -61,29 +61,7 @@ class CreationConfig:
 
     @classmethod
     def readconfig(cls, path):
-        try:
-            lines = path.readlines(cr=0)
-            base_resolved_python_info = lines.pop(0).split(None, 1)
-            tox_version, sitepackages, usedevelop, alwayscopy = lines.pop(0).split(None, 4)
-            sitepackages = bool(int(sitepackages))
-            usedevelop = bool(int(usedevelop))
-            alwayscopy = bool(int(alwayscopy))
-            deps = []
-            for line in lines:
-                base_resolved_python_sha256, depstring = line.split(None, 1)
-                deps.append((base_resolved_python_sha256, depstring))
-            base_resolved_python_sha256, base_resolved_python_path = base_resolved_python_info
-            return CreationConfig(
-                base_resolved_python_sha256,
-                base_resolved_python_path,
-                tox_version,
-                sitepackages,
-                usedevelop,
-                deps,
-                alwayscopy,
-            )
-        except Exception:
-            return None
+        pass
 
     def matches_with_reason(self, other, deps_matches_subset=False):
         for attr in (
