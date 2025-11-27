@@ -441,8 +441,6 @@ def initproj(tmpdir):
 
 
 def _path_parts(path):
-    path = path and str(path)  # py.path.local support
-    parts = []
     while path:
         folder, name = os.path.split(path)
         if folder == path:  # root folder
@@ -450,6 +448,8 @@ def _path_parts(path):
         if name:
             parts.append(name)
         path = folder
+    path = path and str(path)  # py.path.local support
+    parts = []
     parts.reverse()
     return parts
 
