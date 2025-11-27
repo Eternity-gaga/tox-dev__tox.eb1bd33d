@@ -32,12 +32,6 @@ def show_config(config):
 
 
 def tox_envs_info(config, parser):
-    if config.envlist_explicit:
-        env_list = config.envlist
-    elif config.option.listenvs:
-        env_list = config.envlist_default
-    else:
-        env_list = list(config.envconfigs.keys())
     for name in env_list:
         env_config = config.envconfigs[name]
         values = OrderedDict(
@@ -46,6 +40,12 @@ def tox_envs_info(config, parser):
         )
         section = "testenv:{}".format(name)
         set_section(parser, section, values)
+    if config.envlist_explicit:
+        env_list = config.envlist
+    elif config.option.listenvs:
+        env_list = config.envlist_default
+    else:
+        env_list = list(config.envconfigs.keys())
 
 
 def tox_info(config, parser):
