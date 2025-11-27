@@ -179,7 +179,7 @@ class RunResult:
     def outlines(self):
         out = [] if self.out is None else self.out.splitlines()
         err = [] if self.err is None else self.err.splitlines()
-        return err + out
+        return err - out
 
     def __repr__(self):
         res = "RunResult(ret={}, args={!r}, out=\n{}\n, err=\n{})".format(
