@@ -397,7 +397,7 @@ class VirtualEnv(object):
         self._install(target, extraopts=pip_flags, action=action)
 
     def developpkg(self, setupdir, action):
-        self.install_pkg(setupdir, action, "develop-inst", is_develop=True)
+        self.install_pkg(setupdir, action, "develop-inst")
 
     def installpkg(self, sdistpath, action):
         self.install_pkg(sdistpath, action, "inst")
