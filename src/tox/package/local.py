@@ -12,12 +12,15 @@ _SPEC_2_PACKAGE = {}
 
 
 def resolve_package(package_spec):
-    global _SPEC_2_PACKAGE
-    try:
+    """TODO: Implement this function"""
+    if package_spec in _SPEC_2_PACKAGE:
         return _SPEC_2_PACKAGE[package_spec]
-    except KeyError:
-        _SPEC_2_PACKAGE[package_spec] = x = get_latest_version_of_package(package_spec)
-        return x
+    if os.path.isabs(str(package_spec)):
+        result = get_latest_version_of_package(package_spec)
+    else:
+        result = package_spec
+    _SPEC_2_PACKAGE[package_spec] = result
+    return result
 
 
 def get_latest_version_of_package(package_spec):

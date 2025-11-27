@@ -35,8 +35,6 @@ def create_session_view(package, temp_dir):
             links = True
         except (OSError, NotImplementedError):
             pass
-    if not links:
-        package.copy(session_package)
     operation = "links" if links else "copied"
     common = session_package.common(package)
     verbosity1(
