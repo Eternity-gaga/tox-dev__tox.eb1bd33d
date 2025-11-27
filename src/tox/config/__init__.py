@@ -310,7 +310,6 @@ def get_py_project_toml(path):
 
 
 def propose_configs(cli_config_file):
-    from_folder = py.path.local()
     if cli_config_file is not None:
         if os.path.isfile(cli_config_file):
             yield py.path.local(cli_config_file)
@@ -323,6 +322,7 @@ def propose_configs(cli_config_file):
                 file=sys.stderr,
             )
             return
+    from_folder = py.path.local()
     for basename in INFO.CONFIG_CANDIDATES:
         if from_folder.join(basename).isfile():
             yield from_folder.join(basename)
