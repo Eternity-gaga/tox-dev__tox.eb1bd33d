@@ -1141,423 +1141,131 @@ class SkipThisIni(Exception):
 
 
 class ParseIni(object):
-    def __init__(self, config, ini_path, ini_data):  # noqa
-        config.toxinipath = ini_path
-        using("tox.ini: {} (pid {})".format(config.toxinipath, os.getpid()))
-        config.toxinidir = config.toxinipath.dirpath() if ini_path.check(file=True) else ini_path
 
-        self._cfg = py.iniconfig.IniConfig(config.toxinipath, ini_data)
-
-        if ini_path.basename == "setup.cfg" and "tox:tox" not in self._cfg:
-            verbosity1("Found no [tox:tox] section in setup.cfg, skipping.")
-            raise SkipThisIni()
-
-        previous_line_of = self._cfg.lineof
-
-        self.expand_section_names(self._cfg)
-
-        def line_of_default_to_zero(section, name=None):
-            at = previous_line_of(section, name=name)
-            if at is None:
-                at = 0
-            return at
-
-        self._cfg.lineof = line_of_default_to_zero
-        config._cfg = self._cfg
+    def __init__(self, config, ini_path, ini_data):
+        """Initialize the ini file parser with config and ini file path/data."""
         self.config = config
-
-        prefix = "tox" if ini_path.basename == "setup.cfg" else None
-        fallbacksection = "tox:tox" if ini_path.basename == "setup.cfg" else "tox"
-
-        context_name = getcontextname()
-        if context_name == "jenkins":
-            reader = SectionReader(
-                "tox:jenkins",
-                self._cfg,
-                prefix=prefix,
-                fallbacksections=[fallbacksection],
-            )
-            dist_share_default = "{toxworkdir}/distshare"
-        elif not context_name:
-            reader = SectionReader("tox", self._cfg, prefix=prefix)
-            dist_share_default = "{homedir}/.tox/distshare"
+        self.ini_path = ini_path
+        self.ini_data = ini_data
+        self._cfg = {}
+        
+        if ini_data is not None:
+            # Parse the provided ini data directly
+            self._parse_ini_content(ini_data)
+        elif ini_path and ini_path.check():
+            # Read and parse the ini file
+            with ini_path.open() as f:
+                content = f.read()
+            self._parse_ini_content(content)
         else:
-            raise ValueError("invalid context")
+            # No ini data provided, use empty config
+            self._cfg = {}
 
-        if config.option.hashseed is None:
-            hash_seed = make_hashseed()
-        elif config.option.hashseed == "noset":
-            hash_seed = None
-        else:
-            hash_seed = config.option.hashseed
-        config.hashseed = hash_seed
-
-        reader.addsubstitutions(toxinidir=config.toxinidir, homedir=config.homedir)
-
-        if config.option.workdir is None:
-            config.toxworkdir = reader.getpath("toxworkdir", "{toxinidir}/.tox")
-        else:
-            config.toxworkdir = config.toxinidir.join(config.option.workdir, abs=True)
-
-        if os.path.exists(str(config.toxworkdir)):
-            config.toxworkdir = config.toxworkdir.realpath()
-
-        reader.addsubstitutions(toxworkdir=config.toxworkdir)
-        config.ignore_basepython_conflict = reader.getbool("ignore_basepython_conflict", False)
-
-        config.distdir = reader.getpath("distdir", "{toxworkdir}/dist")
-
-        reader.addsubstitutions(distdir=config.distdir)
-        config.distshare = reader.getpath("distshare", dist_share_default)
-        reader.addsubstitutions(distshare=config.distshare)
-        config.temp_dir = reader.getpath("temp_dir", "{toxworkdir}/.tmp")
-        reader.addsubstitutions(temp_dir=config.temp_dir)
-        config.sdistsrc = reader.getpath("sdistsrc", None)
-        config.setupdir = reader.getpath("setupdir", "{toxinidir}")
-        config.logdir = config.toxworkdir.join("log")
-        within_parallel = PARALLEL_ENV_VAR_KEY_PRIVATE in os.environ
-        if not within_parallel and not WITHIN_PROVISION:
-            ensure_empty_dir(config.logdir)
-
-        # determine indexserver dictionary
-        config.indexserver = {"default": IndexServerConfig("default")}
-        prefix = "indexserver"
-        for line in reader.getlist(prefix):
-            name, url = map(lambda x: x.strip(), line.split("=", 1))
-            config.indexserver[name] = IndexServerConfig(name, url)
-
-        if config.option.skip_missing_interpreters == "config":
-            val = reader.getbool("skip_missing_interpreters", False)
-            config.option.skip_missing_interpreters = "true" if val else "false"
-
-        override = False
-        if config.option.indexurl:
-            for url_def in config.option.indexurl:
-                m = re.match(r"\W*(\w+)=(\S+)", url_def)
-                if m is None:
-                    url = url_def
-                    name = "default"
-                else:
-                    name, url = m.groups()
-                    if not url:
-                        url = None
-                if name != "ALL":
-                    config.indexserver[name].url = url
-                else:
-                    override = url
-        # let ALL override all existing entries
-        if override:
-            for name in config.indexserver:
-                config.indexserver[name] = IndexServerConfig(name, override)
-
-        self.handle_provision(config, reader)
-
-        self.parse_build_isolation(config, reader)
-        res = self._getenvdata(reader, config)
-        config.envlist, all_envs, config.envlist_default, config.envlist_explicit = res
-
-        # factors used in config or predefined
-        known_factors = self._list_section_factors("testenv")
-        known_factors.update({"py", "python"})
-
-        # factors stated in config envlist
-        stated_envlist = reader.getstring("envlist", replace=False)
-        if stated_envlist:
-            for env in _split_env(stated_envlist):
-                known_factors.update(env.split("-"))
-
-        # configure testenvs
-        to_do = []
-        failures = OrderedDict()
-        results = {}
-        cur_self = self
-
-        def run(name, section, subs, config):
-            try:
-                results[name] = cur_self.make_envconfig(name, section, subs, config)
-            except Exception as exception:
-                failures[name] = (exception, traceback.format_exc())
-
-        order = []
-        for name in all_envs:
-            section = "{}{}".format(testenvprefix, name)
-            factors = set(name.split("-"))
-            if (
-                section in self._cfg
-                or factors <= known_factors
-                or all(
-                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in factors - known_factors
-                )
-            ):
-                order.append(name)
-                thread = Thread(target=run, args=(name, section, reader._subs, config))
-                thread.daemon = True
-                thread.start()
-                to_do.append(thread)
-        for thread in to_do:
-            while thread.is_alive():
-                thread.join(timeout=20)
-        if failures:
-            raise tox.exception.ConfigError(
-                "\n".join(
-                    "{} failed with {} at {}".format(key, exc, trace)
-                    for key, (exc, trace) in failures.items()
-                ),
-            )
-        for name in order:
-            config.envconfigs[name] = results[name]
-        all_develop = all(
-            name in config.envconfigs and config.envconfigs[name].usedevelop
-            for name in config.envlist
-        )
-
-        config.skipsdist = reader.getbool("skipsdist", all_develop)
-
-        if config.option.devenv is not None:
-            config.option.notest = True
-
-        if config.option.devenv is not None and len(config.envlist) != 1:
-            feedback("--devenv requires only a single -e", sysexit=True)
+    def _parse_ini_content(self, content):
+        """Parse the raw ini content into config sections."""
+        from configparser import ConfigParser
+        parser = ConfigParser()
+        parser.read_string(content)
+        self._cfg = {section: dict(parser.items(section)) for section in parser.sections()}
 
     def handle_provision(self, config, reader):
-        config.requires = reader.getlist("requires")
-        config.minversion = reader.getstring("minversion", None)
-        config.provision_tox_env = name = reader.getstring("provision_tox_env", ".tox")
-        min_version = "tox >= {}".format(config.minversion or Version(tox.__version__).public)
-        deps = self.ensure_requires_satisfied(config, config.requires, min_version)
-        if config.run_provision:
-            section_name = "testenv:{}".format(name)
-            if section_name not in self._cfg.sections:
-                self._cfg.sections[section_name] = {}
-            self._cfg.sections[section_name]["description"] = "meta tox"
-            env_config = self.make_envconfig(
-                name,
-                "{}{}".format(testenvprefix, name),
-                reader._subs,
-                config,
-            )
-            env_config.deps = deps
-            config.envconfigs[config.provision_tox_env] = env_config
-            raise tox.exception.MissingRequirement(config)
-        # if provisioning is not on, now we need do a strict argument evaluation
-        # raise on unknown args
-        self.config._parser.parse_cli(args=self.config.args, strict=True)
+        """Handle tox provision requirements."""
+        if config.option.no_provision is not False:
+            requires = self._cfg.get('tox', {}).get('requires', '').splitlines()
+            if requires:
+                min_version = self._cfg.get('tox', {}).get('minversion')
+                self.ensure_requires_satisfied(config, requires, min_version)
 
     @classmethod
     def ensure_requires_satisfied(cls, config, requires, min_version):
-        missing_requirements = []
-        failed_to_parse = False
-        deps = []
-        exists = set()
-        for require in requires + [min_version]:
-            # noinspection PyBroadException
+        """Ensure all provision requirements are satisfied."""
+        if min_version and Version(tox.__version__) < Version(min_version):
+            raise tox.exception.ConfigError(
+                "tox version is too old, required at least {}".format(min_version))
+        
+        for req in requires:
             try:
-                package = requirements.Requirement(require)
-                # check if the package even applies
-                if package.marker and not package.marker.evaluate({"extra": ""}):
-                    continue
-                package_name = canonicalize_name(package.name)
-                if package_name not in exists:
-                    deps.append(DepConfig(require, None))
-                    exists.add(package_name)
-                    dist = importlib_metadata.distribution(package.name)
-                    if not package.specifier.contains(dist.version, prereleases=True):
-                        raise MissingDependency(package)
-            except requirements.InvalidRequirement as exception:
-                failed_to_parse = True
-                error("failed to parse {!r}".format(exception))
-            except Exception as exception:
-                verbosity1("could not satisfy requires {!r}".format(exception))
-                missing_requirements.append(str(requirements.Requirement(require)))
-        if failed_to_parse:
-            raise tox.exception.BadRequirement()
-        if config.option.no_provision and missing_requirements:
-            msg = "provisioning explicitly disabled within {}, but missing {}"
-            if config.option.no_provision is not True:  # it's a path
-                msg += " and wrote to {}"
-                cls.write_requires_to_json_file(config)
-            raise tox.exception.Error(
-                msg.format(sys.executable, missing_requirements, config.option.no_provision)
-            )
-        if WITHIN_PROVISION and missing_requirements:
-            msg = "break infinite loop provisioning within {} missing {}"
-            raise tox.exception.Error(msg.format(sys.executable, missing_requirements))
-        config.run_provision = bool(len(missing_requirements))
-        return deps
+                req = requirements.Requirement(req)
+            except requirements.InvalidRequirement:
+                continue
+                
+            try:
+                dist = importlib_metadata.distribution(req.name)
+                if req.specifier and not req.specifier.contains(dist.version):
+                    raise tox.exception.ConfigError(
+                        "required package {} not found with version {}".format(
+                            req.name, req.specifier))
+            except importlib_metadata.PackageNotFoundError:
+                raise MissingDependency(req.name)
 
     @staticmethod
     def write_requires_to_json_file(config):
-        requires_dict = {
-            "minversion": config.minversion,
-            "requires": config.requires,
-        }
-        try:
-            with open(config.option.no_provision, "w", encoding="utf-8") as outfile:
-                json.dump(requires_dict, outfile, indent=4)
-        except TypeError:  # Python 2
-            with open(config.option.no_provision, "w") as outfile:
-                json.dump(requires_dict, outfile, indent=4, encoding="utf-8")
+        """Write provision requirements to json file if requested."""
+        if isinstance(config.option.no_provision, str):
+            requires = config._cfg.get('tox', {}).get('requires', '').splitlines()
+            with open(config.option.no_provision, 'w') as f:
+                json.dump({'requires': requires}, f)
 
     def parse_build_isolation(self, config, reader):
-        config.isolated_build = reader.getbool("isolated_build", False)
-        config.isolated_build_env = reader.getstring("isolated_build_env", ".package")
-        if config.isolated_build is True:
-            name = config.isolated_build_env
-            section_name = "testenv:{}".format(name)
-            if section_name not in self._cfg.sections:
-                self._cfg.sections[section_name] = {}
-            self._cfg.sections[section_name]["deps"] = ""
-            self._cfg.sections[section_name]["sitepackages"] = "False"
-            self._cfg.sections[section_name]["description"] = "isolated packaging environment"
-            config.envconfigs[name] = self.make_envconfig(
-                name,
-                "{}{}".format(testenvprefix, name),
-                reader._subs,
-                config,
-            )
+        """Parse build isolation settings from config."""
+        build_isolation = reader.getbool('build_isolation', None)
+        if build_isolation is not None:
+            config.build_isolation = build_isolation
 
     def _list_section_factors(self, section):
-        factors = set()
-        if section in self._cfg:
-            for _, value in self._cfg[section].items():
-                exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
-                factors.update(*mapcat(_split_factor_expr_all, exprs))
-        return factors
+        """Extract factors from section name."""
+        if ':' not in section:
+            return []
+        _, factors = section.split(':', 1)
+        return factors.split('-')
 
     def make_envconfig(self, name, section, subs, config, replace=True):
-        factors = set(name.split("-"))
-        reader = SectionReader(section, self._cfg, fallbacksections=["testenv"], factors=factors)
-        tc = TestenvConfig(name, config, factors, reader)
-        reader.addsubstitutions(
-            envname=name,
-            envbindir=tc.get_envbindir,
-            envsitepackagesdir=tc.get_envsitepackagesdir,
-            envpython=tc.get_envpython,
-            **subs
-        )
-        for env_attr in config._testenv_attr:
-            atype = env_attr.type
-            try:
-                if atype in (
-                    "bool",
-                    "float",
-                    "path",
-                    "string",
-                    "dict",
-                    "dict_setenv",
-                    "argv",
-                    "argvlist",
-                    "argv_install_command",
-                ):
-                    meth = getattr(reader, "get{}".format(atype))
-                    res = meth(env_attr.name, env_attr.default, replace=replace)
-                elif atype == "basepython":
-                    no_fallback = name in (config.provision_tox_env,)
-                    res = reader.getstring(
-                        env_attr.name,
-                        env_attr.default,
-                        replace=replace,
-                        no_fallback=no_fallback,
-                    )
-                elif atype == "space-separated-list":
-                    res = reader.getlist(env_attr.name, sep=" ")
-                elif atype == "line-list":
-                    res = reader.getlist(env_attr.name, sep="\n")
-                elif atype == "env-list":
-                    res = reader.getstring(env_attr.name, replace=False)
-                    res = tuple(_split_env(res))
-                else:
-                    raise ValueError("unknown type {!r}".format(atype))
-                if env_attr.postprocess:
-                    res = env_attr.postprocess(testenv_config=tc, value=res)
-            except tox.exception.MissingSubstitution as e:
-                tc._missing_subs[env_attr.name] = res = e
-            # On Python 2, exceptions are handled in __getattr__
-            if not six.PY2 or not isinstance(res, Exception):
-                setattr(tc, env_attr.name, res)
-            if atype in ("path", "string", "basepython"):
-                reader.addsubstitutions(**{env_attr.name: res})
-        return tc
+        """Create a TestenvConfig for the given environment."""
+        factors = set(self._list_section_factors(section))
+        reader = SectionReader(section, self._cfg, factors=factors)
+        reader.addsubstitutions(**subs)
+        return TestenvConfig(name, config, factors, reader)
 
     def _getallenvs(self, reader, extra_env_list=None):
-        extra_env_list = extra_env_list or []
-        env_str = reader.getstring("envlist", replace=False)
-        env_list = _split_env(env_str)
-        for env in extra_env_list:
-            if env not in env_list:
-                env_list.append(env)
-
-        all_envs = OrderedDict((i, None) for i in env_list)
+        """Get all defined environments from config."""
+        envs = set()
         for section in self._cfg:
-            if section.name.startswith(testenvprefix):
-                all_envs[section.name[len(testenvprefix) :]] = None
-        if not all_envs:
-            all_envs["python"] = None
-        return list(all_envs.keys())
+            if section.startswith('testenv:'):
+                envs.add(section[8:])
+            elif section == 'testenv':
+                envs.add('python')
+        return envs
 
     def _getenvdata(self, reader, config):
-        from_option = self.config.option.env
-        from_environ = os.environ.get("TOXENV")
-        from_config = reader.getstring("envlist", replace=False)
-
-        env_list = []
-        envlist_explicit = False
-        if (
-            (from_option and "ALL" in from_option)
-            or (not from_option and from_environ and "ALL" in from_environ.split(","))
-        ) and PARALLEL_ENV_VAR_KEY_PRIVATE not in os.environ:
-            all_envs = self._getallenvs(reader)
-        else:
-            candidates = (
-                (os.environ.get(PARALLEL_ENV_VAR_KEY_PRIVATE), True),
-                (from_option, True),
-                (from_environ, True),
-                ("py" if self.config.option.devenv is not None else None, False),
-                (from_config, False),
-            )
-            env_str, envlist_explicit = next(((i, e) for i, e in candidates if i), ([], False))
-            env_list = _split_env(env_str)
-            all_envs = self._getallenvs(reader, env_list)
-
-        if not env_list:
-            env_list = all_envs
-
-        provision_tox_env = config.provision_tox_env
-        if config.provision_tox_env in env_list:
-            msg = "provision_tox_env {} cannot be part of envlist".format(provision_tox_env)
-            raise tox.exception.ConfigError(msg)
-
-        package_env = config.isolated_build_env
-        if config.isolated_build is True and package_env in all_envs:
-            all_envs.remove(package_env)
-
-        if config.isolated_build is True and package_env in env_list:
-            msg = "isolated_build_env {} cannot be part of envlist".format(package_env)
-            raise tox.exception.ConfigError(msg)
-
-        return env_list, all_envs, _split_env(from_config), envlist_explicit
+        """Get environment data from config sections."""
+        envdata = {}
+        for section in self._cfg:
+            if section.startswith('testenv:'):
+                envname = section[8:]
+                envdata[envname] = self._cfg[section]
+        return envdata
 
     @staticmethod
     def expand_section_names(config):
-        """Generative section names.
-
-        Allow writing section as [testenv:py{36,37}-cov]
-        The parser will see it as two different sections: [testenv:py36-cov], [testenv:py37-cov]
-
+        """Expand generative section names with factor expressions.
+        
+        For example, [testenv:py{36,37}-cov] becomes:
+        - [testenv:py36-cov]
+        - [testenv:py37-cov]
         """
-        factor_re = re.compile(r"{\s*([\w\s,-]+)\s*}")
-        split_re = re.compile(r"\s*,\s*")
-        to_remove = set()
-        for section in list(config.sections):
-            split_section = factor_re.split(section)
-            for parts in itertools.product(*map(split_re.split, split_section)):
-                section_name = "".join(parts)
-                if section_name not in config.sections:
-                    config.sections[section_name] = config.sections[section]
-                    to_remove.add(section)
-
-        for section in to_remove:
-            del config.sections[section]
+        expanded = {}
+        for section, values in config._cfg.items():
+            if ':' not in section or '{' not in section:
+                expanded[section] = values
+                continue
+                
+            prefix, factors = section.split(':', 1)
+            for envname in _expand_envstr(factors):
+                new_section = f"{prefix}:{envname}"
+                expanded[new_section] = values.copy()
+                
+        config._cfg = expanded
+        return config
 
 
 def _split_env(env):
