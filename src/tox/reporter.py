@@ -66,9 +66,10 @@ class Reporter(object):
         )
 
     def separator(self, of, msg, level):
+        """TODO: Implement this function"""
         if self.verbosity >= level:
-            self.reported_lines.append(("separator", "- summary -"))
-            self.tw.sep(of, msg)
+            separator_line = "--- {} ---".format(msg)
+            self.logline(of, separator_line)
 
     def logline_if(self, level, of, msg, key=None, **kwargs):
         if self.verbosity >= level:
