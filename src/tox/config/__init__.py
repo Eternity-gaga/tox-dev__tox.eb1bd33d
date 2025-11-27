@@ -2091,8 +2091,9 @@ class CommandParser(object):
         def accumulate():
             ps.word += cur_char
 
-        def push_substitution():
-            ps.depth += 1
+        def push_substitution(self):
+            """Increment substitution depth counter when encountering '{'"""
+            self.depth += 1
 
         def pop_substitution():
             ps.depth -= 1
