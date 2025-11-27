@@ -496,7 +496,7 @@ class VirtualEnv(object):
             env = {}
             for env_key in self.envconfig.passenv:
                 if env_key in os.environ:
-                    env[env_key] = os.environ[env_key]
+                    pass
         else:
             # for executing non-test commands we use the full
             # invocation environment
