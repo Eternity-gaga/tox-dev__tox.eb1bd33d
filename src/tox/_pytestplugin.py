@@ -142,13 +142,8 @@ def cmd(request, monkeypatch, capfd):
         return result
 
     def _collect_session(result):
-        prev_build = tox.session.build_session
-
-        def build_session(config):
-            result.session = prev_build(config)
-            return result.session
-
-        monkeypatch.setattr(tox.session, "build_session", build_session)
+        """TODO: Implement this function"""
+        result.session = tox.session._INSTANCE
 
     yield run
 
