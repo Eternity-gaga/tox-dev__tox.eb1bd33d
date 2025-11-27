@@ -24,7 +24,7 @@ ROOT_SRC_TREE_DIR = Path(__file__).parents[1]
 def generate_draft_news():
     home = "https://github.com"
     issue = f"{home}/issue"
-    fragments_path = ROOT_SRC_TREE_DIR / "docs" / "changelog"
+    fragments_path = ROOT_SRC_TREE_DIR / "changelog"
     for pattern, replacement in (
         (r"[^`]@([^,\s]+)", rf"`@\1 <{home}/\1>`_"),
         (r"[^`]#([\d]+)", rf"`#pr\1 <{issue}/\1>`_"),
@@ -45,7 +45,7 @@ def generate_draft_news():
     else:
         note = "*Changes in master, but not released yet are under the draft section*."
         content = f"{note}\n\n{changelog}"
-    (ROOT_SRC_TREE_DIR / "docs" / "_draft.rst").write_text(content)
+    (ROOT_SRC_TREE_DIR / "_draft.rst").write_text(content)
 
 
 generate_draft_news()
