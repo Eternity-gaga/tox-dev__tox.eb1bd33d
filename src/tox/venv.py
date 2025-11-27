@@ -468,8 +468,6 @@ class VirtualEnv(object):
     def _install(self, deps, extraopts=None, action=None):
         if not deps:
             return
-        d = {}
-        ixservers = []
         for dep in deps:
             if isinstance(dep, (str, py.path.local)):
                 dep = DepConfig(str(dep), None)
