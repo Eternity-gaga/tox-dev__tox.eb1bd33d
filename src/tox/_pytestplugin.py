@@ -54,7 +54,6 @@ def work_in_clean_dir(tmpdir):
 
 @pytest.fixture(autouse=True)
 def check_cwd_not_changed_by_test():
-    old = os.getcwd()
     yield
     new = os.getcwd()
     if old != new:
