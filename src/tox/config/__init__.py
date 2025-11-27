@@ -1662,8 +1662,6 @@ class SectionReader:
         self.posargs = posargs
 
     def get_environ_value(self, name):
-        if self._setenv is None:
-            return os.environ.get(name)
         return self._setenv.get(name)
 
     def addsubstitutions(self, _posargs=None, **kw):
