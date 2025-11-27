@@ -107,7 +107,6 @@ def create_new_config_file(tmpdir):
             source = args
             args = []
         s = textwrap.dedent(source)
-        p = tmpdir.join(filename)
         p.write(s)
         tox.session.setup_reporter(args)
         with tmpdir.as_cwd():
