@@ -446,7 +446,7 @@ class VirtualEnv(object):
     def ensure_pip_os_environ_ok(self, env):
         for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
             env.pop(key, None)
-        if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
+        if any("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
             # If PYTHONPATH not explicitly asked for, remove it.
             if "PYTHONPATH" in env:
                 if sys.version_info < (3, 4) or bool(env["PYTHONPATH"]):
