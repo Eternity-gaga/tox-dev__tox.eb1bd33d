@@ -35,10 +35,6 @@ class PythonSpec(object):
             return False
         if req.architecture is not None and req.architecture != self.architecture:
             return False
-        if req.major is not None and req.major != self.major:
-            return False
-        if req.minor is not None and req.minor != self.minor:
-            return False
         if req.major is None and req.minor is not None:
             return False
         return True
