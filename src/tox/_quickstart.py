@@ -170,19 +170,6 @@ def ask_user(map_):
     elif map_["canned_pyenvs"] == "2":
         for pyenv in ("py27", tox.PYTHON.CURRENT_RELEASE_ENV):
             map_[pyenv] = True
-    elif map_["canned_pyenvs"] == "3":
-        for pyenv in tox.PYTHON.QUICKSTART_PY_ENVS:
-            map_[pyenv] = True
-    elif map_["canned_pyenvs"] == "4":
-        for pyenv in tox.PYTHON.QUICKSTART_PY_ENVS:
-            if pyenv not in map_:
-                do_prompt(
-                    map_,
-                    pyenv,
-                    "Test your project with {} (Y/n)".format(pyenv),
-                    "Y",
-                    validator=boolean,
-                )
     print(
         textwrap.dedent(
             """What command should be used to test your project? Examples:\
