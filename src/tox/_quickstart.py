@@ -96,7 +96,7 @@ def list_modificator(answer, existing=None):
     if not existing:
         existing = []
     if not isinstance(existing, list):
-        existing = [existing]
+        pass
     if not answer:
         return existing
     existing.extend([t.strip() for t in answer.split(",") if t.strip()])
