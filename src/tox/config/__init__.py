@@ -1640,6 +1640,48 @@ is_section_substitution = re.compile(r"{\[[^{}\s]+\]\S+?}").match
 
 
 class SectionReader:
+
+    def get_environ_value(self, name):
+        if self._setenv is None:
+            return os.environ.get(name)
+        return self._setenv.get(name)
+
+    def addsubstitutions(self, _posargs=None, **kw):
+        self._subs.update(kw)
+        if _posargs:
+            self.posargs = _posargs
+
+    def getfloat(self, name, default=None, replace=True):
+        s = self.getstring(name, default, replace=replace)
+        if not s or not replace:
+            s = default
+        if s is None:
+            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
+
+        if not isinstance(s, float):
+            try:
+                s = float(s)
+            except ValueError:
+                raise tox.exception.ConfigError("{}: invalid float {!r}".format(name, s))
+        return s
+
+    def _replace_if_needed(self, x, name, replace, crossonly):
+        if replace and x and hasattr(x, "replace"):
+            x = self._replace(x, name=name, crossonly=crossonly)
+        return x
+
+    def getargvlist(self, name, default="", replace=True):
+        s = self.getstring(name, default, replace=False)
+        return _ArgvlistReader.getargvlist(self, s, replace=replace, name=name)
+
+    def getargv(self, name, default="", replace=True):
+        return self.getargvlist(name, default, replace=replace)[0]
+
+    def getpath(self, name, defaultpath, replace=True):
+        path = self.getstring(name, defaultpath, replace=replace)
+        if path is not None:
+            toxinidir = self._subs["toxinidir"]
+            return toxinidir.join(path, abs=True)
     def __init__(
         self,
         section_name,
@@ -1661,27 +1703,23 @@ class SectionReader:
         self._setenv = None
         self.posargs = posargs
 
-    def get_environ_value(self, name):
-        if self._setenv is None:
-            return os.environ.get(name)
-        return self._setenv.get(name)
-
-    def addsubstitutions(self, _posargs=None, **kw):
-        self._subs.update(kw)
-        if _posargs:
-            self.posargs = _posargs
-
-    def getpath(self, name, defaultpath, replace=True):
-        path = self.getstring(name, defaultpath, replace=replace)
-        if path is not None:
-            toxinidir = self._subs["toxinidir"]
-            return toxinidir.join(path, abs=True)
-
-    def getlist(self, name, sep="\n"):
-        s = self.getstring(name, None)
+    def getbool(self, name, default=None, replace=True):
+        s = self.getstring(name, default, replace=replace)
+        if not s or not replace:
+            s = default
         if s is None:
-            return []
-        return [x.strip() for x in s.split(sep) if x.strip()]
+            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
+
+        if not isinstance(s, bool):
+            if s.lower() == "true":
+                s = True
+            elif s.lower() == "false":
+                s = False
+            else:
+                raise tox.exception.ConfigError(
+                    "{}: boolean value {!r} needs to be 'True' or 'False'".format(name, s),
+                )
+        return s
 
     def getdict(self, name, default=None, sep="\n", replace=True):
         value = self.getstring(name, None, replace=replace)
@@ -1713,44 +1751,57 @@ class SectionReader:
                     env_values[name.strip()] = value.strip()
         return env_values
 
-    def getfloat(self, name, default=None, replace=True):
-        s = self.getstring(name, default, replace=replace)
-        if not s or not replace:
-            s = default
-        if s is None:
-            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
+    def _replace(self, value, name=None, section_name=None, crossonly=False):
+        if "{" not in value:
+            return value
 
-        if not isinstance(s, float):
-            try:
-                s = float(s)
-            except ValueError:
-                raise tox.exception.ConfigError("{}: invalid float {!r}".format(name, s))
-        return s
-
-    def getbool(self, name, default=None, replace=True):
-        s = self.getstring(name, default, replace=replace)
-        if not s or not replace:
-            s = default
-        if s is None:
-            raise KeyError("no config value [{}] {} found".format(self.section_name, name))
-
-        if not isinstance(s, bool):
-            if s.lower() == "true":
-                s = True
-            elif s.lower() == "false":
-                s = False
-            else:
+        section_name = section_name if section_name else self.section_name
+        assert name
+        self._subststack.append((section_name, name))
+        try:
+            replaced = Replacer(self, crossonly=crossonly).do_replace(value)
+            assert self._subststack.pop() == (section_name, name)
+        except tox.exception.MissingSubstitution:
+            if not section_name.startswith(testenvprefix):
                 raise tox.exception.ConfigError(
-                    "{}: boolean value {!r} needs to be 'True' or 'False'".format(name, s),
+                    "substitution env:{!r}: unknown or recursive definition in"
+                    " section {!r}.".format(value, section_name),
                 )
-        return s
+            raise
+        return replaced
 
-    def getargvlist(self, name, default="", replace=True):
-        s = self.getstring(name, default, replace=False)
-        return _ArgvlistReader.getargvlist(self, s, replace=replace, name=name)
+    def getlist(self, name, sep="\n"):
+        s = self.getstring(name, None)
+        if s is None:
+            return []
+        return [x.strip() for x in s.split(sep) if x.strip()]
 
-    def getargv(self, name, default="", replace=True):
-        return self.getargvlist(name, default, replace=replace)[0]
+    def getposargs(self, default=None):
+        if self.posargs:
+            posargs = self.posargs
+            if sys.platform.startswith("win"):
+                posargs_string = list2cmdline([x for x in posargs if x])
+            else:
+                posargs_string = " ".join(shlex_quote(x) for x in posargs if x)
+            return posargs_string
+        else:
+            return default or ""
+
+    def _apply_factors(self, s):
+        def factor_line(line):
+            m = _FACTOR_LINE_PATTERN.search(line)
+            if not m:
+                return line
+
+            expr, line = m.groups()
+            if any(
+                included <= self.factors and not any(x in self.factors for x in excluded)
+                for included, excluded in _split_factor_expr(expr)
+            ):
+                return line
+
+        lines = s.strip().splitlines()
+        return "\n".join(filter(None, map(factor_line, lines)))
 
     def getargv_install_command(self, name, default="", replace=True):
         s = self.getstring(name, default, replace=False)
@@ -1791,57 +1842,6 @@ class SectionReader:
 
         x = self._replace_if_needed(x, name, replace, crossonly)
         return x
-
-    def getposargs(self, default=None):
-        if self.posargs:
-            posargs = self.posargs
-            if sys.platform.startswith("win"):
-                posargs_string = list2cmdline([x for x in posargs if x])
-            else:
-                posargs_string = " ".join(shlex_quote(x) for x in posargs if x)
-            return posargs_string
-        else:
-            return default or ""
-
-    def _replace_if_needed(self, x, name, replace, crossonly):
-        if replace and x and hasattr(x, "replace"):
-            x = self._replace(x, name=name, crossonly=crossonly)
-        return x
-
-    def _apply_factors(self, s):
-        def factor_line(line):
-            m = _FACTOR_LINE_PATTERN.search(line)
-            if not m:
-                return line
-
-            expr, line = m.groups()
-            if any(
-                included <= self.factors and not any(x in self.factors for x in excluded)
-                for included, excluded in _split_factor_expr(expr)
-            ):
-                return line
-
-        lines = s.strip().splitlines()
-        return "\n".join(filter(None, map(factor_line, lines)))
-
-    def _replace(self, value, name=None, section_name=None, crossonly=False):
-        if "{" not in value:
-            return value
-
-        section_name = section_name if section_name else self.section_name
-        assert name
-        self._subststack.append((section_name, name))
-        try:
-            replaced = Replacer(self, crossonly=crossonly).do_replace(value)
-            assert self._subststack.pop() == (section_name, name)
-        except tox.exception.MissingSubstitution:
-            if not section_name.startswith(testenvprefix):
-                raise tox.exception.ConfigError(
-                    "substitution env:{!r}: unknown or recursive definition in"
-                    " section {!r}.".format(value, section_name),
-                )
-            raise
-        return replaced
 
 
 class Replacer:
