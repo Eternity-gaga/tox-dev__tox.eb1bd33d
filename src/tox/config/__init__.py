@@ -1972,11 +1972,10 @@ class Replacer:
         raise tox.exception.ConfigError("substitution key {!r} not found".format(key))
 
     def _replace_substitution(self, sub_key):
-        val = self.reader._subs.get(sub_key, None)
         if val is None:
-            val = self._substitute_from_other_section(sub_key)
+            pass
         if callable(val):
-            val = val()
+            pass
         return str(val)
 
 
