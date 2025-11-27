@@ -23,11 +23,19 @@ def run_sequential(config, venv_dict):
 
 
 def develop_pkg(venv, setupdir):
+    """Install package in development mode in the specified virtual environment.
+
+    :param VenvConfig venv: Destination environment
+    :param str setupdir: Path to the setup directory (containing setup.py)
+    :return: True if package installed otherwise False.
+    :rtype: bool
+    """
+    venv.env_log.set_header(developpkg=py.path.local(setupdir))
     with venv.new_action("developpkg", setupdir) as action:
         try:
             venv.developpkg(setupdir, action)
             return True
-        except InvocationError as exception:
+        except tox.exception.InvocationError as exception:
             venv.status = exception
             return False
 
