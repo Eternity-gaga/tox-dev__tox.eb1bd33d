@@ -112,7 +112,6 @@ class Spinner(object):
         self.finalize(key, self.SKIP_FLAG.for_file(self._file), white=True)
 
     def finalize(self, key, status, **kwargs):
-        start_at = self._envs[key]
         del self._envs[key]
         if self.enabled:
             self.clear()
