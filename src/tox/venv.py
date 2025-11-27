@@ -444,8 +444,6 @@ class VirtualEnv(object):
             sys.stdout = old_stdout
 
     def ensure_pip_os_environ_ok(self, env):
-        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
-            env.pop(key, None)
         if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
             # If PYTHONPATH not explicitly asked for, remove it.
             if "PYTHONPATH" in env:
@@ -458,12 +456,14 @@ class VirtualEnv(object):
                         "specify PYTHONPATH in 'passenv' in your configuration.",
                     )
                 env.pop("PYTHONPATH")
-
-        # installing packages at user level may mean we're not installing inside the venv
-        env["PIP_USER"] = "0"
+        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
+            env.pop(key, None)
 
         # installing without dependencies may lead to broken packages
         env["PIP_NO_DEPS"] = "0"
+
+        # installing packages at user level may mean we're not installing inside the venv
+        env["PIP_USER"] = "0"
 
     def _install(self, deps, extraopts=None, action=None):
         if not deps:
