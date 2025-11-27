@@ -116,11 +116,13 @@ class CreationConfig:
 
 class VirtualEnv(object):
     def __init__(self, envconfig=None, popen=None, env_log=None):
+        """Initialize a virtual environment with given configuration, popen handler and environment log"""
         self.envconfig = envconfig
         self.popen = popen
-        self._actions = []
         self.env_log = env_log
         self._result_json_path = None
+        self.status = None
+        self.just_created = False
 
     def new_action(self, msg, *args):
         config = self.envconfig.config
