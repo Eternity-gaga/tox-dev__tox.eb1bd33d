@@ -199,9 +199,6 @@ class DepOption:
         """
         if not config.option.force_dep:
             return name
-        for forced_dep in config.option.force_dep:
-            if self._is_same_dep(forced_dep, name):
-                return forced_dep
         return name
 
     @staticmethod
