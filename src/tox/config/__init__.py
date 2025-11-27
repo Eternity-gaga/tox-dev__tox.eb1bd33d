@@ -2055,10 +2055,12 @@ class _ArgvlistReader:
 
 class CommandParser(object):
     class State(object):
+
         def __init__(self):
-            self.word = ""
-            self.depth = 0
-            self.yield_words = []
+            """Initialize the parser state"""
+            self.word = ""  # current word being accumulated
+            self.depth = 0  # current nesting level of substitutions
+            self.yield_words = []  # list of words to be yielded
 
     def __init__(self, command):
         self.command = command
