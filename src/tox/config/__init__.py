@@ -2030,6 +2030,8 @@ class _ArgvlistReader:
         # string is then broken up into exec argv components using
         # shlex.
         if replace:
+            newcommand = command
+        else:
             newcommand = ""
             for word in CommandParser(command).words():
                 if word == "[]":
@@ -2042,8 +2044,6 @@ class _ArgvlistReader:
                 new_word = Replacer._unescape(new_word)
                 new_arg += new_word
                 newcommand += new_arg
-        else:
-            newcommand = command
 
         # Construct shlex object that will not escape any values,
         # use all values as is in argv.
