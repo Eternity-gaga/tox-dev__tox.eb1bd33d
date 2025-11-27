@@ -91,8 +91,6 @@ class Spinner(object):
             if self._spinner_thread:
                 self._stop_spinner.set()
                 self._spinner_thread.join()
-
-            self._frame_index = 0
             if self.enabled:
                 self.clear()
                 self.enable_cursor()
