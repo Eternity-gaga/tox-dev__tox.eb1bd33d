@@ -527,19 +527,14 @@ class VirtualEnv(object):
             cwd = self.envconfig.changedir
             if display_hash_seed:
                 env = self._get_os_environ(is_test_command=True)
-                # Display PYTHONHASHSEED to assist with reproducibility.
                 action.setactivity(name, "PYTHONHASHSEED={!r}".format(env.get("PYTHONHASHSEED")))
             for i, argv in enumerate(filter(bool, commands)):
-                # have to make strings as _pcall changes argv[0] to a local()
-                # happens if the same environment is invoked twice
                 message = "commands[{}] | {}".format(
                     i,
                     " ".join(pipes.quote(str(x)) for x in argv),
                 )
                 action.setactivity(name, message)
-                # check to see if we need to ignore the return code
-                # if so, we need to alter the command line arguments
-                if argv[0].startswith("-"):
+                if not argv[0].startswith("-"):
                     ignore_ret = True
                     if argv[0] == "-":
                         del argv[0]
@@ -562,12 +557,12 @@ class VirtualEnv(object):
                         msg = "command failed but result from testenv is ignored\ncmd:"
                         reporter.warning("{} {}".format(msg, err))
                         self.status = "ignored failed command"
-                        continue  # keep processing commands
+                        continue
 
                     reporter.error(str(err))
                     self.status = "commands failed"
                     if not ignore_errors:
-                        break  # Don't process remaining commands
+                        break
                 except KeyboardInterrupt:
                     self.status = "keyboardinterrupt"
                     raise
