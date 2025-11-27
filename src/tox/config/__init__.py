@@ -1480,20 +1480,22 @@ class ParseIni(object):
         return tc
 
     def _getallenvs(self, reader, extra_env_list=None):
-        extra_env_list = extra_env_list or []
-        env_str = reader.getstring("envlist", replace=False)
-        env_list = _split_env(env_str)
-        for env in extra_env_list:
-            if env not in env_list:
-                env_list.append(env)
-
-        all_envs = OrderedDict((i, None) for i in env_list)
-        for section in self._cfg:
-            if section.name.startswith(testenvprefix):
-                all_envs[section.name[len(testenvprefix) :]] = None
-        if not all_envs:
-            all_envs["python"] = None
-        return list(all_envs.keys())
+        """Return all testenv names from config sections and extra_env_list."""
+        sections = self._cfg.sections
+        envs = set()
+    
+        # Get environments from testenv sections
+        for section in sections:
+            if section.startswith(testenvprefix):
+                env_name = section[len(testenvprefix):]
+                envs.add(env_name)
+    
+        # Add any extra environments from command line or env var
+        if extra_env_list:
+            for env in extra_env_list:
+                envs.update(env.split("-"))
+    
+        return sorted(envs)
 
     def _getenvdata(self, reader, config):
         from_option = self.config.option.env
