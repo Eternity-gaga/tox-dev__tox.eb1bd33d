@@ -1809,20 +1809,50 @@ class SectionReader:
         return x
 
     def _apply_factors(self, s):
-        def factor_line(line):
-            m = _FACTOR_LINE_PATTERN.search(line)
-            if not m:
-                return line
+        """Apply factor-based substitutions to a string value.
+    
+        Expands or removes parts of the string based on which factors are active
+        for the current environment. Handles both positive and negated factors.
+        """
+        if not s or '{' not in s:
+            return s
 
-            expr, line = m.groups()
-            if any(
-                included <= self.factors and not any(x in self.factors for x in excluded)
-                for included, excluded in _split_factor_expr(expr)
-            ):
-                return line
-
-        lines = s.strip().splitlines()
-        return "\n".join(filter(None, map(factor_line, lines)))
+        parts = []
+        pos = 0
+        for match in re.finditer(r'\{([^}]+)\}', s):
+            # Add text before the match
+            parts.append(s[pos:match.start()])
+            pos = match.end()
+        
+            # Process the factor expression
+            expr = match.group(1)
+            variants = [v.strip() for v in expr.split(',')]
+        
+            # Check each variant against active factors
+            for variant in variants:
+                required_factors = set()
+                negated_factors = set()
+            
+                # Split into individual factors
+                for factor in variant.split('-'):
+                    factor = factor.strip()
+                    if not factor:
+                        continue
+                    if factor.startswith('!'):
+                        negated_factors.add(factor[1:])
+                    else:
+                        required_factors.add(factor)
+            
+                # Check if all required factors are present and no negated factors
+                if (required_factors.issubset(self.factors) and 
+                    not negated_factors.intersection(self.factors)):
+                    parts.append(variant.replace('-', ''))
+                    break
+    
+        # Add remaining text after last match
+        parts.append(s[pos:])
+    
+        return ''.join(parts)
 
     def _replace(self, value, name=None, section_name=None, crossonly=False):
         if "{" not in value:
