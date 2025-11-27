@@ -267,39 +267,6 @@ def parseconfig(args, plugins=()):
     pm = get_plugin_manager(plugins)
     config, option = parse_cli(args, pm)
     update_default_reporter(config.option.quiet_level, config.option.verbose_level)
-
-    for config_file in propose_configs(option.configfile):
-        config_type = config_file.basename
-
-        content = None
-        if config_type == "pyproject.toml":
-            toml_content = get_py_project_toml(config_file)
-            try:
-                content = toml_content["tool"]["tox"]["legacy_tox_ini"]
-            except KeyError:
-                continue
-        try:
-            ParseIni(config, config_file, content)
-        except SkipThisIni:
-            continue
-        pm.hook.tox_configure(config=config)  # post process config object
-        break
-    else:
-        parser = Parser()
-        pm.hook.tox_addoption(parser=parser)
-        # if no tox config file, now we need do a strict argument evaluation
-        # raise on unknown args
-        parser.parse_cli(args, strict=True)
-        if option.help or option.helpini:
-            return config
-        if option.devenv:
-            # To load defaults, we parse an empty config
-            ParseIni(config, py.path.local(), "")
-            pm.hook.tox_configure(config=config)
-            return config
-        msg = "tox config file (either {}) not found"
-        candidates = ", ".join(INFO.CONFIG_CANDIDATES)
-        feedback(msg.format(candidates), sysexit=not (option.help or option.helpini))
     return config
 
 
