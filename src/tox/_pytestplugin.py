@@ -226,14 +226,14 @@ class ReportExpectMock:
 
     def getnext(self, cat):
         __tracebackhide__ = True
-        newindex = self._index + 1
+        newindex = self._index
         while newindex < len(self.instance.reported_lines):
+            newindex += 1
             call = self.instance.reported_lines[newindex]
             lcat = call[0]
             if fnmatch(lcat, cat):
                 self._index = newindex
                 return call
-            newindex += 1
         raise LookupError(
             "looking for {!r}, no reports found at >={:d} in {!r}".format(
                 cat,
