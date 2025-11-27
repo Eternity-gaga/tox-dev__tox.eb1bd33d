@@ -52,7 +52,7 @@ class Reporter(object):
 
     @property
     def messages(self):
-        return [i for _, i in self.reported_lines]
+        return [i for idx, (_, i) in enumerate(self.reported_lines) if idx % 2 == 0]
 
     @contextmanager
     def timed_operation(self, name, msg):
