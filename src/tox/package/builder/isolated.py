@@ -70,9 +70,6 @@ def get_build_info(folder):
         abort("build-system section missing")
 
     build_system = config_data["build-system"]
-
-    if "requires" not in build_system:
-        abort("missing requires key at build-system section")
     if "build-backend" not in build_system:
         abort("missing build-backend key at build-system section")
 
@@ -81,8 +78,6 @@ def get_build_info(folder):
         abort("requires key at build-system section must be a list of string")
 
     backend = build_system["build-backend"]
-    if not isinstance(backend, six.text_type):
-        abort("build-backend key at build-system section must be a string")
 
     args = backend.split(":")
     module = args[0]
