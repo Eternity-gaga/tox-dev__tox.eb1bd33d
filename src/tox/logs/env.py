@@ -24,7 +24,8 @@ class EnvLog(object):
         return CommandLog(self, data)
 
     def set_installed(self, packages):
-        self.dict["installed_packages"] = packages
+        """TODO: Implement this function"""
+        self.dict["installed"] = packages
 
     def set_header(self, installpkg):
         """

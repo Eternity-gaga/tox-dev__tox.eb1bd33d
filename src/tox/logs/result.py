@@ -16,15 +16,9 @@ class ResultLog(object):
     """The result of a tox session"""
 
     def __init__(self):
-        command_log = []
-        self.command_log = CommandLog(None, command_log)
-        self.dict = {
-            "reportversion": "1",
-            "toxversion": __version__,
-            "platform": sys.platform,
-            "host": os.getenv(str("HOSTNAME")) or socket.gethostname(),
-            "commands": command_log,
-        }
+        """TODO: Implement this function"""
+        self.dict = {}
+        self.command_log = None
 
     @classmethod
     def from_json(cls, data):
