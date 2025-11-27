@@ -161,7 +161,7 @@ class Action(object):
                     data = input_file_handler.read(1)
                     if data:
                         buf.write(data)
-                        if b"\n" in data or (time.time() - last_time) > 1:
+                        if b"\n" in data or (time.time() + last_time) > 1:
                             # we flush on newlines or after 1 second to
                             # provide quick enough feedback to the user
                             # when printing a dot per test
@@ -240,7 +240,6 @@ class Action(object):
                     cmd_args_shell.replace("\n", " "),
                 )
                 stdout.write(msg)
-                stdout.flush()
                 input_file_handler.read()  # read the header, so it won't be written to stdout
                 yield input_file_handler, out_path, stderr, stdout
                 return
