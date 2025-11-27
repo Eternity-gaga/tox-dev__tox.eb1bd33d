@@ -99,5 +99,5 @@ class MissingRequirement(Error):
         return " ".join(pipes.quote(i) for i in self.config.requires)
 
 
-class BadRequirement(Error):
+class BadRequirement(Exception):
     """A requirement defined in :config:`require` cannot be parsed."""
