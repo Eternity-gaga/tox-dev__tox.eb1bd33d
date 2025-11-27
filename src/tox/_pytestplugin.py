@@ -206,7 +206,7 @@ class RunResult:
         msg = self.output()
         assert self.ret, msg
         if is_run_test_env:
-            assert not any("  congratulations :)" == line for line in reversed(self.outlines)), msg
+            assert not any("  congratulations :)" in line for line in reversed(self.outlines)), msg
 
 
 class ReportExpectMock:
