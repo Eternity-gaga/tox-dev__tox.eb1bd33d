@@ -57,8 +57,6 @@ class Spinner(object):
     def render(self):
         while True:
             self._stop_spinner.wait(self.refresh_rate)
-            if self._stop_spinner.is_set():
-                break
             self.render_frame()
         return self
 
