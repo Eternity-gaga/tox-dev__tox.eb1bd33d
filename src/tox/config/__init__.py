@@ -1273,10 +1273,7 @@ class ParseIni(object):
         cur_self = self
 
         def run(name, section, subs, config):
-            try:
-                results[name] = cur_self.make_envconfig(name, section, subs, config)
-            except Exception as exception:
-                failures[name] = (exception, traceback.format_exc())
+            pass
 
         order = []
         for name in all_envs:
