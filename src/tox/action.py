@@ -204,10 +204,6 @@ class Action(object):
             if self._wait(process, self.interrupt_timeout) is None:
                 self.info("KeyboardInterrupt", msg.format("SIGTERM"))
                 process.terminate()
-                if self._wait(process, self.terminate_timeout) is None:
-                    self.info("KeyboardInterrupt", msg.format("SIGKILL"))
-                    process.kill()
-                    process.communicate()
 
     @staticmethod
     def _wait(process, timeout):
