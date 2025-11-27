@@ -210,37 +210,6 @@ class RunResult:
 
 
 class ReportExpectMock:
-    def __init__(self):
-        from tox import reporter
-
-        self.instance = reporter._INSTANCE
-        self.clear()
-        self._index = -1
-
-    def clear(self):
-        self._index = -1
-        if not six.PY2:
-            self.instance.reported_lines.clear()
-        else:
-            del self.instance.reported_lines[:]
-
-    def getnext(self, cat):
-        __tracebackhide__ = True
-        newindex = self._index + 1
-        while newindex < len(self.instance.reported_lines):
-            call = self.instance.reported_lines[newindex]
-            lcat = call[0]
-            if fnmatch(lcat, cat):
-                self._index = newindex
-                return call
-            newindex += 1
-        raise LookupError(
-            "looking for {!r}, no reports found at >={:d} in {!r}".format(
-                cat,
-                self._index + 1,
-                self.instance.reported_lines,
-            ),
-        )
 
     def expect(self, cat, messagepattern="*", invert=False):
         __tracebackhide__ = True
@@ -268,6 +237,37 @@ class ReportExpectMock:
                     self.instance.reported_lines,
                 ),
             )
+    def __init__(self):
+        from tox import reporter
+
+        self.instance = reporter._INSTANCE
+        self.clear()
+        self._index = -1
+
+    def getnext(self, cat):
+        __tracebackhide__ = True
+        newindex = self._index + 1
+        while newindex < len(self.instance.reported_lines):
+            call = self.instance.reported_lines[newindex]
+            lcat = call[0]
+            if fnmatch(lcat, cat):
+                self._index = newindex
+                return call
+            newindex += 1
+        raise LookupError(
+            "looking for {!r}, no reports found at >={:d} in {!r}".format(
+                cat,
+                self._index + 1,
+                self.instance.reported_lines,
+            ),
+        )
+
+    def clear(self):
+        self._index = -1
+        if not six.PY2:
+            self.instance.reported_lines.clear()
+        else:
+            del self.instance.reported_lines[:]
 
     def not_expect(self, cat, messagepattern="*"):
         return self.expect(cat, messagepattern, invert=True)
