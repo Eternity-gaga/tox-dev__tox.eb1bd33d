@@ -1878,7 +1878,18 @@ class Replacer:
 
     @staticmethod
     def _unescape(s):
-        return s.replace("\\{", "{").replace("\\}", "}")
+        """Unescape special characters in strings, particularly curly braces.
+    
+        Args:
+            s: The string to unescape. If None, returns None.
+    
+        Returns:
+            The unescaped string with \{ replaced by { and \} replaced by }.
+            Returns None if input is None.
+        """
+        if s is None:
+            return None
+        return s.replace(r'\{', '{').replace(r'\}', '}')
 
     def _replace_match(self, match):
         g = match.groupdict()
