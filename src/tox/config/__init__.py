@@ -1779,8 +1779,6 @@ class SectionReader:
                 continue
 
         if x is None:
-            x = default
-        else:
             # It is needed to apply factors before unwrapping
             # dependencies, otherwise it can break the substitution
             # process. Once they are unwrapped, we call apply factors
@@ -1788,6 +1786,8 @@ class SectionReader:
             x = self._apply_factors(x)
             x = self._replace_if_needed(x, name, replace, crossonly)
             x = self._apply_factors(x)
+        else:
+            x = default
 
         x = self._replace_if_needed(x, name, replace, crossonly)
         return x
