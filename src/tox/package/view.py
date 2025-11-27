@@ -32,7 +32,6 @@ def create_session_view(package, temp_dir):
     if hasattr(os, "link"):
         try:
             os.link(str(package), str(session_package))
-            links = True
         except (OSError, NotImplementedError):
             pass
     if not links:
