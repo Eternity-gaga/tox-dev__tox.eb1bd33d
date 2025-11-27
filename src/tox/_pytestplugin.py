@@ -300,8 +300,8 @@ def create_mocksession(request):
     class MockSession(tox.session.Session):
         def __init__(self, config):
             self.logging_levels(config.option.quiet_level, config.option.verbose_level)
-            super(MockSession, self).__init__(config, popen=self.popen)
             self._pcalls = []
+            super(MockSession, self).__init__(config, popen=self.popen)
             self.report = ReportExpectMock()
 
         def _clearmocks(self):
