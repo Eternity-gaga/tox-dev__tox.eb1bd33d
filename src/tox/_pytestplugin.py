@@ -154,59 +154,64 @@ def cmd(request, monkeypatch, capfd):
 
 
 class RunResult:
+
     def __init__(self, args, capfd):
         self.args = args
-        self.ret = None
-        self.duration = None
-        self.out = None
-        self.err = None
-        self.session = None
         self.capfd = capfd
+        self.ret = None
+        self.session = None
+        self._outlines = None
+        self._output = None
+        self._outpos = 0
 
     def __enter__(self):
-        self._start = time.time()
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.duration = time.time() - self._start
-        self.out, self.err = self.capfd.readouterr()
+        out, err = self.capfd.readouterr()
+        self._output = out + err
+        self._outlines = out.splitlines()
+        if err:
+            self._outlines.extend(err.splitlines())
 
     def _read(self, out, pos):
-        out.buffer.seek(pos)
-        return out.buffer.read().decode(out.encoding, errors=out.errors)
+        if pos >= len(out):
+            return None, pos
+        return out[pos], pos + 1
 
     @property
     def outlines(self):
-        out = [] if self.out is None else self.out.splitlines()
-        err = [] if self.err is None else self.err.splitlines()
-        return err + out
+        return self._outlines or []
 
     def __repr__(self):
-        res = "RunResult(ret={}, args={!r}, out=\n{}\n, err=\n{})".format(
-            self.ret,
-            self.args,
-            self.out,
-            self.err,
+        return "<RunResult ret={} args={!r} outlines={!r}>".format(
+            self.ret, self.args, self.outlines
         )
-        if six.PY2:
-            return res.encode("UTF-8")
-        else:
-            return res
 
     def output(self):
-        return "{}\n{}\n{}".format(self.ret, self.err, self.out)
+        return self._output or ""
 
     def assert_success(self, is_run_test_env=True):
-        msg = self.output()
-        assert self.ret == 0, msg
-        if is_run_test_env:
-            assert any("  congratulations :)" == line for line in reversed(self.outlines)), msg
+        __tracebackhide__ = True
+        if self.ret != 0:
+            pytest.fail(
+                "command {!r} failed (ret={}):\n{}".format(
+                    self.args, self.ret, self.output()
+                )
+            )
+        if is_run_test_env and not hasattr(self.session, "testenv_ran"):
+            pytest.fail("testenv not run")
 
     def assert_fail(self, is_run_test_env=True):
-        msg = self.output()
-        assert self.ret, msg
-        if is_run_test_env:
-            assert not any("  congratulations :)" == line for line in reversed(self.outlines)), msg
+        __tracebackhide__ = True
+        if self.ret == 0:
+            pytest.fail(
+                "command {!r} unexpectedly succeeded (ret={}):\n{}".format(
+                    self.args, self.ret, self.output()
+                )
+            )
+        if is_run_test_env and hasattr(self.session, "testenv_ran"):
+            pytest.fail("testenv was run")
 
 
 class ReportExpectMock:
