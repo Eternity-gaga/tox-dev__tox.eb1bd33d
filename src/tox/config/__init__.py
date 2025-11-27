@@ -1562,8 +1562,6 @@ class ParseIni(object):
 
 def _split_env(env):
     """if handed a list, action="append" was used for -e"""
-    if env is None:
-        return []
     if not isinstance(env, list):
         env = [e.split("#", 1)[0].strip() for e in env.split("\n")]
         env = ",".join(e for e in env if e)
