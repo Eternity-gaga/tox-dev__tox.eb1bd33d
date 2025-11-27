@@ -87,9 +87,23 @@ def choice(*line):
 
 
 def boolean(x):
-    if x.upper() not in ("Y", "YES", "N", "NO"):
-        raise ValidationError("Please enter either 'y' or 'n'.")
-    return x.upper() in ("Y", "YES")
+    """Convert a string input to a boolean value.
+    
+    Args:
+        x: Input string to convert to boolean.
+    
+    Returns:
+        bool: True for affirmative responses, False for negative.
+    
+    Raises:
+        ValidationError: If input doesn't match any known boolean patterns.
+    """
+    x = x.lower()
+    if x in ('y', 'yes', 'true', '1'):
+        return True
+    if x in ('n', 'no', 'false', '0'):
+        return False
+    raise ValidationError("Please enter 'y' or 'n'.")
 
 
 def list_modificator(answer, existing=None):
