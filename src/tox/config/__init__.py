@@ -1387,16 +1387,26 @@ class ParseIni(object):
 
     @staticmethod
     def write_requires_to_json_file(config):
-        requires_dict = {
-            "minversion": config.minversion,
-            "requires": config.requires,
+        """Write provisioning requirements metadata to JSON file.
+    
+        Args:
+            config: The tox Config object containing provisioning information.
+        """
+        if not config.option.no_provision or config.option.no_provision is True:
+            return
+        
+        data = {
+            'missing_requirements': config.requires,
+            'min_version': config.minversion,
+            'provision_tox_env': config.provision_tox_env,
+            'tox_version': tox.__version__,
         }
+    
         try:
-            with open(config.option.no_provision, "w", encoding="utf-8") as outfile:
-                json.dump(requires_dict, outfile, indent=4)
-        except TypeError:  # Python 2
-            with open(config.option.no_provision, "w") as outfile:
-                json.dump(requires_dict, outfile, indent=4, encoding="utf-8")
+            with open(config.option.no_provision, 'w') as f:
+                json.dump(data, f, indent=2)
+        except (IOError, OSError) as e:
+            error(f"Failed to write requirements JSON to {config.option.no_provision}: {e}")
 
     def parse_build_isolation(self, config, reader):
         config.isolated_build = reader.getbool("isolated_build", False)
