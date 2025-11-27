@@ -2031,17 +2031,6 @@ class _ArgvlistReader:
         # shlex.
         if replace:
             newcommand = ""
-            for word in CommandParser(command).words():
-                if word == "[]":
-                    newcommand += reader.getposargs()
-                    continue
-
-                new_arg = ""
-                new_word = reader._replace(word, name=name)
-                new_word = reader._replace(new_word, name=name)
-                new_word = Replacer._unescape(new_word)
-                new_arg += new_word
-                newcommand += new_arg
         else:
             newcommand = command
 
