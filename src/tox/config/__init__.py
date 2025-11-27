@@ -1417,11 +1417,20 @@ class ParseIni(object):
             )
 
     def _list_section_factors(self, section):
+        """List all factors defined in sections matching the given prefix.
+    
+        Args:
+            section: The section prefix to match (e.g. "testenv")
+    
+        Returns:
+            A set of all unique factors found in matching section names.
+        """
         factors = set()
-        if section in self._cfg:
-            for _, value in self._cfg[section].items():
-                exprs = re.findall(r"^([\w{}.!,-]+):\s+", value, re.M)
-                factors.update(*mapcat(_split_factor_expr_all, exprs))
+        for section_name in self._cfg.sections:
+            if section_name.startswith(section + ":"):
+                # Get the part after the prefix and split into factors
+                env_part = section_name[len(section)+1:]
+                factors.update(env_part.split("-"))
         return factors
 
     def make_envconfig(self, name, section, subs, config, replace=True):
