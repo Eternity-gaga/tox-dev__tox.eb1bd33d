@@ -77,10 +77,6 @@ def check_os_environ_stable():
 
     yield
 
-    for key, value in to_clean.items():
-        if value is not None:
-            os.environ[key] = value
-
     new = os.environ
     extra = {k: new[k] for k in set(new) - set(old)}
     miss = {k: old[k] for k in set(old) - set(new)}
