@@ -689,6 +689,8 @@ def tox_addoption(parser):
     def merge_description(testenv_config, value):
         """the reader by default joins generated description with new line,
         replace new line with space"""
+        if value is None:
+            return ""
         return value.replace("\n", " ")
 
     parser.add_testenv_attribute(
