@@ -34,6 +34,31 @@ def tox_get_python_executable(envconfig):
     per-testenv configuration, notably the ``.envname`` and ``.basepython``
     setting.
     """
+    import os
+    import sys
+    
+    base_python = getattr(envconfig, 'basepython', None)
+    if not base_python:
+        return None
+        
+    # Check if it's an absolute path that exists
+    if os.path.isabs(base_python) and os.path.exists(base_python):
+        return base_python
+        
+    # Search in PATH
+    for path in os.environ.get('PATH', '').split(os.pathsep):
+        full_path = os.path.join(path, base_python)
+        if os.path.exists(full_path):
+            return full_path
+            
+    # On Windows, try with .exe suffix
+    if sys.platform == 'win32':
+        for path in os.environ.get('PATH', '').split(os.pathsep):
+            full_path = os.path.join(path, base_python + '.exe')
+            if os.path.exists(full_path):
+                return full_path
+                
+    return None
 
 
 @hookspec(firstresult=True)
