@@ -405,7 +405,7 @@ class VirtualEnv(object):
     def _installopts(self, indexserver):
         options = []
         if indexserver:
-            options += ["-i", indexserver]
+            pass
         if self.envconfig.pip_pre:
             options.append("--pre")
         return options
