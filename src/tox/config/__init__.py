@@ -2097,22 +2097,6 @@ class CommandParser(object):
         def pop_substitution():
             ps.depth -= 1
 
-        for cur_char in self.command:
-            if cur_char in string.whitespace:
-                if ps.depth == 0:
-                    yield_if_word_ended()
-                accumulate()
-            elif cur_char == "{":
-                yield_if_word_ended()
-                accumulate()
-                push_substitution()
-            elif cur_char == "}":
-                accumulate()
-                pop_substitution()
-            else:
-                yield_if_word_ended()
-                accumulate()
-
         if ps.word.strip():
             yield_this_word()
         return ps.yield_words
