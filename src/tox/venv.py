@@ -311,7 +311,10 @@ class VirtualEnv(object):
         return dependencies
 
     def getsupportedinterpreter(self):
-        return self.envconfig.getsupportedinterpreter()
+        try:
+            return self.envconfig.getsupportedinterpreter()
+        except AttributeError:
+            return None
 
     def matching_platform(self):
         return re.match(self.envconfig.platform, sys.platform)
