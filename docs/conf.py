@@ -23,7 +23,6 @@ ROOT_SRC_TREE_DIR = Path(__file__).parents[1]
 
 def generate_draft_news():
     home = "https://github.com"
-    issue = f"{home}/issue"
     fragments_path = ROOT_SRC_TREE_DIR / "docs" / "changelog"
     for pattern, replacement in (
         (r"[^`]@([^,\s]+)", rf"`@\1 <{home}/\1>`_"),
