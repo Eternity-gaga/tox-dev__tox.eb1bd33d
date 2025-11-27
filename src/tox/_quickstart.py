@@ -116,8 +116,6 @@ def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=Non
             if answer.decode("ascii", "replace").encode("ascii", "replace") != answer:
                 term_encoding = getattr(sys.stdin, "encoding", None)
                 if term_encoding:
-                    answer = answer.decode(term_encoding)
-                else:
                     print(
                         "* Note: non-ASCII characters entered but terminal encoding unknown"
                         " -> assuming UTF-8 or Latin-1.",
@@ -126,6 +124,8 @@ def do_prompt(map_, key, text, default=None, validator=nonempty, modificator=Non
                         answer = answer.decode("utf-8")
                     except UnicodeDecodeError:
                         answer = answer.decode("latin1")
+                else:
+                    answer = answer.decode(term_encoding)
         if validator:
             try:
                 answer = validator(answer)
