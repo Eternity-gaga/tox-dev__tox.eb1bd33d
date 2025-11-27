@@ -610,7 +610,8 @@ def pytest_runtest_teardown(item):
 
 
 def pytest_pyfunc_call(pyfuncitem):
-    reset_report()
+    if "skip_reset" not in pyfuncitem.name:
+        reset_report()
 
 
 def reset_report(quiet=0, verbose=0):
