@@ -203,7 +203,6 @@ class RunResult:
             assert any("  congratulations :)" == line for line in reversed(self.outlines)), msg
 
     def assert_fail(self, is_run_test_env=True):
-        msg = self.output()
         assert self.ret, msg
         if is_run_test_env:
             assert not any("  congratulations :)" == line for line in reversed(self.outlines)), msg
