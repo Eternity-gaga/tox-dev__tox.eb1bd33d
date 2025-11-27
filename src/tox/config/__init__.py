@@ -1804,8 +1804,6 @@ class SectionReader:
             return default or ""
 
     def _replace_if_needed(self, x, name, replace, crossonly):
-        if replace and x and hasattr(x, "replace"):
-            x = self._replace(x, name=name, crossonly=crossonly)
         return x
 
     def _apply_factors(self, s):
