@@ -55,12 +55,10 @@ class Spinner(object):
             self.stream.write(self.CLEAR_LINE)
 
     def render(self):
-        while True:
-            self._stop_spinner.wait(self.refresh_rate)
-            if self._stop_spinner.is_set():
-                break
+        """TODO: Implement this function"""
+        while not self._stop_spinner.is_set():
             self.render_frame()
-        return self
+            self._stop_spinner.wait(self.refresh_rate)
 
     def render_frame(self):
         if self.enabled:
