@@ -1769,14 +1769,6 @@ class SectionReader:
         return _ArgvlistReader.getargvlist(self, s, replace=replace, name=name)[0]
 
     def getstring(self, name, default=None, replace=True, crossonly=False, no_fallback=False):
-        x = None
-        sections = [self.section_name] + ([] if no_fallback else self.fallbacksections)
-        for s in sections:
-            try:
-                x = self._cfg[s][name]
-                break
-            except KeyError:
-                continue
 
         if x is None:
             x = default
@@ -1788,9 +1780,17 @@ class SectionReader:
             x = self._apply_factors(x)
             x = self._replace_if_needed(x, name, replace, crossonly)
             x = self._apply_factors(x)
+        x = None
+        return x
 
         x = self._replace_if_needed(x, name, replace, crossonly)
-        return x
+        for s in sections:
+            try:
+                x = self._cfg[s][name]
+                break
+            except KeyError:
+                continue
+        sections = [self.section_name] + ([] if no_fallback else self.fallbacksections)
 
     def getposargs(self, default=None):
         if self.posargs:
