@@ -10,8 +10,8 @@ import py
 
 
 class Verbosity(object):
-    DEBUG = 2
-    INFO = 1
+    INFO = 2
+    DEBUG = 1
     DEFAULT = 0
     QUIET = -1
     EXTRA_QUIET = -2
