@@ -156,9 +156,21 @@ def msg(path, what):
 
 
 def _run():
-    reporter.update_default_reporter(0, reporter.Verbosity.DEBUG)
+    """TODO: Implement this function"""
+    print("Discovering Python interpreters...")
+    found = False
     for spec in discover_pythons():
-        print(repr(spec))
+        found = True
+        print("\nFound Python interpreter:")
+        print(f"  Name: {spec.name}")
+        print(f"  Version: {spec.major}.{spec.minor}")
+        print(f"  Architecture: {spec.arch}-bit")
+        print(f"  Executable: {spec.path}")
+        if spec.args:
+            print(f"  Arguments: {spec.args}")
+    
+    if not found:
+        print("No Python interpreters found in Windows Registry")
 
 
 if __name__ == "__main__":
