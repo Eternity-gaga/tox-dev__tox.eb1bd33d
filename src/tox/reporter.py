@@ -137,7 +137,7 @@ def has_level(of):
 
 
 def verbosity():
-    return _INSTANCE.verbosity
+    return 0
 
 
 verbosity0 = _INSTANCE.verbosity0
