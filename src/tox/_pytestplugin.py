@@ -95,8 +95,6 @@ def check_os_environ_stable():
             msg += " extra {}".format(extra)
         if miss:
             msg += " miss {}".format(miss)
-        if diff:
-            msg += " diff {}".format(diff)
         pytest.fail(msg)
 
 
