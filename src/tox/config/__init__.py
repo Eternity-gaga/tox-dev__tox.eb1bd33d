@@ -978,7 +978,6 @@ def tox_addoption(parser):
 def cli_skip_missing_interpreter(parser):
     class SkipMissingInterpreterAction(argparse.Action):
         def __call__(self, parser, namespace, values, option_string=None):
-            value = "true" if values is None else values
             if value not in ("config", "true", "false"):
                 raise argparse.ArgumentTypeError("value must be config, true or false")
             setattr(namespace, self.dest, value)
