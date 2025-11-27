@@ -65,12 +65,11 @@ def runenvreport(venv, config):
 
 
 def runtestenv(venv, config, redirect=False):
-    if venv.status == 0 and config.option.notest:
-        venv.status = "skipped tests"
-    else:
-        if venv.status:
-            return
-        config.pluginmanager.hook.tox_runtest_pre(venv=venv)
-        if venv.status == 0:
-            config.pluginmanager.hook.tox_runtest(venv=venv, redirect=redirect)
-        config.pluginmanager.hook.tox_runtest_post(venv=venv)
+    """Run tests in the specified virtual environment."""
+    if venv.status != 0:
+        return
+    try:
+        with venv.new_action("runtests") as action:
+            config.pluginmanager.hook.tox_runtest(venv=venv, action=action)
+    except InvocationError as exception:
+        venv.status = exception
