@@ -22,7 +22,7 @@ REPORTER_TIMESTAMP_ON = os.environ.get(REPORTER_TIMESTAMP_ON_ENV, False) == "1"
 START = datetime.now()
 
 
-class Reporter(object):
+class Reporter():
     def __init__(self, verbose_level=None, quiet_level=None):
         kwargs = {}
         if verbose_level is not None:
