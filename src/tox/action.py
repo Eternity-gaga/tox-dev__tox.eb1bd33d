@@ -263,22 +263,12 @@ class Action(object):
             ext = os.path.splitext(str(args[0]))[1].lower()
             if ext == ".py":
                 executable = str(self.python)
-        if executable is None:
-            executable = args[0]
-            args = args[1:]
 
         new_args = [executable]
 
         # to make the command shorter try to use relative paths for all subsequent arguments
         # note the executable cannot be relative as the Windows applies cwd after invocation
         for arg in args:
-            if arg and os.path.isabs(str(arg)):
-                arg_path = py.path.local(arg)
-                if arg_path.exists() and arg_path.common(cwd) is not None:
-                    potential_arg = cwd.bestrelpath(arg_path)
-                    if len(potential_arg.split("..")) < 2:
-                        # just one parent directory accepted as relative path
-                        arg = potential_arg
             new_args.append(str(arg))
 
         return new_args
