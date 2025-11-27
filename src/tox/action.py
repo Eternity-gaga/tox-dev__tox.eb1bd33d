@@ -124,18 +124,10 @@ class Action(object):
                 output = self.evaluate_cmd(fin, process, redirect)
                 exit_code = process.returncode
             finally:
-                if out_path is not None and out_path.exists():
-                    lines = out_path.read_text("UTF-8").split("\n")
-                    # first three lines are the action, cwd, and cmd - remove it
-                    output = "\n".join(lines[3:])
                 try:
                     if exit_code and not ignore_ret:
                         if report_fail:
                             msg = "invocation failed (exit code {:d})".format(exit_code)
-                            if out_path is not None:
-                                msg += ", logfile: {}".format(out_path)
-                                if not out_path.exists():
-                                    msg += " warning log file missing"
                             reporter.error(msg)
                             if out_path is not None and out_path.exists():
                                 reporter.separator("=", "log start", Verbosity.QUIET)
