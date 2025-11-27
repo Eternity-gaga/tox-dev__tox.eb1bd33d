@@ -1327,8 +1327,6 @@ class ParseIni(object):
         deps = self.ensure_requires_satisfied(config, config.requires, min_version)
         if config.run_provision:
             section_name = "testenv:{}".format(name)
-            if section_name not in self._cfg.sections:
-                self._cfg.sections[section_name] = {}
             self._cfg.sections[section_name]["description"] = "meta tox"
             env_config = self.make_envconfig(
                 name,
