@@ -38,14 +38,6 @@ def tox_envs_info(config, parser):
         env_list = config.envlist_default
     else:
         env_list = list(config.envconfigs.keys())
-    for name in env_list:
-        env_config = config.envconfigs[name]
-        values = OrderedDict(
-            (attr.name, str(getattr(env_config, attr.name)))
-            for attr in config._parser._testenv_attr
-        )
-        section = "testenv:{}".format(name)
-        set_section(parser, section, values)
 
 
 def tox_info(config, parser):
