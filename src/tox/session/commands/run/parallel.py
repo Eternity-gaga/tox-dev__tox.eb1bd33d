@@ -137,7 +137,3 @@ def _stop_child_processes(processes, main_threads):
         thread.start()
     for thread in threads:
         thread.join()
-
-    # then its threads
-    for thread in main_threads:
-        thread.join()
