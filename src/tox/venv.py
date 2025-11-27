@@ -200,11 +200,13 @@ class VirtualEnv(object):
         return str(path)  # will not be rewritten for reporting
 
     def _venv_lookup_and_check_external_allowlist(self, name):
+        """Look up command in virtualenv and check if external is allowed."""
         path = self._venv_lookup(name)
-        if path is None:
-            path = self._normal_lookup(name)
-            if path is not None:
-                self._check_external_allowed_and_warn(path)
+        if path is not None:
+            return path
+        path = self._normal_lookup(name)
+        if path is not None:
+            self._check_external_allowed_and_warn(path)
         return path
 
     def _venv_lookup(self, name):
