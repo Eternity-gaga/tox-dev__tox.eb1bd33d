@@ -240,7 +240,6 @@ class Action(object):
                     cmd_args_shell.replace("\n", " "),
                 )
                 stdout.write(msg)
-                stdout.flush()
                 input_file_handler.read()  # read the header, so it won't be written to stdout
                 yield input_file_handler, out_path, stderr, stdout
                 return
