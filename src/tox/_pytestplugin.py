@@ -245,7 +245,7 @@ class ReportExpectMock:
     def expect(self, cat, messagepattern="*", invert=False):
         __tracebackhide__ = True
         if not messagepattern.startswith("*"):
-            messagepattern = "*{}".format(messagepattern)
+            messagepattern = "{}*".format(messagepattern)
         while self._index < len(self.instance.reported_lines):
             try:
                 call = self.getnext(cat)
