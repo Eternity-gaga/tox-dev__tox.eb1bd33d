@@ -606,7 +606,8 @@ def pytest_runtest_setup(item):
 
 
 def pytest_runtest_teardown(item):
-    reset_report()
+    if not hasattr(item, 'skip_reset'):
+        reset_report()
 
 
 def pytest_pyfunc_call(pyfuncitem):
