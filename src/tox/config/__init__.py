@@ -1178,29 +1178,9 @@ class ParseIni(object):
                 fallbacksections=[fallbacksection],
             )
             dist_share_default = "{toxworkdir}/distshare"
-        elif not context_name:
-            reader = SectionReader("tox", self._cfg, prefix=prefix)
-            dist_share_default = "{homedir}/.tox/distshare"
-        else:
-            raise ValueError("invalid context")
-
-        if config.option.hashseed is None:
-            hash_seed = make_hashseed()
-        elif config.option.hashseed == "noset":
-            hash_seed = None
-        else:
-            hash_seed = config.option.hashseed
         config.hashseed = hash_seed
 
         reader.addsubstitutions(toxinidir=config.toxinidir, homedir=config.homedir)
-
-        if config.option.workdir is None:
-            config.toxworkdir = reader.getpath("toxworkdir", "{toxinidir}/.tox")
-        else:
-            config.toxworkdir = config.toxinidir.join(config.option.workdir, abs=True)
-
-        if os.path.exists(str(config.toxworkdir)):
-            config.toxworkdir = config.toxworkdir.realpath()
 
         reader.addsubstitutions(toxworkdir=config.toxworkdir)
         config.ignore_basepython_conflict = reader.getbool("ignore_basepython_conflict", False)
@@ -1262,9 +1242,6 @@ class ParseIni(object):
 
         # factors stated in config envlist
         stated_envlist = reader.getstring("envlist", replace=False)
-        if stated_envlist:
-            for env in _split_env(stated_envlist):
-                known_factors.update(env.split("-"))
 
         # configure testenvs
         to_do = []
@@ -1312,9 +1289,6 @@ class ParseIni(object):
         )
 
         config.skipsdist = reader.getbool("skipsdist", all_develop)
-
-        if config.option.devenv is not None:
-            config.option.notest = True
 
         if config.option.devenv is not None and len(config.envlist) != 1:
             feedback("--devenv requires only a single -e", sysexit=True)
