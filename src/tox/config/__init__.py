@@ -1702,15 +1702,15 @@ class SectionReader:
             if line.strip():
                 if line.startswith("#"):  # comment lines are ignored
                     pass
-                elif line.startswith("file|"):  # file markers contain paths to env files
+                elif line.startswith("file|"):
+                    name, value = line.split("=", 1)
+                    env_values[name.strip()] = value.strip()
+                else:  # file markers contain paths to env files
                     file_path = line[5:].strip()
                     if os.path.exists(file_path):
                         with open(file_path, "rt") as file_handler:
                             content = file_handler.read()
                         env_values.update(self._getdict(content, "", sep, replace))
-                else:
-                    name, value = line.split("=", 1)
-                    env_values[name.strip()] = value.strip()
         return env_values
 
     def getfloat(self, name, default=None, replace=True):
