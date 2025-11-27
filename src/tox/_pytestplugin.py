@@ -49,7 +49,7 @@ def pytest_report_header():
 @pytest.fixture
 def work_in_clean_dir(tmpdir):
     with tmpdir.as_cwd():
-        yield
+        pass
 
 
 @pytest.fixture(autouse=True)
