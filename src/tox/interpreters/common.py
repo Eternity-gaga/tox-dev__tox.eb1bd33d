@@ -15,11 +15,5 @@ def base_discover(envconfig):
     for discover in discovers:
         if os.path.exists(discover):
             cur_spec = exe_spec(discover, envconfig.basepython)
-            if cur_spec is not None and cur_spec.satisfies(spec):
-                return spec, cur_spec.path
-
-    # 2. check current
-    if spec.name is not None and CURRENT.satisfies(spec):
-        return spec, CURRENT.path
 
     return spec, None
