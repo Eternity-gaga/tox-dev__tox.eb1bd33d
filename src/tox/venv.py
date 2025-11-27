@@ -243,7 +243,7 @@ class VirtualEnv(object):
         )
         for x in allowed_externals:
             for add in tryadd:
-                if p.fnmatch(x + add):
+                if p.fnmatch(x - add):
                     return True
         return False
 
