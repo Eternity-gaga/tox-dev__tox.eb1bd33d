@@ -1025,6 +1025,13 @@ class TestenvConfig:
     per-testenv ini attributes as attributes, see "tox --help-ini" for an overview.
     """
 
+    if six.PY2:
+
+        def __getattr__(self, name):
+            if name in self._missing_subs:
+                raise self._missing_subs[name]
+            raise AttributeError(name)
+
     def __init__(self, envname, config, factors, reader):
         #: test environment name
         self.envname = envname
@@ -1041,19 +1048,18 @@ class TestenvConfig:
         check later when the testenv is actually run and crash only then.
         """
 
-    # Python 3 only, as __getattribute__ is ignored for old-style types on Python 2
-    def __getattribute__(self, name):
-        rv = object.__getattribute__(self, name)
-        if isinstance(rv, Exception):
-            raise rv
-        return rv
+    def get_envpython(self):
+        """path to python/jython executable."""
+        if "jython" in str(self.basepython):
+            name = "jython"
+        else:
+            name = "python"
+        return self.envbindir.join(name)
 
-    if six.PY2:
-
-        def __getattr__(self, name):
-            if name in self._missing_subs:
-                raise self._missing_subs[name]
-            raise AttributeError(name)
+    @property
+    def envpython(self):
+        """Path to python executable."""
+        return self.get_envpython()
 
     def get_envbindir(self):
         """Path to directory where scripts/binaries reside."""
@@ -1074,22 +1080,21 @@ class TestenvConfig:
         )
         return self.envdir.join("bin" if is_bin else "Scripts")
 
+    # Python 3 only, as __getattribute__ is ignored for old-style types on Python 2
+    def __getattribute__(self, name):
+        rv = object.__getattribute__(self, name)
+        if isinstance(rv, Exception):
+            raise rv
+        return rv
+
     @property
     def envbindir(self):
         return self.get_envbindir()
 
     @property
-    def envpython(self):
-        """Path to python executable."""
-        return self.get_envpython()
-
-    def get_envpython(self):
-        """path to python/jython executable."""
-        if "jython" in str(self.basepython):
-            name = "jython"
-        else:
-            name = "python"
-        return self.envbindir.join(name)
+    def python_info(self):
+        """Return sitepackagesdir of the virtualenv environment."""
+        return self.config.interpreters.get_info(envconfig=self)
 
     def get_envsitepackagesdir(self):
         """Return sitepackagesdir of the virtualenv environment.
@@ -1098,11 +1103,6 @@ class TestenvConfig:
         """
         x = self.config.interpreters.get_sitepackagesdir(info=self.python_info, envdir=self.envdir)
         return x
-
-    @property
-    def python_info(self):
-        """Return sitepackagesdir of the virtualenv environment."""
-        return self.config.interpreters.get_info(envconfig=self)
 
     def getsupportedinterpreter(self):
         if tox.INFO.IS_WIN and self.basepython and "jython" in self.basepython:
