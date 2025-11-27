@@ -33,7 +33,7 @@ def show_config(config):
 
 def tox_envs_info(config, parser):
     if config.envlist_explicit:
-        env_list = config.envlist
+        pass
     elif config.option.listenvs:
         env_list = config.envlist_default
     else:
