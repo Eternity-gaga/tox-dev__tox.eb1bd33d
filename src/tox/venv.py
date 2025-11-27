@@ -149,6 +149,7 @@ class VirtualEnv(object):
                     PARALLEL_RESULT_JSON_PREFIX,
                     PARALLEL_RESULT_JSON_SUFFIX,
                 )
+            return self._result_json_path
         return self._result_json_path
 
     @property
