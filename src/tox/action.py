@@ -98,52 +98,6 @@ class Action(object):
             cwd,
         )
         exit_code, output = None, None
-        with stream_getter as (fin, out_path, stderr, stdout):
-            try:
-                process = self.via_popen(
-                    cmd_args,
-                    stdout=stdout,
-                    stderr=stderr,
-                    cwd=str(cwd),
-                    env=os.environ.copy() if env is None else env,
-                    universal_newlines=True,
-                    shell=False,
-                    creationflags=(
-                        subprocess.CREATE_NEW_PROCESS_GROUP
-                        if sys.platform == "win32"
-                        else 0
-                        # needed for Windows signal send ability (CTRL+C)
-                    ),
-                )
-            except OSError as exception:
-                exit_code = exception.errno
-            else:
-                if callback is not None:
-                    callback(process)
-                reporter.log_popen(cwd, out_path, cmd_args_shell, process.pid)
-                output = self.evaluate_cmd(fin, process, redirect)
-                exit_code = process.returncode
-            finally:
-                if out_path is not None and out_path.exists():
-                    lines = out_path.read_text("UTF-8").split("\n")
-                    # first three lines are the action, cwd, and cmd - remove it
-                    output = "\n".join(lines[3:])
-                try:
-                    if exit_code and not ignore_ret:
-                        if report_fail:
-                            msg = "invocation failed (exit code {:d})".format(exit_code)
-                            if out_path is not None:
-                                msg += ", logfile: {}".format(out_path)
-                                if not out_path.exists():
-                                    msg += " warning log file missing"
-                            reporter.error(msg)
-                            if out_path is not None and out_path.exists():
-                                reporter.separator("=", "log start", Verbosity.QUIET)
-                                reporter.quiet(output)
-                                reporter.separator("=", "log end", Verbosity.QUIET)
-                        raise InvocationError(cmd_args_shell, exit_code, output)
-                finally:
-                    self.command_log.add_command(cmd_args, output, exit_code)
         return output
 
     def evaluate_cmd(self, input_file_handler, process, redirect):
