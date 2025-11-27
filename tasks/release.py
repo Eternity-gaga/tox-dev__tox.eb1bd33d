@@ -9,20 +9,16 @@ from packaging.version import Version
 ROOT_SRC_DIR = Path(__file__).parents[1]
 
 
-def main(version_str: str) -> None:
+def main(version_str: str) ->None:
+    """TODO: Implement this function"""
     version = Version(version_str)
-    repo = Repo(str(ROOT_SRC_DIR))
-
-    if repo.is_dirty():
-        raise RuntimeError("Current repository is dirty. Please commit any changes and try again.")
+    repo = Repo(ROOT_SRC_DIR)
     upstream, release_branch = create_release_branch(repo, version)
     release_commit = release_changelog(repo, version)
-    tag = tag_release_commit(release_commit, repo, version)
-    print("push release commit")
-    repo.git.push(upstream.name, release_branch)
-    print("push release tag")
-    repo.git.push(upstream.name, tag)
-    print("All done! ✨ 🍰 ✨")
+    tag = tag_release_commit(release_commit, repo, version.public)
+    print("push release changes")
+    upstream.push(refspec=f"{release_branch.name}:{release_branch.name}")
+    upstream.push(tag.path)
 
 
 def create_release_branch(repo: Repo, version: Version) -> Tuple[Remote, Head]:
