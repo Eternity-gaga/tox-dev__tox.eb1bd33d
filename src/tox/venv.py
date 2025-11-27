@@ -99,7 +99,6 @@ class CreationConfig:
             if left != right:
                 return False, "attr {} {!r}!={!r}".format(attr, left, right)
         self_deps = set(self.deps)
-        other_deps = set(other.deps)
         if self_deps != other_deps:
             if deps_matches_subset:
                 diff = other_deps - self_deps
