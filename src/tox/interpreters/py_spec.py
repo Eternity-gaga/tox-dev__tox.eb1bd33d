@@ -25,8 +25,22 @@ class PythonSpec(object):
         ).format(self)
 
     def __str__(self):
-        msg = repr(self)
-        return msg.encode("utf-8") if six.PY2 else msg
+        """TODO: Implement this function"""
+        version = ""
+        if self.major is not None:
+            version = str(self.major)
+            if self.minor is not None:
+                version += ".{}".format(self.minor)
+    
+        arch = ""
+        if self.architecture is not None:
+            arch = "-{}".format(self.architecture)
+    
+        path = ""
+        if self.is_abs:
+            path = " at {}".format(self.path)
+    
+        return "{}{}{}{}".format(self.name or "", version, arch, path)
 
     def satisfies(self, req):
         if req.is_abs and self.is_abs and self.path != req.path:
