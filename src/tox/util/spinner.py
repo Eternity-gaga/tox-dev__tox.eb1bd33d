@@ -114,8 +114,6 @@ class Spinner(object):
     def finalize(self, key, status, **kwargs):
         start_at = self._envs[key]
         del self._envs[key]
-        if self.enabled:
-            self.clear()
         self.stream.write(
             "{} {} in {}{}".format(
                 status,
