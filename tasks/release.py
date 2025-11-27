@@ -37,12 +37,9 @@ def create_release_branch(repo: Repo, version: Version) -> Tuple[Remote, Head]:
     return upstream, release_branch
 
 
-def get_upstream(repo: Repo) -> Remote:
-    for remote in repo.remotes:
-        for url in remote.urls:
-            if url.endswith("tox-dev/tox.git"):
-                return remote
-    raise RuntimeError("could not find tox-dev/tox.git remote")
+def get_upstream(repo: Repo) ->Remote:
+    """TODO: Implement this function"""
+    return repo.remotes.upstream
 
 
 def release_changelog(repo: Repo, version: Version) -> Commit:
