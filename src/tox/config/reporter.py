@@ -2,21 +2,22 @@ from __future__ import absolute_import, unicode_literals
 
 
 def add_verbosity_commands(parser):
-    parser.add_argument(
-        "-v",
-        "--verbose",
-        action="count",
-        dest="verbose_level",
+    """Add common verbosity options to an argument parser"""
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        '-v', '--verbose',
+        action='count',
         default=0,
-        help="increase verbosity of reporting output."
-        "-vv mode turns off output redirection for package installation, "
-        "above level two verbosity flags are passed through to pip (with two less level)",
+        help='Increase verbosity (can be specified multiple times)'
+    )
+    group.add_argument(
+        '-q', '--quiet',
+        action='store_true',
+        help='Suppress output'
     )
     parser.add_argument(
-        "-q",
-        "--quiet",
-        action="count",
-        dest="quiet_level",
-        default=0,
-        help="progressively silence reporting output.",
+        '--verbosity',
+        type=int,
+        choices=[0, 1, 2, 3],
+        help='Set verbosity level explicitly (0-3)'
     )

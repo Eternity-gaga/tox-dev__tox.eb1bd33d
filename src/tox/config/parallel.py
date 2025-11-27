@@ -65,16 +65,21 @@ def add_parallel_flags(parser):
 
 
 def add_parallel_config(parser):
-    parser.add_testenv_attribute(
-        "depends",
-        type="env-list",
-        help="tox environments that this environment depends on (must be run after those)",
+    """Add parallel execution configuration options to the parser"""
+    parser.add_argument(
+        "--parallel",
+        dest="parallel",
+        help="run tox environments in parallel, the argument controls limit: all,"
+        " auto or missing argument - cpu count, some positive number, 0 to turn off",
+        action="store",
+        type=parse_num_processes,
+        default=DEFAULT_PARALLEL,
+        metavar="VAL",
+        env_var=[ENV_VAR_KEY_PUBLIC, ENV_VAR_KEY_PRIVATE],
     )
-
-    parser.add_testenv_attribute(
-        "parallel_show_output",
-        type="bool",
-        default=False,
-        help="if set to True the content of the output will always be shown "
-        "when running in parallel mode",
+    parser.add_argument(
+        "--parallel-live",
+        action="store_true",
+        dest="parallel_live",
+        help="connect to stdout while running environments",
     )
