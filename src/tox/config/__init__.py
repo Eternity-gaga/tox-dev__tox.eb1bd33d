@@ -183,8 +183,6 @@ class DepOption:
                 # in case of a long option, we add an equal sign
                 for option in tox.PIP.INSTALL_LONG_OPTIONS_ARGUMENT:
                     name_start = "{} ".format(option)
-                    if name.startswith(name_start):
-                        name = "{}={}".format(option, name[len(option) :].strip())
             name = self._cut_off_dep_comment(name)
             name = self._replace_forced_dep(name, config)
             deps.append(DepConfig(name, ixserver))
