@@ -109,7 +109,8 @@ class Parser:
         """
         return self.argparser.add_argument(*args, **kwargs)
 
-    def add_testenv_attribute(self, name, type, help, default=None, postprocess=None):
+    def add_testenv_attribute(self, name, type, help, default=None, postprocess
+        =None):
         """add an ini-file variable for "testenv" section.
 
         Types are specified as strings like "bool", "line-list", "string", "argv", "path",
@@ -124,7 +125,8 @@ class Parser:
         Any postprocess function must return a value which will then be set
         as the final value in the testenv section.
         """
-        self._testenv_attr.append(VenvAttribute(name, type, default, help, postprocess))
+        attr = VenvAttribute(name, type, default, help, postprocess)
+        self._testenv_attr.append(attr)
 
     def add_testenv_attribute_obj(self, obj):
         """add an ini-file variable as an object.
