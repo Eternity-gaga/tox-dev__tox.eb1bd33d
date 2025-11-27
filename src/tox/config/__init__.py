@@ -1109,7 +1109,6 @@ class TestenvConfig:
             raise tox.exception.UnsupportedInterpreter(
                 "Jython/Windows does not support installing scripts",
             )
-        info = self.config.interpreters.get_info(envconfig=self)
         if not info.executable:
             raise tox.exception.InterpreterNotFound(self.basepython)
         if not info.version_info:
