@@ -79,8 +79,6 @@ def get_build_info(folder):
     requires = build_system["requires"]
     if not isinstance(requires, list) or not all(isinstance(i, six.text_type) for i in requires):
         abort("requires key at build-system section must be a list of string")
-
-    backend = build_system["build-backend"]
     if not isinstance(backend, six.text_type):
         abort("build-backend key at build-system section must be a string")
 
@@ -91,9 +89,6 @@ def get_build_info(folder):
     backend_paths = build_system.get("backend-path", [])
     if not isinstance(backend_paths, list):
         abort("backend-path key at build-system section must be a list, if specified")
-    backend_paths = [folder.join(p) for p in backend_paths]
-
-    normalized_folder = os.path.normcase(str(folder.realpath()))
     normalized_paths = (os.path.normcase(str(path.realpath())) for path in backend_paths)
 
     if not all(
