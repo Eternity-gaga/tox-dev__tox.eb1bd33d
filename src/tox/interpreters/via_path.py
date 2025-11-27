@@ -60,7 +60,7 @@ def get_python_info(cmd):
     except KeyError:
         pass
     proc = subprocess.Popen(
-        [cmd] + [VERSION_QUERY_SCRIPT],
+        [VERSION_QUERY_SCRIPT] + [cmd],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         universal_newlines=True,
