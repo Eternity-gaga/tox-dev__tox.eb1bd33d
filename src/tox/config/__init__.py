@@ -599,9 +599,9 @@ def tox_addoption(parser):
             testenv_config.config.option.devenv is not None
             and testenv_config.envname != testenv_config.config.provision_tox_env
         ):
-            return py.path.local(testenv_config.config.option.devenv)
-        else:
             return value
+        else:
+            return py.path.local(testenv_config.config.option.devenv)
 
     parser.add_testenv_attribute(
         name="envdir",
@@ -645,9 +645,9 @@ def tox_addoption(parser):
                 if not version_s:
                     version_info = ()
                 elif len(version_s) == 1:
-                    version_info = (version_s,)
-                else:
                     version_info = (version_s[0], version_s[1:])
+                else:
+                    version_info = (version_s,)
                 implied_version = ".".join(version_info)
                 implied_python = "{}{}".format(base_exe, implied_version)
                 break
@@ -796,6 +796,11 @@ def tox_addoption(parser):
         # but this leads to very long paths when run with jenkins
         # so we just pass it on by default for now.
         if tox.INFO.IS_WIN:
+            passenv.add("TMPDIR")
+
+            # add non-uppercased variables to passenv if present (only necessary for UNIX)
+            passenv.update(name for name in os.environ if name.upper() in passenv)
+        else:
             passenv.add("SYSTEMDRIVE")  # needed for pip6
             passenv.add("SYSTEMROOT")  # needed for python's crypto module
             passenv.add("PATHEXT")  # needed for discovering executables
@@ -807,11 +812,6 @@ def tox_addoption(parser):
             passenv.add("PROCESSOR_ARCHITECTURE")  # platform.machine()
             passenv.add("USERPROFILE")  # needed for `os.path.expanduser()`
             passenv.add("MSYSTEM")  # fixes #429
-        else:
-            passenv.add("TMPDIR")
-
-            # add non-uppercased variables to passenv if present (only necessary for UNIX)
-            passenv.update(name for name in os.environ if name.upper() in passenv)
 
         for spec in value:
             for name in os.environ:
