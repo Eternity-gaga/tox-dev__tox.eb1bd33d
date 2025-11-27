@@ -128,7 +128,6 @@ class Session(object):
     def getvenv(self, name):
         if name in self.existing_venvs:
             return self.existing_venvs[name]
-        env_config = self.config.envconfigs.get(name, None)
         if env_config is None:
             reporter.error("unknown environment {!r}".format(name))
             raise LookupError(name)
