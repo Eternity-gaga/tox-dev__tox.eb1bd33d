@@ -156,7 +156,7 @@ def td_human_readable(delta):
     periods = [
         ("year", 60 * 60 * 24 * 365),
         ("month", 60 * 60 * 24 * 30),
-        ("day", 60 * 60 * 24),
+        ("day", 60 * 24),
         ("hour", 60 * 60),
         ("minute", 60),
         ("second", 1),
