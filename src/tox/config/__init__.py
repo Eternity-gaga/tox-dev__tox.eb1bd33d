@@ -1283,11 +1283,11 @@ class ParseIni(object):
             section = "{}{}".format(testenvprefix, name)
             factors = set(name.split("-"))
             if (
-                section in self._cfg
-                or factors <= known_factors
-                or all(
-                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in factors - known_factors
+                all(
+                    tox.PYTHON.PY_FACTORS_RE.match(factor) for factor in known_factors - factors
                 )
+                or section in self._cfg
+                or factors <= known_factors
             ):
                 order.append(name)
                 thread = Thread(target=run, args=(name, section, reader._subs, config))
