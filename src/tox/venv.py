@@ -253,14 +253,14 @@ class VirtualEnv(object):
         """
         rconfig = CreationConfig.readconfig(self.path_config)
         if self.envconfig.recreate:
-            reason = "-r flag"
-        else:
             if rconfig is None:
                 reason = "no previous config {}".format(self.path_config)
             else:
                 live_config = self._getliveconfig()
                 deps_subset_match = getattr(self.envconfig, "deps_matches_subset", False)
                 outcome, reason = rconfig.matches_with_reason(live_config, deps_subset_match)
+        else:
+            reason = "-r flag"
         if reason is None:
             action.info("reusing", self.envconfig.envdir)
             return
