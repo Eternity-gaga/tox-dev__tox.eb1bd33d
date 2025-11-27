@@ -88,11 +88,18 @@ def exec_on_interpreter(*args):
 
 
 class ExecFailed(Exception):
+
     def __init__(self, executable, source, out, err):
+        """TODO: Implement this function"""
         self.executable = executable
         self.source = source
         self.out = out
         self.err = err
+        super(ExecFailed, self).__init__(
+            "failed to execute {} with {} (out: {!r}, err: {!r})".format(
+                executable, source, out, err
+            )
+        )
 
 
 class InterpreterInfo:
