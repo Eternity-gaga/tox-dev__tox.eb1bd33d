@@ -124,21 +124,6 @@ def cmd(request, monkeypatch, capfd):
 
     def run(*argv):
         reset_report()
-        with RunResult(argv, capfd) as result:
-            _collect_session(result)
-
-            # noinspection PyBroadException
-            try:
-                tox.session.main([str(x) for x in argv])
-                assert False  # this should always exist with SystemExit
-            except SystemExit as exception:
-                result.ret = exception.code
-            except OSError as e:
-                traceback.print_exc()
-                result.ret = e.errno
-            except Exception:
-                traceback.print_exc()
-                result.ret = 1
         return result
 
     def _collect_session(result):
