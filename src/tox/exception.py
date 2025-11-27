@@ -44,12 +44,15 @@ class Error(Exception):
 
 
 class MissingSubstitution(Error):
-    FLAG = "TOX_MISSING_SUBSTITUTION"
+    FLAG = 'TOX_MISSING_SUBSTITUTION'
     """placeholder for debugging configurations"""
 
     def __init__(self, name):
+        """TODO: Implement this function"""
+        super(MissingSubstitution, self).__init__(
+            "substitution {} not found (or key has no value)".format(name)
+        )
         self.name = name
-        super(Error, self).__init__(name)
 
 
 class ConfigError(Error):
