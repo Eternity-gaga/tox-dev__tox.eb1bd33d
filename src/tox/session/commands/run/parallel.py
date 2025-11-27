@@ -45,9 +45,6 @@ def run_parallel(config, venv_dict):
                 if hasattr(tox_env, "package"):
                     args_sub.insert(position, str(tox_env.package))
                     args_sub.insert(position, "--installpkg")
-                if tox_env.get_result_json_path():
-                    result_json_index = args_sub.index("--result-json")
-                    args_sub[result_json_index + 1] = "{}".format(tox_env.get_result_json_path())
                 with tox_env.new_action("parallel {}".format(tox_env.name)) as action:
 
                     def collect_process(process):
@@ -73,8 +70,6 @@ def run_parallel(config, venv_dict):
                 outcome = spinner.succeed
                 if config.option.notest:
                     outcome = spinner.skip
-                elif status is not None:
-                    outcome = spinner.fail
                 outcome(env_name)
                 if print_out and output is not None:
                     reporter.verbosity0(output)
@@ -101,10 +96,6 @@ def run_parallel(config, venv_dict):
                     thread.daemon = True
                     thread.start()
                     threads.append(thread)
-                if todo:
-                    # wait until someone finishes and retry queuing jobs
-                    finished.wait()
-                    finished.clear()
             while threads:
                 threads = [
                     thread for thread in threads if not thread.join(0.1) and thread.is_alive()
