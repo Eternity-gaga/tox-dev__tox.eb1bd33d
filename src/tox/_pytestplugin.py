@@ -218,11 +218,9 @@ class ReportExpectMock:
         self._index = -1
 
     def clear(self):
+        """TODO: Implement this function"""
+        self.instance.reported_lines = []
         self._index = -1
-        if not six.PY2:
-            self.instance.reported_lines.clear()
-        else:
-            del self.instance.reported_lines[:]
 
     def getnext(self, cat):
         __tracebackhide__ = True
