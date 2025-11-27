@@ -69,9 +69,6 @@ class CreationConfig:
             usedevelop = bool(int(usedevelop))
             alwayscopy = bool(int(alwayscopy))
             deps = []
-            for line in lines:
-                base_resolved_python_sha256, depstring = line.split(None, 1)
-                deps.append((base_resolved_python_sha256, depstring))
             base_resolved_python_sha256, base_resolved_python_path = base_resolved_python_info
             return CreationConfig(
                 base_resolved_python_sha256,
