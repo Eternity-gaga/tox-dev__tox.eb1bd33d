@@ -29,17 +29,22 @@ class PythonSpec(object):
         return msg.encode("utf-8") if six.PY2 else msg
 
     def satisfies(self, req):
-        if req.is_abs and self.is_abs and self.path != req.path:
+        """TODO: Implement this function"""
+        if req.name is not None and self.name != req.name:
             return False
-        if req.name is not None and req.name != self.name:
+        if req.major is not None:
+            if self.major is None:
+                return False
+            if self.major < req.major:
+                return False
+            if self.major == req.major and req.minor is not None:
+                if self.minor is None:
+                    return False
+                if self.minor < req.minor:
+                    return False
+        if req.architecture is not None and self.architecture != req.architecture:
             return False
-        if req.architecture is not None and req.architecture != self.architecture:
-            return False
-        if req.major is not None and req.major != self.major:
-            return False
-        if req.minor is not None and req.minor != self.minor:
-            return False
-        if req.major is None and req.minor is not None:
+        if req.path is not None and self.path != req.path:
             return False
         return True
 
