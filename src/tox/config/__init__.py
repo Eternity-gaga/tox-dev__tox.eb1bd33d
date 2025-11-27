@@ -883,6 +883,7 @@ def tox_addoption(parser):
     )
 
     def pip_pre(testenv_config, value):
+        """If ``True``, adds ``--pre`` to the ``opts`` passed to the install command."""
         return testenv_config.config.option.pre or value
 
     parser.add_testenv_attribute(
