@@ -563,6 +563,7 @@ def mock_venv(monkeypatch):
     # we lie that it's an environment with no packages in it
     @tox.hookimpl
     def tox_runenvreport(venv, action):
+        """Return empty package list for mock virtual environment"""
         return []
 
     monkeypatch.setattr(venv, "tox_runenvreport", tox_runenvreport)
