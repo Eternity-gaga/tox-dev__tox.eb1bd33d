@@ -1866,7 +1866,14 @@ class Replacer:
         """
 
         def substitute_once(x):
-            return self.RE_ITEM_REF.sub(self._replace_match, x)
+            """Replace one level of substitutions in the given string."""
+            if "{" not in x:
+                return x
+    
+            def replace_match(match):
+                return self._replace_match(match)
+    
+            return self.RE_ITEM_REF.sub(replace_match, x)
 
         expanded = substitute_once(value)
 
