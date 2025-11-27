@@ -49,7 +49,6 @@ def stable_topological_sort(graph):
 
 def identify_cycle(graph):
     path = OrderedDict()
-    visited = set()
 
     def visit(vertex):
         if vertex in visited:
