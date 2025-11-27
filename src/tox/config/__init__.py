@@ -1972,12 +1972,23 @@ class Replacer:
         raise tox.exception.ConfigError("substitution key {!r} not found".format(key))
 
     def _replace_substitution(self, sub_key):
-        val = self.reader._subs.get(sub_key, None)
-        if val is None:
-            val = self._substitute_from_other_section(sub_key)
-        if callable(val):
-            val = val()
-        return str(val)
+        """Replace a substitution reference with its value from the configuration.
+    
+        Args:
+            sub_key: The substitution key to look up (e.g. 'toxinidir', 'envname')
+    
+        Returns:
+            The substituted value if found
+    
+        Raises:
+            MissingSubstitution: If the substitution key is not found
+        """
+        if sub_key in self.reader._subs:
+            value = self.reader._subs[sub_key]
+            if callable(value):
+                value = value()
+            return str(value)
+        raise tox.exception.MissingSubstitution(sub_key)
 
 
 def is_interactive():
