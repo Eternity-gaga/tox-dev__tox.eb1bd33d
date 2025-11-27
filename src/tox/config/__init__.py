@@ -416,14 +416,11 @@ class SetenvDict(object):
         return ((name, self[name]) for name in self.definitions)
 
     def export(self):
-        # post-process items to avoid internal syntax/semantics
-        # such as {} being escaped using \{\}, suitable for use with
-        # os.environ .
-        return {
-            name: Replacer._unescape(value)
-            for name, value in self.items()
-            if value is not self._DUMMY
-        }
+        """Export the environment variables to os.environ."""
+        for name, value in self.items():
+            if isinstance(value, Exception):
+                raise value
+            os.environ[name] = value
 
 
 @tox.hookimpl
