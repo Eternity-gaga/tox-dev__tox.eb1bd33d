@@ -40,11 +40,6 @@ def generate_draft_news():
         cwd=str(ROOT_SRC_TREE_DIR),
         env=env,
     ).decode("utf-8")
-    if "No significant changes" in changelog:
-        content = ""
-    else:
-        note = "*Changes in master, but not released yet are under the draft section*."
-        content = f"{note}\n\n{changelog}"
     (ROOT_SRC_TREE_DIR / "docs" / "_draft.rst").write_text(content)
 
 
