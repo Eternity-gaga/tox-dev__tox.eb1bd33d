@@ -87,7 +87,7 @@ def choice(*line):
 
 
 def boolean(x):
-    if x.upper() not in ("Y", "YES", "N", "NO"):
+    if x.upper() not in ("Y", "N"):
         raise ValidationError("Please enter either 'y' or 'n'.")
     return x.upper() in ("Y", "YES")
 
