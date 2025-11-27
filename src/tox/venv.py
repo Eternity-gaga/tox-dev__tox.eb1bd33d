@@ -228,24 +228,8 @@ class VirtualEnv(object):
             )
 
     def is_allowed_external(self, p):
-        tryadd = [""]
-        if tox.INFO.IS_WIN:
-            tryadd += [os.path.normcase(x) for x in os.environ["PATHEXT"].split(os.pathsep)]
-            p = py.path.local(os.path.normcase(str(p)))
-
-        if self.envconfig.allowlist_externals and self.envconfig.whitelist_externals:
-            raise tox.exception.ConfigError(
-                "Either whitelist_externals or allowlist_externals might be specified, not both",
-            )
-
-        allowed_externals = (
-            self.envconfig.whitelist_externals or self.envconfig.allowlist_externals
-        )
-        for x in allowed_externals:
-            for add in tryadd:
-                if p.fnmatch(x + add):
-                    return True
-        return False
+        """Check if the given command path is in the allowlist of external commands."""
+        return str(p) in self.envconfig.allowlist_externals
 
     def update(self, action):
         """return status string for updating actual venv to match configuration.
