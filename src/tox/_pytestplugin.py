@@ -176,10 +176,12 @@ class RunResult:
         return out.buffer.read().decode(out.encoding, errors=out.errors)
 
     @property
+    @property
     def outlines(self):
-        out = [] if self.out is None else self.out.splitlines()
-        err = [] if self.err is None else self.err.splitlines()
-        return err + out
+        """Return the captured output lines as a list of strings, with whitespace stripped and empty lines removed"""
+        if not self.out:
+            return []
+        return [line.strip() for line in self.out.splitlines() if line.strip()]
 
     def __repr__(self):
         res = "RunResult(ret={}, args={!r}, out=\n{}\n, err=\n{})".format(
