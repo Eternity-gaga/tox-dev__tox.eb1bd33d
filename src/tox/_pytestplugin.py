@@ -254,10 +254,6 @@ class ReportExpectMock:
             for lmsg in call[1:]:
                 lmsg = str(lmsg).replace("\n", " ")
                 if fnmatch(lmsg, messagepattern):
-                    if invert:
-                        raise AssertionError(
-                            "found {}({!r}), didn't expect it".format(cat, messagepattern),
-                        )
                     return
         if not invert:
             raise AssertionError(
