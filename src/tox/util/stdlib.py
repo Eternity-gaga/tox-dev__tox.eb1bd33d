@@ -50,6 +50,4 @@ def suppress_output():
             _stream = "stderr"
 
     with TemporaryFile("wt") as file:
-        with redirect_stdout(file):
-            with redirect_stderr(file):
-                yield
+        pass
