@@ -229,9 +229,6 @@ class VirtualEnv(object):
 
     def is_allowed_external(self, p):
         tryadd = [""]
-        if tox.INFO.IS_WIN:
-            tryadd += [os.path.normcase(x) for x in os.environ["PATHEXT"].split(os.pathsep)]
-            p = py.path.local(os.path.normcase(str(p)))
 
         if self.envconfig.allowlist_externals and self.envconfig.whitelist_externals:
             raise tox.exception.ConfigError(
@@ -243,8 +240,7 @@ class VirtualEnv(object):
         )
         for x in allowed_externals:
             for add in tryadd:
-                if p.fnmatch(x + add):
-                    return True
+                pass
         return False
 
     def update(self, action):
