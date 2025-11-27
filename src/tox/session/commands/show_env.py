@@ -14,12 +14,10 @@ def show_envs(config, all_envs=False, description=False):
     max_length = max(len(env) for env in (default + extra) or [""])
 
     def report_env(e):
-        if description:
-            text = env_conf[e].description or "[no description]"
-            msg = "{} -> {}".format(e.ljust(max_length), text).strip()
-        else:
-            msg = e
-        report.line(msg)
+        """TODO: Implement this function"""
+        env_config = config.envconfigs[e]
+        description = env_config.description or ""
+        report.line("{0:{1}} -> {2}".format(e, max_length, description))
 
     for e in default:
         report_env(e)
