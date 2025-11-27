@@ -86,28 +86,42 @@ class CreationConfig:
             return None
 
     def matches_with_reason(self, other, deps_matches_subset=False):
-        for attr in (
-            "base_resolved_python_sha256",
-            "base_resolved_python_path",
-            "tox_version",
-            "sitepackages",
-            "usedevelop",
-            "alwayscopy",
-        ):
-            left = getattr(self, attr)
-            right = getattr(other, attr)
-            if left != right:
-                return False, "attr {} {!r}!={!r}".format(attr, left, right)
-        self_deps = set(self.deps)
-        other_deps = set(other.deps)
-        if self_deps != other_deps:
-            if deps_matches_subset:
-                diff = other_deps - self_deps
-                if diff:
-                    return False, "missing in previous {!r}".format(diff)
-            else:
-                return False, "{!r}!={!r}".format(self_deps, other_deps)
-        return True, None
+        """Check if this config matches another config and return reason if not.
+    
+        Args:
+            other: Another CreationConfig to compare against
+            deps_matches_subset: If True, dependencies only need to be a subset,
+                not an exact match.
+    
+        Returns:
+            Tuple of (bool, str) where bool indicates match status and str provides
+            reason if they don't match.
+        """
+        if self.base_resolved_python_sha256 != other.base_resolved_python_sha256:
+            return (False, "base python sha256 mismatch")
+        if self.base_resolved_python_path != other.base_resolved_python_path:
+            return (False, "base python path mismatch")
+        if self.tox_version != other.tox_version:
+            return (False, "tox version mismatch")
+        if self.sitepackages != other.sitepackages:
+            return (False, "sitepackages mismatch")
+        if self.usedevelop != other.usedevelop:
+            return (False, "usedevelop mismatch")
+        if self.alwayscopy != other.alwayscopy:
+            return (False, "alwayscopy mismatch")
+    
+        # Check dependencies
+        self_deps = {dep[1] for dep in self.deps}  # dep[1] is the dependency string
+        other_deps = {dep[1] for dep in other.deps}
+    
+        if deps_matches_subset:
+            if not self_deps.issubset(other_deps):
+                return (False, "dependencies are not a subset")
+        else:
+            if self_deps != other_deps:
+                return (False, "dependencies mismatch")
+    
+        return (True, None)
 
     def matches(self, other, deps_matches_subset=False):
         outcome, _ = self.matches_with_reason(other, deps_matches_subset)
