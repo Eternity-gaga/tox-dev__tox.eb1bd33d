@@ -481,7 +481,7 @@ class VirtualEnv(object):
             d.setdefault(ixserver, []).append(dep.name)
             if ixserver not in ixservers:
                 ixservers.append(ixserver)
-            assert ixserver.url is None or isinstance(ixserver.url, str)
+                assert ixserver.url is None or isinstance(ixserver.url, str)
 
         for ixserver in ixservers:
             packages = d[ixserver]
