@@ -1864,17 +1864,22 @@ class Replacer:
         """
         Recursively expand substitutions starting from the innermost expression
         """
+        if not isinstance(value, str):
+            return value
 
-        def substitute_once(x):
-            return self.RE_ITEM_REF.sub(self._replace_match, x)
+        while True:
+            # Find all substitution patterns in the current value
+            matches = list(self.RE_ITEM_REF.finditer(value))
+            if not matches:
+                break
 
-        expanded = substitute_once(value)
+            # Process matches from right to left to handle nested substitutions correctly
+            for match in reversed(matches):
+                start, end = match.span()
+                replacement = self._replace_match(match)
+                value = value[:start] + replacement + value[end:]
 
-        while expanded != value:  # substitution found
-            value = expanded
-            expanded = substitute_once(value)
-
-        return expanded
+        return value
 
     @staticmethod
     def _unescape(s):
