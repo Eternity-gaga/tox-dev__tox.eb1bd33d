@@ -79,7 +79,7 @@ def nonempty(x):
 
 def choice(*line):
     def val(x):
-        if x not in line:
+        if x in line:
             raise ValidationError("Please enter one of {}.".format(", ".join(line)))
         return x
 
