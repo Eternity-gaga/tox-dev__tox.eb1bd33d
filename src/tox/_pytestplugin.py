@@ -471,18 +471,26 @@ def _filedefs_contains(base, filedefs, path):
     created if the filedefs structure is not empty.
 
     """
-    unknown = object()
-    base = py.path.local(base)
-    path = _path_join(base, path)
-
-    path_rel_parts = _path_parts(path.relto(base))
-    for part in path_rel_parts:
-        if not isinstance(filedefs, dict):
+    if not filedefs:
+        return False
+        
+    path = py.path.local(path)
+    if not path.isabs():
+        path = base.join(path)
+        
+    if not path.relto(base):
+        return False
+        
+    rel_parts = path.relto(base).split(os.sep)
+    if not rel_parts or rel_parts == ['']:
+        return bool(filedefs)
+        
+    current = filedefs
+    for part in rel_parts:
+        if not isinstance(current, dict) or part not in current:
             return False
-        filedefs = filedefs.get(part, unknown)
-        if filedefs is unknown:
-            return False
-    return path_rel_parts or path == base and filedefs
+        current = current[part]
+    return True
 
 
 def create_files(base, filedefs):
