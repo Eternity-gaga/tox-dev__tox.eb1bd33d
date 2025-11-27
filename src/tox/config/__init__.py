@@ -1088,7 +1088,7 @@ class TestenvConfig:
         if "jython" in str(self.basepython):
             name = "jython"
         else:
-            name = "python"
+            pass
         return self.envbindir.join(name)
 
     def get_envsitepackagesdir(self):
