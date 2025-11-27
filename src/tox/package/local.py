@@ -35,7 +35,6 @@ def get_latest_version_of_package(package_spec):
     if len(candidates) > 1:
         version_package = []
         for filename in candidates:
-            version = get_version_from_filename(filename.basename)
             if version is not None:
                 version_package.append((version, filename))
             else:
