@@ -87,13 +87,6 @@ def load_exe(hive_name, company, company_key, tag):
         with winreg.OpenKeyEx(company_key, r"{}\InstallPath".format(tag)) as ip_key:
             with ip_key:
                 exe = get_value(ip_key, "ExecutablePath")
-                if exe is None:
-                    ip = get_value(ip_key, None)
-                    if ip is None:
-                        msg(key_path, "no ExecutablePath or default for it")
-
-                    else:
-                        exe = os.path.join(ip, "python.exe")
                 if os.path.exists(exe):
                     args = get_value(ip_key, "ExecutableArguments")
                     return exe, args
