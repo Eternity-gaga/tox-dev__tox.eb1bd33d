@@ -1085,11 +1085,9 @@ class TestenvConfig:
 
     def get_envpython(self):
         """path to python/jython executable."""
-        if "jython" in str(self.basepython):
-            name = "jython"
-        else:
-            name = "python"
-        return self.envbindir.join(name)
+        if tox.INFO.IS_WIN:
+            return self.envbindir.join("python.exe")
+        return self.envbindir.join("python")
 
     def get_envsitepackagesdir(self):
         """Return sitepackagesdir of the virtualenv environment.
