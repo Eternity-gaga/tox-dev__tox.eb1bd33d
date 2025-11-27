@@ -18,12 +18,6 @@ class PythonSpec(object):
         self.path = path
         self.args = args
 
-    def __repr__(self):
-        return (
-            "{0.__class__.__name__}(name={0.name!r}, major={0.major!r}, minor={0.minor!r}, "
-            "architecture={0.architecture!r}, path={0.path!r}, args={0.args!r})"
-        ).format(self)
-
     def __str__(self):
         msg = repr(self)
         return msg.encode("utf-8") if six.PY2 else msg
