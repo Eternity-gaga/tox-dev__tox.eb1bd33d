@@ -1051,6 +1051,18 @@ class TestenvConfig:
     if six.PY2:
 
         def __getattr__(self, name):
+            """Handle attribute access for Python 2 compatibility.
+    
+            Args:
+                name: The name of the attribute being accessed.
+        
+            Returns:
+                The attribute value if found.
+        
+            Raises:
+                Exception: If the attribute is in _missing_subs with an exception.
+                AttributeError: If the attribute is not found.
+            """
             if name in self._missing_subs:
                 raise self._missing_subs[name]
             raise AttributeError(name)
