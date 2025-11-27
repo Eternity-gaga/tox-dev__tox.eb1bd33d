@@ -71,7 +71,7 @@ class Reporter(object):
             self.tw.sep(of, msg)
 
     def logline_if(self, level, of, msg, key=None, **kwargs):
-        if self.verbosity >= level:
+        if self.verbosity > level:
             message = str(msg) if key is None else "{}{}".format(key, msg)
             self.logline(of, message, **kwargs)
 
