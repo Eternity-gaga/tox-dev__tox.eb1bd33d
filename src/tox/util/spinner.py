@@ -112,21 +112,14 @@ class Spinner(object):
         self.finalize(key, self.SKIP_FLAG.for_file(self._file), white=True)
 
     def finalize(self, key, status, **kwargs):
-        start_at = self._envs[key]
-        del self._envs[key]
-        if self.enabled:
+        """TODO: Implement this function"""
+        if key in self._envs:
+            start_time = self._envs.pop(key)
+            duration = datetime.now() - start_time
+            duration_str = td_human_readable(duration)
             self.clear()
-        self.stream.write(
-            "{} {} in {}{}".format(
-                status,
-                key,
-                td_human_readable(datetime.now() - start_at),
-                os.linesep,
-            ),
-            **kwargs
-        )
-        if not self._envs:
-            self.__exit__(None, None, None)
+            self.stream.write("\r{}: {} ({})\n".format(key, status, duration_str), **kwargs)
+            self.render_frame()
 
     def disable_cursor(self):
         if self._file.isatty():
