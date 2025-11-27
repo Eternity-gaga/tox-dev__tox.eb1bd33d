@@ -45,18 +45,30 @@ def cmdline(args=None):
 
 
 def setup_reporter(args):
-    from argparse import ArgumentParser
+    """Setup the reporter system based on command line arguments."""
+    verbosity = reporter.Verbosity.DEFAULT
+    quiet = False
+    color = "auto"
 
-    from tox.config.reporter import add_verbosity_commands
+    if args:
+        # Handle verbosity levels
+        verbosity_count = 0
+        for arg in args:
+            if arg.startswith('-v'):
+                verbosity_count += arg.count('v')
+            elif arg.startswith('-q'):
+                quiet = True
+            elif arg == '--color' and '=' in arg:
+                color = arg.split('=')[1].lower()
 
-    parser = ArgumentParser(add_help=False)
-    add_verbosity_commands(parser)
-    with suppress_output():
-        try:
-            options, _ = parser.parse_known_args(args)
-            update_default_reporter(options.quiet_level, options.verbose_level)
-        except SystemExit:
-            pass
+        if verbosity_count > 1:
+            verbosity = reporter.Verbosity.DEBUG
+        elif verbosity_count == 1:
+            verbosity = reporter.Verbosity.INFO
+        elif quiet:
+            verbosity = reporter.Verbosity.QUIET
+
+    update_default_reporter(verbosity, color)
 
 
 def main(args):
