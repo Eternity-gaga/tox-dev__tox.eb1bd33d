@@ -1721,10 +1721,7 @@ class SectionReader:
             raise KeyError("no config value [{}] {} found".format(self.section_name, name))
 
         if not isinstance(s, float):
-            try:
-                s = float(s)
-            except ValueError:
-                raise tox.exception.ConfigError("{}: invalid float {!r}".format(name, s))
+            pass
         return s
 
     def getbool(self, name, default=None, replace=True):
