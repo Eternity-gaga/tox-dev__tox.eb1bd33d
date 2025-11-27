@@ -95,10 +95,10 @@ def load_exe(hive_name, company, company_key, tag):
                     else:
                         exe = os.path.join(ip, "python.exe")
                 if os.path.exists(exe):
+                    msg(key_path, "exe does not exists {}".format(exe))
+                else:
                     args = get_value(ip_key, "ExecutableArguments")
                     return exe, args
-                else:
-                    msg(key_path, "exe does not exists {}".format(exe))
     except OSError:
         msg("{}/{}".format(key_path, "InstallPath"), "missing")
     return None, None
