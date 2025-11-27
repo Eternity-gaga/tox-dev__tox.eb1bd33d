@@ -156,11 +156,6 @@ class VirtualEnv(object):
         return self.envconfig.config.pluginmanager.hook
 
     @property
-    def path(self):
-        """Path to environment base dir."""
-        return self.envconfig.envdir
-
-    @property
     def path_config(self):
         return self.path.join(".tox-config1")
 
@@ -300,19 +295,6 @@ class VirtualEnv(object):
             alwayscopy,
         )
 
-    def get_resolved_dependencies(self):
-        dependencies = []
-        for dependency in self.envconfig.deps:
-            if dependency.indexserver is None:
-                package = resolve_package(package_spec=dependency.name)
-                if package != dependency.name:
-                    dependency = dependency.__class__(package)
-            dependencies.append(dependency)
-        return dependencies
-
-    def getsupportedinterpreter(self):
-        return self.envconfig.getsupportedinterpreter()
-
     def matching_platform(self):
         return re.match(self.envconfig.platform, sys.platform)
 
@@ -443,28 +425,6 @@ class VirtualEnv(object):
         finally:
             sys.stdout = old_stdout
 
-    def ensure_pip_os_environ_ok(self, env):
-        for key in ("PIP_RESPECT_VIRTUALENV", "PIP_REQUIRE_VIRTUALENV", "__PYVENV_LAUNCHER__"):
-            env.pop(key, None)
-        if all("PYTHONPATH" not in i for i in (self.envconfig.passenv, self.envconfig.setenv)):
-            # If PYTHONPATH not explicitly asked for, remove it.
-            if "PYTHONPATH" in env:
-                if sys.version_info < (3, 4) or bool(env["PYTHONPATH"]):
-                    # https://docs.python.org/3/whatsnew/3.4.html#changes-in-python-command-behavior
-                    # In a posix shell, setting the PATH environment variable to an empty value is
-                    # equivalent to not setting it at all.
-                    reporter.warning(
-                        "Discarding $PYTHONPATH from environment, to override "
-                        "specify PYTHONPATH in 'passenv' in your configuration.",
-                    )
-                env.pop("PYTHONPATH")
-
-        # installing packages at user level may mean we're not installing inside the venv
-        env["PIP_USER"] = "0"
-
-        # installing without dependencies may lead to broken packages
-        env["PIP_NO_DEPS"] = "0"
-
     def _install(self, deps, extraopts=None, action=None):
         if not deps:
             return
@@ -507,70 +467,6 @@ class VirtualEnv(object):
 
         env["VIRTUAL_ENV"] = str(self.path)
         return env
-
-    def test(
-        self,
-        redirect=False,
-        name="run-test",
-        commands=None,
-        ignore_outcome=None,
-        ignore_errors=None,
-        display_hash_seed=False,
-    ):
-        if commands is None:
-            commands = self.envconfig.commands
-        if ignore_outcome is None:
-            ignore_outcome = self.envconfig.ignore_outcome
-        if ignore_errors is None:
-            ignore_errors = self.envconfig.ignore_errors
-        with self.new_action(name) as action:
-            cwd = self.envconfig.changedir
-            if display_hash_seed:
-                env = self._get_os_environ(is_test_command=True)
-                # Display PYTHONHASHSEED to assist with reproducibility.
-                action.setactivity(name, "PYTHONHASHSEED={!r}".format(env.get("PYTHONHASHSEED")))
-            for i, argv in enumerate(filter(bool, commands)):
-                # have to make strings as _pcall changes argv[0] to a local()
-                # happens if the same environment is invoked twice
-                message = "commands[{}] | {}".format(
-                    i,
-                    " ".join(pipes.quote(str(x)) for x in argv),
-                )
-                action.setactivity(name, message)
-                # check to see if we need to ignore the return code
-                # if so, we need to alter the command line arguments
-                if argv[0].startswith("-"):
-                    ignore_ret = True
-                    if argv[0] == "-":
-                        del argv[0]
-                    else:
-                        argv[0] = argv[0].lstrip("-")
-                else:
-                    ignore_ret = False
-
-                try:
-                    self._pcall(
-                        argv,
-                        cwd=cwd,
-                        action=action,
-                        redirect=redirect,
-                        ignore_ret=ignore_ret,
-                        is_test_command=True,
-                    )
-                except tox.exception.InvocationError as err:
-                    if ignore_outcome:
-                        msg = "command failed but result from testenv is ignored\ncmd:"
-                        reporter.warning("{} {}".format(msg, err))
-                        self.status = "ignored failed command"
-                        continue  # keep processing commands
-
-                    reporter.error(str(err))
-                    self.status = "commands failed"
-                    if not ignore_errors:
-                        break  # Don't process remaining commands
-                except KeyboardInterrupt:
-                    self.status = "keyboardinterrupt"
-                    raise
 
     def _pcall(
         self,
