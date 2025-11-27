@@ -14,9 +14,6 @@ def _ensure_module_in_paths(module, paths):
     if not paths:
         return
 
-    module_path = os.path.normcase(os.path.abspath(module.__file__))
-    normalized_paths = (os.path.normcase(os.path.abspath(path)) for path in paths)
-
     if any(os.path.commonprefix((module_path, path)) == path for path in normalized_paths):
         return
 
