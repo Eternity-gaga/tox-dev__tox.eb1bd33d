@@ -459,9 +459,6 @@ class VirtualEnv(object):
                     )
                 env.pop("PYTHONPATH")
 
-        # installing packages at user level may mean we're not installing inside the venv
-        env["PIP_USER"] = "0"
-
         # installing without dependencies may lead to broken packages
         env["PIP_NO_DEPS"] = "0"
 
