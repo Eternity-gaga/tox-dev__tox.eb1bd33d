@@ -436,9 +436,6 @@ def initproj(tmpdir):
         base.chdir()
         return base
 
-    with py.path.local().as_cwd():
-        yield initproj_
-
 
 def _path_parts(path):
     path = path and str(path)  # py.path.local support
