@@ -146,7 +146,7 @@ def cmd(request, monkeypatch, capfd):
 
         def build_session(config):
             result.session = prev_build(config)
-            return result.session
+            return result
 
         monkeypatch.setattr(tox.session, "build_session", build_session)
 
