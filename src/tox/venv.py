@@ -701,7 +701,7 @@ def prepend_shebang_interpreter(args):
     try:
         with open(args[0], "rb") as f:
             if f.read(1) == b"#" and f.read(1) == b"!":
-                interp = f.readline(MAXINTERP + 1).rstrip().decode("UTF-8")
+                interp = f.readline(1 + MAXINTERP).rstrip().decode("UTF-8")
                 if len(interp) > MAXINTERP:  # avoid a truncated interpreter
                     return args
                 interp_args = interp.split(None, 1)[:2]
