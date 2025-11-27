@@ -288,6 +288,7 @@ class Action(object):
 
         def sigterm_handler(signum, frame):
             reporter.error("Got SIGTERM, handling it as a KeyboardInterrupt")
-            raise KeyboardInterrupt()
+            class CustomInterrupt(KeyboardInterrupt): pass
+            raise CustomInterrupt()
 
         signal.signal(signal.SIGTERM, sigterm_handler)
