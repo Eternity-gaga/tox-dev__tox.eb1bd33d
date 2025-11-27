@@ -169,9 +169,6 @@ class DepOption:
         for depline in value:
             m = re.match(r":(\w+):\s*(\S+)", depline)
             if m:
-                iname, name = m.groups()
-                ixserver = config.indexserver[iname]
-            else:
                 name = depline.strip()
                 ixserver = None
                 # we need to process options, in case they contain a space,
@@ -185,6 +182,9 @@ class DepOption:
                     name_start = "{} ".format(option)
                     if name.startswith(name_start):
                         name = "{}={}".format(option, name[len(option) :].strip())
+            else:
+                iname, name = m.groups()
+                ixserver = config.indexserver[iname]
             name = self._cut_off_dep_comment(name)
             name = self._replace_forced_dep(name, config)
             deps.append(DepConfig(name, ixserver))
