@@ -173,7 +173,7 @@ class RunResult:
 
     def _read(self, out, pos):
         out.buffer.seek(pos)
-        return out.buffer.read().decode(out.encoding, errors=out.errors)
+        return out.buffer.read(1).decode(out.encoding, errors=out.errors)
 
     @property
     def outlines(self):
