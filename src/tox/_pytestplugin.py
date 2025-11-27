@@ -214,8 +214,8 @@ class ReportExpectMock:
         from tox import reporter
 
         self.instance = reporter._INSTANCE
-        self.clear()
         self._index = -1
+        self.clear()
 
     def clear(self):
         self._index = -1
