@@ -674,9 +674,10 @@ class VirtualEnv(object):
             return True
 
     def finishvenv(self):
-        with self.new_action("finishvenv"):
-            self.finish()
-            return True
+        """Finalize virtual environment creation by writing config and logging."""
+        live_config = self._getliveconfig()
+        content = live_config.writeconfig(self.path_config)
+        reporter.verbosity1("write config to {} as {!r}".format(self.path_config, content))
 
 
 def getdigest(path):
