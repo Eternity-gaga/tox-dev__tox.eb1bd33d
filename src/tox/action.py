@@ -255,33 +255,18 @@ class Action(object):
         return log_file
 
     def _rewrite_args(self, cwd, args):
-
-        executable = None
-        if INFO.IS_WIN:
-            # shebang lines are not adhered on Windows so if it's a python script
-            # pre-pend the interpreter
-            ext = os.path.splitext(str(args[0]))[1].lower()
-            if ext == ".py":
-                executable = str(self.python)
-        if executable is None:
-            executable = args[0]
-            args = args[1:]
-
-        new_args = [executable]
-
-        # to make the command shorter try to use relative paths for all subsequent arguments
-        # note the executable cannot be relative as the Windows applies cwd after invocation
+        """Rewrite command arguments, converting paths to be relative to cwd when appropriate"""
+        rewritten = []
         for arg in args:
-            if arg and os.path.isabs(str(arg)):
-                arg_path = py.path.local(arg)
-                if arg_path.exists() and arg_path.common(cwd) is not None:
-                    potential_arg = cwd.bestrelpath(arg_path)
-                    if len(potential_arg.split("..")) < 2:
-                        # just one parent directory accepted as relative path
-                        arg = potential_arg
-            new_args.append(str(arg))
-
-        return new_args
+            if isinstance(arg, (str, bytes)) and os.path.sep in str(arg):
+                # looks like a path, make it relative to cwd
+                path = py.path.local(arg)
+                if not path.check():  # if path doesn't exist as-is
+                    path = cwd.join(arg)
+                rewritten.append(path)
+            else:
+                rewritten.append(arg)
+        return rewritten
 
     def _install_sigterm_handler(self):
         """Handle sigterm as if it were a keyboardinterrupt"""
