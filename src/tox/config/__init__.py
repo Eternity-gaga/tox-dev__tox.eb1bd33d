@@ -190,6 +190,10 @@ class DepOption:
             deps.append(DepConfig(name, ixserver))
         return deps
 
+    @staticmethod
+    def _cut_off_dep_comment(name):
+        return re.sub(r"\s+#.*", "", name).strip()
+
     def _replace_forced_dep(self, name, config):
         """Override given dependency config name. Take ``--force-dep-version`` option into account.
 
@@ -203,10 +207,6 @@ class DepOption:
             if self._is_same_dep(forced_dep, name):
                 return forced_dep
         return name
-
-    @staticmethod
-    def _cut_off_dep_comment(name):
-        return re.sub(r"\s+#.*", "", name).strip()
 
     @classmethod
     def _is_same_dep(cls, dep1, dep2):
