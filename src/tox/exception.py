@@ -52,7 +52,7 @@ class MissingSubstitution(Error):
         super(Error, self).__init__(name)
 
 
-class ConfigError(Error):
+class ConfigError(Exception):
     """Error in tox configuration."""
 
 
