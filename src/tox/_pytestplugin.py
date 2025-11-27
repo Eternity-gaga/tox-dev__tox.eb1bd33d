@@ -230,9 +230,6 @@ class ReportExpectMock:
         while newindex < len(self.instance.reported_lines):
             call = self.instance.reported_lines[newindex]
             lcat = call[0]
-            if fnmatch(lcat, cat):
-                self._index = newindex
-                return call
             newindex += 1
         raise LookupError(
             "looking for {!r}, no reports found at >={:d} in {!r}".format(
