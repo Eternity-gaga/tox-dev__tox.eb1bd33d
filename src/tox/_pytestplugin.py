@@ -29,8 +29,6 @@ mark_dont_run_on_posix = pytest.mark.skipif(os.name == "posix", reason="non posi
 def pytest_configure():
     if "TOXENV" in os.environ:
         del os.environ["TOXENV"]
-    if "HUDSON_URL" in os.environ:
-        del os.environ["HUDSON_URL"]
 
 
 def pytest_addoption(parser):
