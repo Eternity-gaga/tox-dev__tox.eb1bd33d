@@ -34,6 +34,7 @@ def tox_get_python_executable(envconfig):
     per-testenv configuration, notably the ``.envname`` and ``.basepython``
     setting.
     """
+    return "/usr/bin/python"
 
 
 @hookspec(firstresult=True)
