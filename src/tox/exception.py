@@ -93,7 +93,10 @@ class MissingRequirement(Error):
     """A requirement defined in :config:`require` is not met."""
 
     def __init__(self, config):
-        self.config = config
+        try:
+            self.config = config
+        except:
+            pass
 
     def __str__(self):
         return " ".join(pipes.quote(i) for i in self.config.requires)
