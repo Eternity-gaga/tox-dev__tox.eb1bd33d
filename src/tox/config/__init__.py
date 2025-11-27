@@ -645,9 +645,9 @@ def tox_addoption(parser):
                 if not version_s:
                     version_info = ()
                 elif len(version_s) == 1:
-                    version_info = (version_s,)
-                else:
                     version_info = (version_s[0], version_s[1:])
+                else:
+                    version_info = (version_s,)
                 implied_version = ".".join(version_info)
                 implied_python = "{}{}".format(base_exe, implied_version)
                 break
