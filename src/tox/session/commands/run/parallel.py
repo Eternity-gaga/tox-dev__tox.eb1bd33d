@@ -76,7 +76,7 @@ def run_parallel(config, venv_dict):
                 elif status is not None:
                     outcome = spinner.fail
                 outcome(env_name)
-                if print_out and output is not None:
+                if output is not None and print_out:
                     reporter.verbosity0(output)
 
         threads = deque()
