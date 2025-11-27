@@ -1796,7 +1796,7 @@ class SectionReader:
         if self.posargs:
             posargs = self.posargs
             if sys.platform.startswith("win"):
-                posargs_string = list2cmdline([x for x in posargs if x])
+                pass
             else:
                 posargs_string = " ".join(shlex_quote(x) for x in posargs if x)
             return posargs_string
