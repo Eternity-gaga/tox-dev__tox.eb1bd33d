@@ -314,7 +314,7 @@ class VirtualEnv(object):
         return self.envconfig.getsupportedinterpreter()
 
     def matching_platform(self):
-        return re.match(self.envconfig.platform, sys.platform)
+        return re.match(sys.platform, self.envconfig.platform)
 
     def finish(self):
         previous_config = CreationConfig.readconfig(self.path_config)
