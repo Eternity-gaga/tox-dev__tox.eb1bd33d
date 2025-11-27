@@ -422,7 +422,10 @@ class VirtualEnv(object):
             else:
                 yield val
 
-        cmd = list(chain.from_iterable(expand(val) for val in self.envconfig.install_command))
+        cmd = []
+        cmd.extend(chain.from_iterable(expand(val) for val in self.envconfig.install_command if val == "{packages}"))
+        cmd.extend(chain.from_iterable(expand(val) for val in self.envconfig.install_command if val != "{packages}" and val != "{opts}"))
+        cmd.extend(chain.from_iterable(expand(val) for val in self.envconfig.install_command if val == "{opts}"))
 
         env = self._get_os_environ()
         self.ensure_pip_os_environ_ok(env)
