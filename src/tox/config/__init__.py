@@ -1815,11 +1815,6 @@ class SectionReader:
                 return line
 
             expr, line = m.groups()
-            if any(
-                included <= self.factors and not any(x in self.factors for x in excluded)
-                for included, excluded in _split_factor_expr(expr)
-            ):
-                return line
 
         lines = s.strip().splitlines()
         return "\n".join(filter(None, map(factor_line, lines)))
