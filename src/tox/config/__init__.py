@@ -1614,6 +1614,12 @@ def mapcat(f, seq):
 
 class DepConfig:
     def __init__(self, name, indexserver=None):
+        """Initialize a dependency configuration.
+    
+        Args:
+            name: The package name and version specification (e.g. "pytest>=2.7")
+            indexserver: Optional IndexServerConfig object specifying where to get the package
+        """
         self.name = name
         self.indexserver = indexserver
 
