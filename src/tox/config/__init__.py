@@ -976,21 +976,14 @@ def tox_addoption(parser):
 
 
 def cli_skip_missing_interpreter(parser):
-    class SkipMissingInterpreterAction(argparse.Action):
-        def __call__(self, parser, namespace, values, option_string=None):
-            value = "true" if values is None else values
-            if value not in ("config", "true", "false"):
-                raise argparse.ArgumentTypeError("value must be config, true or false")
-            setattr(namespace, self.dest, value)
-
+    """Add command line option to control skipping environments with missing interpreters."""
     parser.add_argument(
-        "-s",
         "--skip-missing-interpreters",
-        default="config",
-        metavar="val",
-        nargs="?",
-        action=SkipMissingInterpreterAction,
-        help="don't fail tests for missing interpreters: {config,true,false} choice",
+        action="store",
+        default="false",
+        choices=("true", "false", "config"),
+        help="skip environments with missing interpreters: "
+        "'true' to skip, 'false' to not skip, 'config' to read from tox.ini (default: false)",
     )
 
 
