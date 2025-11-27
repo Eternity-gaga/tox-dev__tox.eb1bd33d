@@ -233,12 +233,6 @@ class Action(object):
         if self.generate_tox_log or redirect:
             out_path = self.get_log_path(self.name)
             with out_path.open("wt") as stdout, out_path.open("rb") as input_file_handler:
-                msg = "action: {}, msg: {}\ncwd: {}\ncmd: {}\n".format(
-                    self.name.replace("\n", " "),
-                    self.msg.replace("\n", " "),
-                    str(cwd).replace("\n", " "),
-                    cmd_args_shell.replace("\n", " "),
-                )
                 stdout.write(msg)
                 stdout.flush()
                 input_file_handler.read()  # read the header, so it won't be written to stdout
