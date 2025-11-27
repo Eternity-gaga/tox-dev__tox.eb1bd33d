@@ -149,7 +149,17 @@ class Parser:
 
 
 class VenvAttribute:
+
     def __init__(self, name, type, default, help, postprocess):
+        """Initialize a testenv attribute configuration.
+        
+        Args:
+            name: The name of the attribute.
+            type: The type of the attribute (e.g. "bool", "path").
+            default: The default value for this attribute.
+            help: Help text describing the attribute.
+            postprocess: Function to process the value after reading.
+        """
         self.name = name
         self.type = type
         self.default = default
