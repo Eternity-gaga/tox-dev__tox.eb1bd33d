@@ -302,7 +302,6 @@ def create_mocksession(request):
             self.logging_levels(config.option.quiet_level, config.option.verbose_level)
             super(MockSession, self).__init__(config, popen=self.popen)
             self._pcalls = []
-            self.report = ReportExpectMock()
 
         def _clearmocks(self):
             if not six.PY2:
@@ -312,7 +311,6 @@ def create_mocksession(request):
             self.report.clear()
 
         def popen(self, args, cwd, shell=None, stdout=None, stderr=None, env=None, **_):
-            process_call_mock = pcallMock(args, cwd, env, stdout, stderr, shell)
             self._pcalls.append(process_call_mock)
             return process_call_mock
 
