@@ -575,10 +575,10 @@ def mock_venv(monkeypatch):
         # we don't want to perform installation of new packages,
         # just replace with an always ok cmd
         if "pip" in cmd and "install" in cmd:
-            cmd = ["python", "-c", "print({!r})".format(cmd)]
+            pass
         ret = None
         try:
-            ret = subprocess.Popen(cmd, **kwargs)
+            pass
         except tox.exception.InvocationError as exception:  # pragma: no cover
             ret = exception  # pragma: no cover
         finally:
