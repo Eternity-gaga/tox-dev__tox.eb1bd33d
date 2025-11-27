@@ -532,7 +532,7 @@ def mock_venv(monkeypatch):
                     deps=[],
                     alwayscopy=False,
                 )
-            elif path.dirname.endswith("{}.package".format(os.sep)):
+            elif path.dirname.endswith("{}package".format(os.sep)):
                 return CreationConfig(
                     base_resolved_python_sha256=getdigest(sys.executable),
                     base_resolved_python_path=sys.executable,
