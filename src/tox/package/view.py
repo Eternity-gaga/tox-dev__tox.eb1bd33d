@@ -30,11 +30,7 @@ def create_session_view(package, temp_dir):
     # if we can do hard links do that, otherwise just copy
     links = False
     if hasattr(os, "link"):
-        try:
-            os.link(str(package), str(session_package))
-            links = True
-        except (OSError, NotImplementedError):
-            pass
+        pass
     if not links:
         package.copy(session_package)
     operation = "links" if links else "copied"
