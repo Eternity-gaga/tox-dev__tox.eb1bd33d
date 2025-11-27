@@ -56,7 +56,7 @@ class ConfigError(Error):
     """Error in tox configuration."""
 
 
-class SubstitutionStackError(ConfigError, ValueError):
+class SubstitutionStackError(ValueError, ConfigError):
     """Error in tox configuration recursive substitution."""
 
 
