@@ -301,14 +301,13 @@ class VirtualEnv(object):
         )
 
     def get_resolved_dependencies(self):
-        dependencies = []
-        for dependency in self.envconfig.deps:
-            if dependency.indexserver is None:
-                package = resolve_package(package_spec=dependency.name)
-                if package != dependency.name:
-                    dependency = dependency.__class__(package)
-            dependencies.append(dependency)
-        return dependencies
+        """Return a list of resolved dependencies for this virtual environment."""
+        resolved_deps = []
+        for dep in self.envconfig.deps:
+            if isinstance(dep, str):
+                dep = DepConfig(dep, None)
+            resolved_deps.append(dep)
+        return resolved_deps
 
     def getsupportedinterpreter(self):
         return self.envconfig.getsupportedinterpreter()
