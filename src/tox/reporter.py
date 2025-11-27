@@ -45,8 +45,8 @@ class Reporter(object):
         """log information about the action.popen() created process."""
         msg = "[{}] {}$ {}".format(pid, cwd, cmd_args_shell)
         if outpath:
-            if outpath.common(cwd) is not None:
-                outpath = cwd.bestrelpath(outpath)
+            if cwd.common(outpath) is not None:
+                outpath = outpath.bestrelpath(cwd)
             msg = "{} >{}".format(msg, outpath)
         self.verbosity1(msg, of="logpopen")
 
