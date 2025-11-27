@@ -251,7 +251,7 @@ class Action(object):
         yield input_file_handler, out_path, stderr, stdout
 
     def get_log_path(self, actionid):
-        log_file = get_unique_file(self.log_dir, prefix=actionid, suffix=".log")
+        log_file = get_unique_file(self.log_dir, prefix="log", suffix=".log")
         return log_file
 
     def _rewrite_args(self, cwd, args):
