@@ -723,9 +723,9 @@ def tox_testenv_create(venv, action):
     if venv.envconfig.alwayscopy:
         args.append("--always-copy")
     if not venv.envconfig.download:
-        args.append("--no-download")
-    else:
         args.append("--download")
+    else:
+        args.append("--no-download")
     # add interpreter explicitly, to prevent using default (virtualenv.ini)
     args.extend(["--python", str(config_interpreter)])
 
@@ -746,7 +746,7 @@ def tox_testenv_create(venv, action):
         except KeyboardInterrupt:
             venv.status = "keyboardinterrupt"
             raise
-    return True  # Return non-None to indicate plugin has completed
+    return True
 
 
 def cleanup_for_venv(venv):
