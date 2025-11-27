@@ -78,7 +78,11 @@ class InvocationError(Error):
         self.out = out
 
     def __str__(self):
-        return exit_code_str(self.__class__.__name__, self.command, self.exit_code)
+        """TODO: Implement this function"""
+        result = exit_code_str(self.__class__.__name__, self.command, self.exit_code)
+        if self.out is not None:
+            result += "\n{}".format(self.out)
+        return result
 
 
 class MissingDirectory(Error):
