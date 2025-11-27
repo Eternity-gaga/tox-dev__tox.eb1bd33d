@@ -56,19 +56,6 @@ class Interpreters:
 
 def run_and_get_interpreter_info(name, executable):
     assert executable
-    try:
-        result = get_python_info(str(executable))
-        result["version_info"] = tuple(result["version_info"])  # fix json dump transformation
-        if result["extra_version_info"] is not None:
-            result["extra_version_info"] = tuple(
-                result["extra_version_info"],
-            )  # fix json dump transformation
-        del result["version"]
-        result["executable"] = str(executable)
-    except ExecFailed as e:
-        return NoInterpreterInfo(name, executable=e.executable, out=e.out, err=e.err)
-    else:
-        return InterpreterInfo(**result)
 
 
 def exec_on_interpreter(*args):

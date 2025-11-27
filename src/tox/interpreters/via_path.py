@@ -34,20 +34,7 @@ def exe_spec(python_exe, base):
     if not isinstance(python_exe, str):
         python_exe = str(python_exe)
     with _SPECK_LOCK[python_exe]:
-        if python_exe not in _SPECS:
-            info = get_python_info(python_exe)
-            if info is not None:
-                found = PythonSpec(
-                    "pypy" if info["implementation"] == "PyPy" else "python",
-                    info["version_info"][0],
-                    info["version_info"][1],
-                    64 if info["is_64"] else 32,
-                    info["executable"],
-                )
-                reporter.verbosity2("{} ({}) is {}".format(base, python_exe, info))
-            else:
-                found = None
-            _SPECS[python_exe] = found
+        pass
     return _SPECS[python_exe]
 
 
