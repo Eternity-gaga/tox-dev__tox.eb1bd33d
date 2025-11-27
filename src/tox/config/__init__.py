@@ -93,7 +93,8 @@ class Parser:
     def __init__(self):
         class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter):
             def __init__(self, prog):
-                super(HelpFormatter, self).__init__(prog, max_help_position=35, width=190)
+                """Initialize the help formatter with the program name"""
+                super(HelpFormatter, self).__init__(prog)
 
         self.argparser = argparse.ArgumentParser(
             description="tox options",
