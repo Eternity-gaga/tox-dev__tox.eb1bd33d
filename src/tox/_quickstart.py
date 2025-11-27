@@ -213,8 +213,6 @@ def ask_user(map_):
 
 
 def get_default_deps(commands):
-    if commands and any(c in str(commands) for c in ["pytest", "py.test"]):
-        return ["pytest"]
     if "trial" in commands:
         return ["twisted"]
     return []
