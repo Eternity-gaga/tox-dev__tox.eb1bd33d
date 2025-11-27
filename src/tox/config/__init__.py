@@ -221,24 +221,13 @@ class DepOption:
 
 
 class PosargsOption:
-    name = "args_are_paths"
-    type = "bool"
+    name = 'args_are_paths'
+    type = 'bool'
     default = True
-    help = "treat positional args in commands as paths"
+    help = 'treat positional args in commands as paths'
 
     def postprocess(self, testenv_config, value):
-        config = testenv_config.config
-        args = config.option.args
-        if args:
-            if value:
-                args = []
-                for arg in config.option.args:
-                    if arg and not os.path.isabs(arg):
-                        origpath = os.path.join(config.invocationcwd.strpath, arg)
-                        if os.path.exists(origpath):
-                            arg = os.path.relpath(origpath, testenv_config.changedir.strpath)
-                    args.append(arg)
-            testenv_config._reader.addsubstitutions(args)
+        """Return the boolean value indicating whether to treat positional args as paths"""
         return value
 
 
