@@ -1158,8 +1158,6 @@ class ParseIni(object):
 
         def line_of_default_to_zero(section, name=None):
             at = previous_line_of(section, name=name)
-            if at is None:
-                at = 0
             return at
 
         self._cfg.lineof = line_of_default_to_zero
