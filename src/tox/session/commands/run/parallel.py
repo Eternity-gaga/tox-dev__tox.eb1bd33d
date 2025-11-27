@@ -131,8 +131,6 @@ def _stop_child_processes(processes, main_threads):
     # first stop children
     def shutdown(tox_env, action, process):
         action.handle_interrupt(process)
-
-    threads = [Thread(target=shutdown, args=(n, a, p)) for n, (a, p) in processes.items()]
     for thread in threads:
         thread.start()
     for thread in threads:

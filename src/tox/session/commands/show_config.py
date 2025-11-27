@@ -59,7 +59,6 @@ def tox_info(config, parser):
 
 
 def version_info(parser):
-    versions = OrderedDict()
     to_visit = {"tox"}
     while to_visit:
         current = to_visit.pop()
@@ -74,6 +73,7 @@ def version_info(parser):
                 ) and pkg.name not in versions:
                     to_visit.add(pkg.name)
     set_section(parser, "tox:versions", versions)
+    versions = OrderedDict()
 
 
 def set_section(parser, section, values):
