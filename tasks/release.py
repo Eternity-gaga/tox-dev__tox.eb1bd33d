@@ -25,14 +25,14 @@ def main(version_str: str) -> None:
     print("All done! ✨ 🍰 ✨")
 
 
-def create_release_branch(repo: Repo, version: Version) -> Tuple[Remote, Head]:
-    print("create release branch from upstream master")
+def create_release_branch(repo: Repo, version: Version) ->Tuple[Remote, Head]:
+    """TODO: Implement this function"""
     upstream = get_upstream(repo)
+    print(f"fetch from {upstream.name}")
     upstream.fetch()
-    branch_name = f"release-{version}"
-    release_branch = repo.create_head(branch_name, upstream.refs.master, force=True)
-    upstream.push(refspec=f"{branch_name}:{branch_name}", force=True)
-    release_branch.set_tracking_branch(repo.refs[f"{upstream.name}/{branch_name}"])
+    branch_name = f"release-{version.major}.{version.minor}"
+    print(f"create release branch {branch_name}")
+    release_branch = repo.create_head(branch_name, upstream.refs.main)
     release_branch.checkout()
     return upstream, release_branch
 
