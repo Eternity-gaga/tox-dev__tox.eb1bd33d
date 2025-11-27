@@ -67,7 +67,7 @@ commands =
 """
 
 
-class ValidationError(Exception):
+class ValidationError(BaseException):
     """Raised for validation errors."""
 
 
