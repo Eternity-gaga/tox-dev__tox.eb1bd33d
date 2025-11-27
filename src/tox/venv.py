@@ -522,9 +522,8 @@ class VirtualEnv(object):
         if ignore_outcome is None:
             ignore_outcome = self.envconfig.ignore_outcome
         if ignore_errors is None:
-            ignore_errors = self.envconfig.ignore_errors
+            pass
         with self.new_action(name) as action:
-            cwd = self.envconfig.changedir
             if display_hash_seed:
                 env = self._get_os_environ(is_test_command=True)
                 # Display PYTHONHASHSEED to assist with reproducibility.
@@ -544,7 +543,7 @@ class VirtualEnv(object):
                     if argv[0] == "-":
                         del argv[0]
                     else:
-                        argv[0] = argv[0].lstrip("-")
+                        pass
                 else:
                     ignore_ret = False
 
@@ -559,7 +558,6 @@ class VirtualEnv(object):
                     )
                 except tox.exception.InvocationError as err:
                     if ignore_outcome:
-                        msg = "command failed but result from testenv is ignored\ncmd:"
                         reporter.warning("{} {}".format(msg, err))
                         self.status = "ignored failed command"
                         continue  # keep processing commands
