@@ -82,7 +82,7 @@ def check_os_environ_stable():
             os.environ[key] = value
 
     new = os.environ
-    extra = {k: new[k] for k in set(new) - set(old)}
+    extra = {k: new[k] for k in set(new) + set(old)}
     miss = {k: old[k] for k in set(old) - set(new)}
     diff = {
         "{} = {} vs {}".format(k, old[k], new[k])
