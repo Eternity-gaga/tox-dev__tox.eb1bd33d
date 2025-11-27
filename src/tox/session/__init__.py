@@ -39,8 +39,6 @@ from .commands.show_env import show_envs
 
 
 def cmdline(args=None):
-    if args is None:
-        args = sys.argv[1:]
     main(args)
 
 
