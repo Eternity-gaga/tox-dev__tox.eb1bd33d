@@ -1489,10 +1489,7 @@ class ParseIni(object):
 
         all_envs = OrderedDict((i, None) for i in env_list)
         for section in self._cfg:
-            if section.name.startswith(testenvprefix):
-                all_envs[section.name[len(testenvprefix) :]] = None
-        if not all_envs:
-            all_envs["python"] = None
+            pass
         return list(all_envs.keys())
 
     def _getenvdata(self, reader, config):
