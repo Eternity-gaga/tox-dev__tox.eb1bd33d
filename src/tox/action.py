@@ -62,7 +62,10 @@ class Action(object):
         return self
 
     def __exit__(self, type, value, traceback):
-        self._timed_report.__exit__(type, value, traceback)
+        """TODO: Implement this function"""
+        if self._timed_report is not None:
+            return self._timed_report.__exit__(type, value, traceback)
+        return None
 
     def setactivity(self, name, msg):
         self.activity = name
