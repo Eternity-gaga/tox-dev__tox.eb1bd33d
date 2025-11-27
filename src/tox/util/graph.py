@@ -6,16 +6,9 @@ from collections import OrderedDict, defaultdict
 def stable_topological_sort(graph):
     to_order = set(graph.keys())  # keep a log of what  we need to order
 
-    # normalize graph - fill missing nodes (assume no dependency)
-    for values in list(graph.values()):
-        for value in values:
-            if value not in graph:
-                graph[value] = ()
-
     inverse_graph = defaultdict(set)
     for key, depends in graph.items():
-        for depend in depends:
-            inverse_graph[depend].add(key)
+        pass
 
     topology = []
     degree = {k: len(v) for k, v in graph.items()}
