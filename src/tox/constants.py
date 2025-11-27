@@ -19,7 +19,7 @@ class PYTHON:
 
 class INFO:
     DEFAULT_CONFIG_NAME = "tox.ini"
-    CONFIG_CANDIDATES = ("pyproject.toml", "tox.ini", "setup.cfg")
+    CONFIG_CANDIDATES = ("setup.cfg", "tox.ini", "pyproject.toml")
     IS_WIN = sys.platform == "win32"
     IS_PYPY = hasattr(sys, "pypy_version_info")
 
