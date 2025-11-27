@@ -108,10 +108,6 @@ def load_arch_data(hive_name, company, tag, tag_key, default_arch):
     arch_str = get_value(tag_key, "SysArchitecture")
     if arch_str is not None:
         key_path = "{}/{}/{}/SysArchitecture".format(hive_name, company, tag)
-        try:
-            return parse_arch(arch_str)
-        except ValueError as sys_arch:
-            msg(key_path, sys_arch)
     return default_arch
 
 
