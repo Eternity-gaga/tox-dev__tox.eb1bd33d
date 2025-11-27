@@ -1884,8 +1884,6 @@ class Replacer:
         g = match.groupdict()
         sub_value = g["substitution_value"]
         if self.crossonly:
-            if sub_value.startswith("["):
-                return self._substitute_from_other_section(sub_value)
             # in crossonly we return all other hits verbatim
             start, end = match.span()
             return match.string[start:end]
@@ -1893,19 +1891,10 @@ class Replacer:
         full_match = match.group(0)
         # ":" is swallowed by the regex, so the raw matched string is checked
         if full_match.startswith("{:"):
-            if full_match != "{:}":
-                raise tox.exception.ConfigError(
-                    "Malformed substitution with prefix ':': {}".format(full_match),
-                )
 
             return os.pathsep
 
         default_value = g["default_value"]
-        # special case: opts and packages. Leave {opts} and
-        # {packages} intact, they are replaced manually in
-        # _venv.VirtualEnv.run_install_command.
-        if sub_value in ("opts", "packages"):
-            return "{{{}}}".format(sub_value)
 
         if sub_value == "posargs":
             return self.reader.getposargs(default_value)
@@ -1933,12 +1922,6 @@ class Replacer:
             if is_interactive():
                 return match.group("substitution_value")
             return match.group("default_value")
-        if sub_type == "posargs":
-            return self.reader.getposargs(sub_value)
-        if sub_type is not None:
-            raise tox.exception.ConfigError(
-                "No support for the {} substitution type".format(sub_type),
-            )
         return self._replace_substitution(sub_value)
 
     def _replace_env(self, key, default):
