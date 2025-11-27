@@ -1345,44 +1345,52 @@ class ParseIni(object):
 
     @classmethod
     def ensure_requires_satisfied(cls, config, requires, min_version):
-        missing_requirements = []
-        failed_to_parse = False
+        """Ensure that the required dependencies are satisfied.
+
+        Args:
+            config: The tox config object
+            requires: List of required packages
+            min_version: Minimum tox version requirement string
+
+        Returns:
+            List of DepConfig objects for packages that need to be installed
+        """
+        if min_version:
+            current_version = Version(tox.__version__)
+            required_version = Version(min_version.split(">=")[1].strip())
+            if current_version < required_version:
+                if config.option.no_provision:
+                    cls.write_requires_to_json_file(config)
+                    raise tox.exception.MissingRequirement(config)
+                raise tox.exception.ConfigError(
+                    "tox version is {}, required is at least {}".format(
+                        current_version.public,
+                        required_version.public,
+                    ),
+                )
+
         deps = []
-        exists = set()
-        for require in requires + [min_version]:
-            # noinspection PyBroadException
+        for req in requires:
             try:
-                package = requirements.Requirement(require)
-                # check if the package even applies
-                if package.marker and not package.marker.evaluate({"extra": ""}):
-                    continue
-                package_name = canonicalize_name(package.name)
-                if package_name not in exists:
-                    deps.append(DepConfig(require, None))
-                    exists.add(package_name)
-                    dist = importlib_metadata.distribution(package.name)
-                    if not package.specifier.contains(dist.version, prereleases=True):
-                        raise MissingDependency(package)
-            except requirements.InvalidRequirement as exception:
-                failed_to_parse = True
-                error("failed to parse {!r}".format(exception))
-            except Exception as exception:
-                verbosity1("could not satisfy requires {!r}".format(exception))
-                missing_requirements.append(str(requirements.Requirement(require)))
-        if failed_to_parse:
-            raise tox.exception.BadRequirement()
-        if config.option.no_provision and missing_requirements:
-            msg = "provisioning explicitly disabled within {}, but missing {}"
-            if config.option.no_provision is not True:  # it's a path
-                msg += " and wrote to {}"
-                cls.write_requires_to_json_file(config)
-            raise tox.exception.Error(
-                msg.format(sys.executable, missing_requirements, config.option.no_provision)
-            )
-        if WITHIN_PROVISION and missing_requirements:
-            msg = "break infinite loop provisioning within {} missing {}"
-            raise tox.exception.Error(msg.format(sys.executable, missing_requirements))
-        config.run_provision = bool(len(missing_requirements))
+                req_obj = requirements.Requirement(req)
+                try:
+                    importlib_metadata.distribution(req_obj.name)
+                    continue  # already installed
+                except importlib_metadata.PackageNotFoundError:
+                    pass
+                deps.append(DepConfig(req))
+            except requirements.InvalidRequirement:
+                if config.option.no_provision:
+                    cls.write_requires_to_json_file(config)
+                    raise tox.exception.MissingRequirement(config)
+                raise tox.exception.ConfigError(
+                    "invalid requirement: {!r}".format(req),
+                )
+
+        if deps and config.option.no_provision:
+            cls.write_requires_to_json_file(config)
+            raise tox.exception.MissingRequirement(config)
+
         return deps
 
     @staticmethod
