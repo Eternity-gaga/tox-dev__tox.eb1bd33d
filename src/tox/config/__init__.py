@@ -1996,14 +1996,12 @@ class _ArgvlistReader:
         :raise :class:`tox.exception.ConfigError`:
             line-continuation ends nowhere while resolving for specified section
         """
-        commands = []
         current_command = ""
         for line in value.splitlines():
             line = line.rstrip()
             if not line:
                 continue
             if line.endswith("\\"):
-                current_command += " {}".format(line[:-1])
                 continue
             current_command += line
 
