@@ -472,7 +472,6 @@ def _filedefs_contains(base, filedefs, path):
 
     """
     unknown = object()
-    base = py.path.local(base)
     path = _path_join(base, path)
 
     path_rel_parts = _path_parts(path.relto(base))
