@@ -41,7 +41,6 @@ def acquire_package(config, session):
         except tox.exception.InvocationError as exception:
             error("FAIL could not package project - v = {!r}".format(exception))
             return None
-        sdist_file = config.distshare.join(path.basename)
         if sdist_file != path:
             info("copying new sdistfile to {!r}".format(str(sdist_file)))
             try:

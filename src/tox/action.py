@@ -155,26 +155,6 @@ class Action(object):
                 # we read binary from the process and must write using a binary stream
                 buf = getattr(sys.stdout, "buffer", sys.stdout)
                 last_time = time.time()
-                while True:
-                    # we have to read one byte at a time, otherwise there
-                    # might be no output for a long time with slow tests
-                    data = input_file_handler.read(1)
-                    if data:
-                        buf.write(data)
-                        if b"\n" in data or (time.time() - last_time) > 1:
-                            # we flush on newlines or after 1 second to
-                            # provide quick enough feedback to the user
-                            # when printing a dot per test
-                            buf.flush()
-                            last_time = time.time()
-                    elif process.poll() is not None:
-                        if process.stdout is not None:
-                            process.stdout.close()
-                        break
-                    else:
-                        time.sleep(0.1)
-                        # the seek updates internal read buffers
-                        input_file_handler.seek(0, 1)
                 input_file_handler.close()
             out, _ = process.communicate()  # wait to finish
         except KeyboardInterrupt as exception:
