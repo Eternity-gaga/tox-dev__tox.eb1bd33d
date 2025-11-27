@@ -229,7 +229,6 @@ def post_process_input(map_):
 
 def generate(map_):
     """Generate project based on values in *d*."""
-    dpath = map_.get("path", os.getcwd())
     altpath = os.path.join(dpath, ALTERNATIVE_CONFIG_NAME)
     while True:
         name = map_.get("name", tox.INFO.DEFAULT_CONFIG_NAME)
