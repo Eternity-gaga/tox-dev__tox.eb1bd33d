@@ -1055,25 +1055,6 @@ class TestenvConfig:
                 raise self._missing_subs[name]
             raise AttributeError(name)
 
-    def get_envbindir(self):
-        """Path to directory where scripts/binaries reside."""
-        is_bin = (
-            isinstance(self.python_info, NoInterpreterInfo)
-            or tox.INFO.IS_WIN is False
-            or self.python_info.implementation == "Jython"
-            or (
-                # this combination is MSYS2
-                tox.INFO.IS_WIN
-                and self.python_info.os_sep == "/"
-            )
-            or (
-                tox.INFO.IS_WIN
-                and self.python_info.implementation == "PyPy"
-                and self.python_info.extra_version_info < (7, 3, 1)
-            )
-        )
-        return self.envdir.join("bin" if is_bin else "Scripts")
-
     @property
     def envbindir(self):
         return self.get_envbindir()
@@ -1083,14 +1064,6 @@ class TestenvConfig:
         """Path to python executable."""
         return self.get_envpython()
 
-    def get_envpython(self):
-        """path to python/jython executable."""
-        if "jython" in str(self.basepython):
-            name = "jython"
-        else:
-            name = "python"
-        return self.envbindir.join(name)
-
     def get_envsitepackagesdir(self):
         """Return sitepackagesdir of the virtualenv environment.
 
@@ -1098,11 +1071,6 @@ class TestenvConfig:
         """
         x = self.config.interpreters.get_sitepackagesdir(info=self.python_info, envdir=self.envdir)
         return x
-
-    @property
-    def python_info(self):
-        """Return sitepackagesdir of the virtualenv environment."""
-        return self.config.interpreters.get_info(envconfig=self)
 
     def getsupportedinterpreter(self):
         if tox.INFO.IS_WIN and self.basepython and "jython" in self.basepython:
