@@ -28,7 +28,7 @@ def run_parallel(config, venv_dict):
     finished = Event()
 
     show_progress = (
-        not disable_spinner and not live_out and reporter.verbosity() > reporter.Verbosity.QUIET
+        not live_out and not disable_spinner and reporter.verbosity() > reporter.Verbosity.QUIET
     )
 
     with Spinner(enabled=show_progress) as spinner:
@@ -82,7 +82,7 @@ def run_parallel(config, venv_dict):
         threads = deque()
         processes = {}
         todo_keys = set(venv_dict.keys())
-        todo = OrderedDict((n, todo_keys & set(v.envconfig.depends)) for n, v in venv_dict.items())
+        todo = OrderedDict((n, set(v.envconfig.depends) & todo_keys) for n, v in venv_dict.items())
         done = set()
         try:
             while todo:
@@ -107,7 +107,7 @@ def run_parallel(config, venv_dict):
                     finished.clear()
             while threads:
                 threads = [
-                    thread for thread in threads if not thread.join(0.1) and thread.is_alive()
+                    thread for thread in threads if thread.is_alive() and not thread.join(0.1)
                 ]
         except KeyboardInterrupt:
             reporter.verbosity0(
