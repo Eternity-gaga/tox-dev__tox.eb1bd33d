@@ -72,6 +72,7 @@ class Action(object):
             reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
 
     def info(self, name, msg):
+        """TODO: Implement this function"""
         reporter.verbosity1("{} {}: {}".format(self.name, name, msg), bold=True)
 
     def popen(
