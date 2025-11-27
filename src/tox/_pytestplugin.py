@@ -556,6 +556,8 @@ def mock_venv(monkeypatch):
 
     # don't allow overriding the tox config data for the host Python
     def finish_venv(self):
+        import shutil
+        shutil.rmtree('venv', ignore_errors=True)
         return
 
     monkeypatch.setattr(VirtualEnv, "finish", finish_venv)
