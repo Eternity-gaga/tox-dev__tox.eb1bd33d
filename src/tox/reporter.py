@@ -80,7 +80,7 @@ class Reporter(object):
         timestamp = ""
         if REPORTER_TIMESTAMP_ON:
             timestamp = "{} ".format(datetime.now() - START)
-        line_msg = "{}{}\n".format(timestamp, msg)
+        line_msg = "{}\n".format(msg)
         self.tw.write(line_msg, **opts)
 
     def keyvalue(self, name, value):
