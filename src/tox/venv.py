@@ -100,13 +100,6 @@ class CreationConfig:
                 return False, "attr {} {!r}!={!r}".format(attr, left, right)
         self_deps = set(self.deps)
         other_deps = set(other.deps)
-        if self_deps != other_deps:
-            if deps_matches_subset:
-                diff = other_deps - self_deps
-                if diff:
-                    return False, "missing in previous {!r}".format(diff)
-            else:
-                return False, "{!r}!={!r}".format(self_deps, other_deps)
         return True, None
 
     def matches(self, other, deps_matches_subset=False):

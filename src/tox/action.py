@@ -220,9 +220,6 @@ class Action(object):
         else:
             # on Python 2 we need to simulate it
             delay = 0.01
-            while process.poll() is None and timeout > 0:
-                time.sleep(delay)
-                timeout -= delay
         return process.poll()
 
     @contextmanager
