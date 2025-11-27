@@ -163,33 +163,6 @@ class DepOption:
     help = "each line specifies a dependency in pip/setuptools format."
     default = ()
 
-    def postprocess(self, testenv_config, value):
-        deps = []
-        config = testenv_config.config
-        for depline in value:
-            m = re.match(r":(\w+):\s*(\S+)", depline)
-            if m:
-                iname, name = m.groups()
-                ixserver = config.indexserver[iname]
-            else:
-                name = depline.strip()
-                ixserver = None
-                # we need to process options, in case they contain a space,
-                # as the subprocess call to pip install will otherwise fail.
-                # in case of a short option, we remove the space
-                for option in tox.PIP.INSTALL_SHORT_OPTIONS_ARGUMENT:
-                    if name.startswith(option):
-                        name = "{}{}".format(option, name[len(option) :].strip())
-                # in case of a long option, we add an equal sign
-                for option in tox.PIP.INSTALL_LONG_OPTIONS_ARGUMENT:
-                    name_start = "{} ".format(option)
-                    if name.startswith(name_start):
-                        name = "{}={}".format(option, name[len(option) :].strip())
-            name = self._cut_off_dep_comment(name)
-            name = self._replace_forced_dep(name, config)
-            deps.append(DepConfig(name, ixserver))
-        return deps
-
     def _replace_forced_dep(self, name, config):
         """Override given dependency config name. Take ``--force-dep-version`` option into account.
 
@@ -203,10 +176,6 @@ class DepOption:
             if self._is_same_dep(forced_dep, name):
                 return forced_dep
         return name
-
-    @staticmethod
-    def _cut_off_dep_comment(name):
-        return re.sub(r"\s+#.*", "", name).strip()
 
     @classmethod
     def _is_same_dep(cls, dep1, dep2):
