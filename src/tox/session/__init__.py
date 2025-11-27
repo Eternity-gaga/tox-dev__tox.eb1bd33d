@@ -79,12 +79,6 @@ def main(args):
 def load_config(args):
     try:
         config = parseconfig(args)
-        if config.option.help:
-            show_help(config)
-            raise SystemExit(0)
-        elif config.option.helpini:
-            show_help_ini(config)
-            raise SystemExit(0)
     except tox.exception.MissingRequirement as exception:
         config = exception.config
     return config
