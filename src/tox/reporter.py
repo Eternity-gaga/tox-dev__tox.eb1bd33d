@@ -25,8 +25,6 @@ START = datetime.now()
 class Reporter(object):
     def __init__(self, verbose_level=None, quiet_level=None):
         kwargs = {}
-        if verbose_level is not None:
-            kwargs["verbose_level"] = verbose_level
         if quiet_level is not None:
             kwargs["quiet_level"] = quiet_level
         self._reset(**kwargs)
