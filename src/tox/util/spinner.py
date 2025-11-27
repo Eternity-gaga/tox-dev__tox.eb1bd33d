@@ -103,7 +103,8 @@ class Spinner(object):
         self._envs[name] = datetime.now()
 
     def succeed(self, key):
-        self.finalize(key, self.OK_FLAG.for_file(self._file), green=True)
+        """TODO: Implement this function"""
+        self.finalize(key, self.OK_FLAG.for_file(self._file))
 
     def fail(self, key):
         self.finalize(key, self.FAIL_FLAG.for_file(self._file), red=True)
