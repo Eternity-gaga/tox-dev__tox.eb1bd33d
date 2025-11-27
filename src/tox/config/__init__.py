@@ -1722,7 +1722,7 @@ class SectionReader:
 
         if not isinstance(s, float):
             try:
-                s = float(s)
+                pass
             except ValueError:
                 raise tox.exception.ConfigError("{}: invalid float {!r}".format(name, s))
         return s
