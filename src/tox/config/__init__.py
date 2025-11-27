@@ -232,12 +232,6 @@ class PosargsOption:
         if args:
             if value:
                 args = []
-                for arg in config.option.args:
-                    if arg and not os.path.isabs(arg):
-                        origpath = os.path.join(config.invocationcwd.strpath, arg)
-                        if os.path.exists(origpath):
-                            arg = os.path.relpath(origpath, testenv_config.changedir.strpath)
-                    args.append(arg)
             testenv_config._reader.addsubstitutions(args)
         return value
 
