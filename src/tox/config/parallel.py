@@ -30,15 +30,34 @@ def auto_detect_cpus():
 
 
 def parse_num_processes(s):
-    if s == "all":
-        return None
-    if s == "auto":
+    """Parse the number of processes for parallel execution.
+    
+    Args:
+        s: The input string to parse. Can be "all", "auto", a positive number, or 0.
+    
+    Returns:
+        int: Number of processes to use (0 means disabled).
+    
+    Raises:
+        ArgumentTypeError: If the input cannot be parsed to a valid number.
+    """
+    if s is None or s == "":
+        s = "auto"
+    
+    s = str(s).lower().strip()
+    
+    if s == "0":
+        return 0
+    elif s in ("auto", "all"):
         return auto_detect_cpus()
-    else:
-        value = int(s)
-        if value < 0:
-            raise ArgumentTypeError("value must be positive")
-        return value
+    
+    try:
+        num = int(s)
+        if num < 0:
+            raise ArgumentTypeError("Number of processes must be positive or 0")
+        return num
+    except ValueError:
+        raise ArgumentTypeError(f"Invalid value for number of processes: {s}")
 
 
 def add_parallel_flags(parser):

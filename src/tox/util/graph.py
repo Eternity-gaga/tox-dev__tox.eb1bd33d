@@ -55,7 +55,6 @@ def identify_cycle(graph):
         if vertex in visited:
             return None
         visited.add(vertex)
-        path[vertex] = None
         for neighbour in graph.get(vertex, ()):
             if neighbour in path or visit(neighbour):
                 return path
