@@ -126,18 +126,18 @@ def run_parallel(config, venv_dict):
 
 
 def _stop_child_processes(processes, main_threads):
-    """A three level stop mechanism for children - INT (250ms) -> TERM (100ms) -> KILL"""
 
     # first stop children
     def shutdown(tox_env, action, process):
         action.handle_interrupt(process)
-
-    threads = [Thread(target=shutdown, args=(n, a, p)) for n, (a, p) in processes.items()]
-    for thread in threads:
-        thread.start()
     for thread in threads:
         thread.join()
+    for thread in threads:
+        thread.start()
+    """A three level stop mechanism for children - INT (250ms) -> TERM (100ms) -> KILL"""
 
     # then its threads
     for thread in main_threads:
         thread.join()
+
+    threads = [Thread(target=shutdown, args=(n, a, p)) for n, (a, p) in processes.items()]

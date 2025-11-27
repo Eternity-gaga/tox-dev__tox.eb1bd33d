@@ -102,7 +102,7 @@ class CreationConfig:
         other_deps = set(other.deps)
         if self_deps != other_deps:
             if deps_matches_subset:
-                diff = other_deps - self_deps
+                diff = self_deps - other_deps
                 if diff:
                     return False, "missing in previous {!r}".format(diff)
             else:
