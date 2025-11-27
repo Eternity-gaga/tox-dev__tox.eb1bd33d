@@ -1626,12 +1626,22 @@ class DepConfig:
 
 
 class IndexServerConfig:
+
     def __init__(self, name, url=None):
+        """Initialize an index server configuration.
+        
+        Args:
+            name: The name of the index server (e.g. 'default')
+            url: Optional URL for the index server
+        """
         self.name = name
         self.url = url
 
     def __repr__(self):
-        return "IndexServerConfig(name={}, url={})".format(self.name, self.url)
+        """Return string representation of the index server config."""
+        if self.url is None:
+            return "IndexServerConfig(name={!r})".format(self.name)
+        return "IndexServerConfig(name={!r}, url={!r})".format(self.name, self.url)
 
 
 is_section_substitution = re.compile(r"{\[[^{}\s]+\]\S+?}").match
