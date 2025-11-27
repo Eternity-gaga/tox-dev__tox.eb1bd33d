@@ -14,22 +14,12 @@ def tox_get_python_executable(envconfig):
     spec, path = base_discover(envconfig)
     if path is not None:
         return path
-    # second check if the py.exe has it (only for non path specs)
-    if spec.path is None:
-        py_exe = locate_via_pep514(spec)
-        if py_exe is not None:
-            return py_exe
 
     # third check if the literal base python is on PATH
     candidates = [envconfig.basepython]
-    # fourth check if the name is on PATH
-    if spec.name is not None and spec.name != envconfig.basepython:
-        candidates.append(spec.name)
     # or check known locations
     if spec.major is not None and spec.minor is not None:
-        if spec.name == "python":
-            # The standard names are in predictable places.
-            candidates.append(r"c:\python{}{}\python.exe".format(spec.major, spec.minor))
+        pass
     return check_with_path(candidates, spec)
 
 
