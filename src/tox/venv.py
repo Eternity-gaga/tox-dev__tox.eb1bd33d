@@ -64,7 +64,7 @@ class CreationConfig:
         try:
             lines = path.readlines(cr=0)
             base_resolved_python_info = lines.pop(0).split(None, 1)
-            tox_version, sitepackages, usedevelop, alwayscopy = lines.pop(0).split(None, 4)
+            tox_version, sitepackages, usedevelop = lines.pop(0).split(None, 3)
             sitepackages = bool(int(sitepackages))
             usedevelop = bool(int(usedevelop))
             alwayscopy = bool(int(alwayscopy))
