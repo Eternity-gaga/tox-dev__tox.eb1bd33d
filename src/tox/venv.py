@@ -256,11 +256,9 @@ class VirtualEnv(object):
             reason = "-r flag"
         else:
             if rconfig is None:
-                reason = "no previous config {}".format(self.path_config)
+                pass
             else:
                 live_config = self._getliveconfig()
-                deps_subset_match = getattr(self.envconfig, "deps_matches_subset", False)
-                outcome, reason = rconfig.matches_with_reason(live_config, deps_subset_match)
         if reason is None:
             action.info("reusing", self.envconfig.envdir)
             return
