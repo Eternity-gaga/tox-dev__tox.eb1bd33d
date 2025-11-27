@@ -374,66 +374,49 @@ def initproj(tmpdir):
             setup.py
     """
 
-    def initproj_(nameversion, filedefs=None, src_root=".", add_missing_setup_py=True):
+    def initproj_(nameversion, filedefs=None, src_root='.',
+        add_missing_setup_py=True):
+        """Initialize a new project directory structure in the current tmpdir.
+
+        Args:
+            nameversion: A string in format "name" or "name==version".
+            filedefs: Dictionary of files to create (relative to project root).
+            src_root: Source root directory (default is '.' meaning project root).
+            add_missing_setup_py: If True and no setup.py in filedefs, create one.
+        """
         if filedefs is None:
             filedefs = {}
-        if not src_root:
-            src_root = "."
-        if isinstance(nameversion, six.string_types):
-            parts = nameversion.rsplit(str("-"), 1)
-            if len(parts) == 1:
-                parts.append("0.1")
-            name, version = parts
-        else:
-            name, version = nameversion
-        base = tmpdir.join(name)
-        src_root_path = _path_join(base, src_root)
-        assert base == src_root_path or src_root_path.relto(
-            base,
-        ), "`src_root` must be the constructed project folder or its direct or indirect subfolder"
-
+        parts = nameversion.split("==", 1)
+        name = parts[0]
+        version = parts[1] if len(parts) > 1 else "0.1"
+    
+        base = py.path.local(name)
         base.ensure(dir=1)
-        create_files(base, filedefs)
-        if not _filedefs_contains(base, filedefs, "setup.py") and add_missing_setup_py:
-            create_files(
-                base,
-                {
-                    "setup.py": """
+    
+        if src_root != '.':
+            src_root_path = base.ensure(src_root, dir=1)
+        else:
+            src_root_path = base
+    
+        package_dir = src_root_path.ensure(name, dir=1)
+        package_dir.ensure("__init__.py")
+    
+        if filedefs:
+            create_files(base, filedefs)
+    
+        if add_missing_setup_py and not _filedefs_contains(base, filedefs, 'setup.py'):
+            setup_py_content = textwrap.dedent("""\
                 from setuptools import setup, find_packages
+            
                 setup(
-                    name='{name}',
-                    description='{name} project',
-                    version='{version}',
-                    license='MIT',
-                    platforms=['unix', 'win32'],
-                    packages=find_packages('{src_root}'),
-                    package_dir={{'':'{src_root}'}},
+                    name={name!r},
+                    version={version!r},
+                    packages=find_packages({src_root!r}),
+                    package_dir={{'': {src_root!r}}},
                 )
-            """.format(
-                        **locals()
-                    ),
-                },
-            )
-        if not _filedefs_contains(base, filedefs, src_root_path.join(name)):
-            create_files(
-                src_root_path,
-                {
-                    name: {
-                        "__init__.py": textwrap.dedent(
-                            '''
-                """ module {} """
-                __version__ = {!r}''',
-                        )
-                        .strip()
-                        .format(name, version),
-                    },
-                },
-            )
-        manifestlines = [
-            "include {}".format(p.relto(base)) for p in base.visit(lambda x: x.check(file=1))
-        ]
-        create_files(base, {"MANIFEST.in": "\n".join(manifestlines)})
-        base.chdir()
+                """.format(name=name, version=version, src_root=src_root))
+            base.join('setup.py').write(setup_py_content)
+    
         return base
 
     with py.path.local().as_cwd():
